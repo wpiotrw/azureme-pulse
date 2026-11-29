@@ -527,3 +527,9 @@ Starsze wpisy|Older posts
 połączenia między kontynentami|links between continents
 Niezależny projekt. Nie jest powiązany z Microsoft. Nazwy usług należą do ich właścicieli.|Independent project. Not affiliated with Microsoft. Service names belong to their owners.
 Profil autora w LinkedIn|Author's LinkedIn profile
+tenantów połączonych|tenants connected
+subskrypcje Azure:|Azure subscriptions:
+subskrypcje Azure: brak odczytu|Azure subscriptions: not read
+odczyt Azure nie działa w tenantach:|Azure read fails in tenants:
+Logowanie aplikacji i odczyt danych działają we wszystkich tenantach|Application sign-in and data reads work in all tenants
+Brak połączenia:|No connection:

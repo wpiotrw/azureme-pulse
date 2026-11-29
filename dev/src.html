@@ -1055,9 +1055,14 @@ details.cur>summary .qz{grid-column:1;margin:0}
 .sbar .sp.q-crit{background:linear-gradient(100deg,#c4162a,#9a0f22);color:#fff;border-left:0}
 .sbar .sp strong,.sbar .sp.q-ok strong,.sbar .sp.q-crit strong{color:inherit;font:600 16px/1.2 var(--f-display)}
 .sbar .sp strong::before{display:none}
+.sbar .sk span small{display:block;font:500 12.5px/1.3 var(--f-body);opacity:.92;margin-top:1px;white-space:nowrap}
+.sbar .sk span small b{font-weight:700}
+.sbar .sk span{white-space:nowrap}
+/* gdy kafelki nie mieszczą się w jednym wierszu (sbFit), pasek przechodzi na dwa wiersze */
+@media (min-width:861px){.sbar.fit .sm{flex:0 0 250px}.sbar.w2{flex-wrap:wrap}.sbar.w2 .sm{flex:1 1 240px}.sbar.w2 .sx{order:3;margin-left:auto}.sbar.w2::before{content:"";order:4;flex:0 0 100%;height:0}.sbar.w2 .sp,.sbar.w2 .sn{order:5;flex:1 1 30%;border-top:1px solid var(--bd)}.sbar.w2 .sp span{max-width:none}}
 .sbar .sp span{font:500 12.5px/1.3 var(--f-body);opacity:.92;max-width:19ch;margin-top:3px}
 @media (max-width:860px){.sbar .sp{flex-direction:column;align-items:flex-start;gap:0;padding:10px 16px;border-top:0}.sbar .sp strong{font-size:15px}.sbar .sp span{max-width:none}}
-@media (max-width:860px){.sbar .sp{grid-row:2}.sbar .sn.a,.sbar .sn.b{grid-row:3}}
+@media (max-width:860px){.sbar .sp{grid-row:2}.sbar .sk{grid-column:1/-1;grid-row:3;flex-direction:row;align-items:baseline;gap:7px;border-left:0;border-top:1px solid var(--bd);padding:7px 16px}.sbar .sk span small{display:inline;margin-left:10px}.sbar .sn.a,.sbar .sn.b{grid-row:4}.sbar.mini .sk{display:none}}
 
 /* overview: service state as its own section */
 .sh{font:600 19px/1.25 var(--f-display);margin:26px 0 12px;color:var(--ink)}
@@ -1378,17 +1383,17 @@ html[data-theme="light"] .globe.is-map{padding:10px}
 .ik .v{font:600 15.5px/1.3 var(--f-display);color:var(--ink);overflow-wrap:anywhere}
 .ik>div.c .v{color:var(--c)}
 .ik .s{font-size:12.5px;color:var(--muted);line-height:1.35}
-.ib{border:1px solid var(--line);border-radius:12px;padding:12px 14px 13px;background:var(--bg);min-width:0}
-.ib h4{margin:0 0 8px;font:600 15px/1.3 var(--f-display);color:var(--ink);display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap}
-.ib h4 small{font:400 12.5px var(--f-body);color:var(--muted)}
-.ib p{margin:0;font-size:14px;line-height:1.55;color:var(--ink)}
-.ib ul{margin:0;padding-left:18px;display:grid;gap:7px;font-size:14px;line-height:1.5;color:var(--ink)}
-.ib ul li::marker{color:var(--muted)}
-.ib .zl{font-size:13px;color:var(--muted);margin:0 0 7px}
-.ib .zl.zp{margin:10px 0 0}
-.ib .zl b{color:var(--ink);font-weight:600}
-.ib .tn{display:flex;flex-wrap:wrap;gap:6px}
-.ib .tn span{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--ink);background:var(--panel)}
+.ibx{border:1px solid var(--line);border-radius:12px;padding:12px 14px 13px;background:var(--bg);min-width:0}
+.ibx h4{margin:0 0 8px;font:600 15px/1.3 var(--f-display);color:var(--ink);display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap}
+.ibx h4 small{font:400 12.5px var(--f-body);color:var(--muted)}
+.ibx p{margin:0;font-size:14px;line-height:1.55;color:var(--ink)}
+.ibx ul{margin:0;padding-left:18px;display:grid;gap:7px;font-size:14px;line-height:1.5;color:var(--ink)}
+.ibx ul li::marker{color:var(--muted)}
+.ibx .zl{font-size:13px;color:var(--muted);margin:0 0 7px}
+.ibx .zl.zp{margin:10px 0 0}
+.ibx .zl b{color:var(--ink);font-weight:600}
+.ibx .tn{display:flex;flex-wrap:wrap;gap:6px}
+.ibx .tn span{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px;color:var(--ink);background:var(--panel)}
 .tl{list-style:none;margin:0;padding:0;display:grid;gap:11px}
 .tl li{display:grid;gap:2px;padding-left:12px;border-left:2px solid var(--line);font-size:13.5px;line-height:1.45;color:var(--ink)}
 .tl li.p{border-left-color:var(--muted)}
@@ -2591,9 +2596,11 @@ var SHF="open",SHALL=false,SHI={};
 function sents(t){var m=String(t||"").replace(/\s+/g," ").trim().match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g)||[],out=[];m.forEach(function(x){x=x.trim();if(!x)return;if(out.length&&(/\b(e\.g|i\.e|etc|vs|approx|incl|np|m\.in|tzw|godz|nr|ok)\.$/i.test(out[out.length-1])||x.length<12))out[out.length-1]+=" "+x;else out.push(x);});return out;}
 function itext(t){var a=sents(t);return a.length>1?'<ul>'+a.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>':'<p>'+esc(a[0]||"")+'</p>';}
 // Dłuższy opis (co najmniej trzy zdania) portal sam zamienia na zdanie wprowadzające i listę punktów. Działa po warstwie tłumaczenia.
-function bulk(){document.querySelectorAll("section p,section div.own").forEach(function(e){if(e.children.length||e.closest(".ib,dialog,#slownik,.tl,.cmp"))return;var t=e.textContent.replace(/\s+/g," ").trim();if(t.length<170)return;var a=sents(t);if(a.length<3)return;e.textContent="";var ld=document.createElement("span");ld.className="ld";ld.textContent=a[0];e.appendChild(ld);var u=document.createElement("ul");u.className="pts";a.slice(1).forEach(function(x){var li=document.createElement("li");li.textContent=x;u.appendChild(li);});e.appendChild(u);e.classList.add("bl");});}
+function bulk(){document.querySelectorAll("section p,section div.own").forEach(function(e){if(e.children.length||e.closest(".ibx,dialog,#slownik,.tl,.cmp"))return;var t=e.textContent.replace(/\s+/g," ").trim();if(t.length<170)return;var a=sents(t);if(a.length<3)return;e.textContent="";var ld=document.createElement("span");ld.className="ld";ld.textContent=a[0];e.appendChild(ld);var u=document.createElement("ul");u.className="pts";a.slice(1).forEach(function(x){var li=document.createElement("li");li.textContent=x;u.appendChild(li);});e.appendChild(u);e.classList.add("bl");});}
 (function(){var tm=0;function go(){clearTimeout(tm);tm=setTimeout(bulk,80);}new MutationObserver(go).observe(document.body,{childList:true,subtree:true,characterData:true});go();})();
-function ibox(title,sub,inner,cls){return '<section class="ib'+(cls?" "+cls:"")+'"><h4>'+title+(sub?'<small>'+sub+'</small>':"")+'</h4>'+inner+'</section>';}
+function sbFit(){var sb=$("sbar");if(!sb||sb.hidden)return;sb.classList.remove("w2");if(window.innerWidth<=860)return;sb.classList.add("fit");var o=sb.scrollWidth>sb.clientWidth+1;sb.classList.remove("fit");if(o)sb.classList.add("w2");}
+window.addEventListener("resize",function(){clearTimeout(sbFit.t);sbFit.t=setTimeout(sbFit,120);});
+function ibox(title,sub,inner,cls){return '<section class="ibx'+(cls?" "+cls:"")+'"><h4>'+title+(sub?'<small>'+sub+'</small>':"")+'</h4>'+inner+'</section>';}
 function itile(l,v,sub,c){return '<div'+(c?' style="--c:var(--'+c+')" class="c"':"")+'><span class="l">'+l+'</span><span class="v">'+v+'</span>'+(sub?'<span class="s">'+sub+'</span>':"")+'</div>';}
 function issDetail(i,o){o=o||{};var m=hst(i.status),closed=!!i.resolved||o.mode==="closed",upT=i.updateAt||i.modified,t0=Date.parse(i.start),t1=closed?Date.parse(i.end||upT):Date.now(),h='<div class="idt">';
   h+='<div class="ik">'+itile("Stan według Microsoft",esc(closed&&i.resolved?"Zamknięte":m[0]),closed&&i.resolved?esc(m[0]):"",closed?"ok":m[1])
@@ -2860,12 +2867,14 @@ function renderBrief(d){
   var azA=azActive(d),azQ=azA.some(function(i){return i.level==="Error"||i.level==="Critical";})?"crit":"warn";
   var b='<a class="sm q-'+(inc.length?(incQ?"warn":"crit"):azA.length?azQ:svcBad.length?"crit":"ok")+'" href="#/incydenty" data-curf="inc">'+(inc.length?'<strong>'+inc.length+'</strong><span>'+plf(inc.length,"incydent","incydenty","incydentów")+((sub||azA.length)?'<small'+(s1?' class="has1"':'')+'><b>Service health</b>'+(s1?'<span class="s1">'+esc(s1)+'</span>':'')+'<span class="s2">'+esc((s1&&sub.indexOf(s1)===0?sub.slice(s1.length):sub)+(azA.length?(sub?"; ":"")+"Azure Service Health: "+azA.length:""))+'</span></small>':"")+'</span>':azA.length?'<strong>'+azA.length+'</strong><span>'+plf(azA.length,"problem w Azure Service Health","problemy w Azure Service Health","problemów w Azure Service Health")+'<small>'+esc((azA[0].services[0]||azA[0].id)+"; wykryto w subskrypcji Azure: "+azA[0].tenants.join(", "))+'</small></span>':svcBad.length?'<strong>'+svcBad.length+'</strong><span>'+plf(svcBad.length,"usługa z przerwą w działaniu","usługi z przerwą w działaniu","usług z przerwą w działaniu")+'<small>'+esc(svcBad.slice(0,2).join(", "))+'; według Service health, bez zgłoszenia incydentu</small></span>':'<span style="max-width:none">Brak incydentów Microsoft<small>'+(pubOk?"w Service health i na publicznych stronach stanu usług":"w Service health")+'</small></span>')+'</a>';
   b+='<a class="sc q-'+(adv.length?"warn":"ok")+'" href="#/incydenty" data-curf="adv"><strong>'+adv.length+'</strong><span>'+plf(adv.length,"porada","porady","porad")+'</span></a><a class="sc q-'+(bad?"crit":"ok")+'" href="#/pomiary"><strong>'+(tot-bad)+" z "+tot+'</strong><span>sond odpowiada</span></a>';
+  var cH=(d.health||[]).filter(Boolean),cOk=cH.filter(function(h){return h.ok&&!h.lastError;}).length,cA=d.azureHealth||null,cAz=(cA&&cA.tenants)||[],cAzBad=cAz.filter(function(t){return !t.ok;}).length,cBadL=cH.filter(function(h){return !(h.ok&&!h.lastError);}).map(function(h){return h.label;});
+  if(cH.length){b+='<a class="sc sk q-'+(cOk<cH.length?"crit":cAzBad?"warn":"ok")+'" href="#/uslugi" title="'+esc(cBadL.length?"Brak połączenia: "+cBadL.join(", "):"Logowanie aplikacji i odczyt danych działają we wszystkich tenantach")+'"><strong>'+cOk+" z "+cH.length+'</strong><span>tenantów połączonych<small>'+(cA&&cA.ok?(cAzBad?'odczyt Azure nie działa w tenantach: <b>'+cAzBad+'</b>':'subskrypcje Azure: <b>'+(cA.subs||0)+'</b>'):'subskrypcje Azure: brak odczytu')+'</small></span></a>';}
   if(d.public&&d.public.ok&&!(pubOk&&!inc.length&&!svcBad.length&&!azA.length)){var pm=d.public.m365||{},pn=(pm.status&&pm.status!=="Available"?1:0)+((d.azure&&d.azure.ok&&d.azure.items)?d.azure.items.length:0);b+='<a class="sc sp q-'+(pn?"crit":"ok")+'" href="https://status.cloud.microsoft" target="_blank" rel="noopener" title="status.cloud.microsoft, status.azure.com"><strong>'+(pn?"Incydenty: "+pn:"Brak incydentów")+'</strong><span>na publicznych stronach stanu usług Microsoft</span></a>';}
   if(S.open.length){var u=S.open[0];b+='<button type="button" class="sn a" data-iss="'+esc(u.id)+'" title="'+esc(fdt(up(u)))+'"><span class="l">Ostatnia aktualizacja</span><span class="v"><b>'+esc(u.id)+'</b>'+esc(hday(up(u)))+'</span></button>';}
   if(closed.length){var c0=closed[0];b+='<button type="button" class="sn b" data-iss="'+esc(c0.id)+'" title="'+esc(fdt(up(c0)))+'"><span class="l">Ostatnio zamknięty</span><span class="v"><b>'+esc(c0.id)+'</b>'+esc(hday(up(c0)))+'</span></button>';}
   var sig=[inc.length,incQ?1:0,azA.length,adv.length,bad,S.open.length?S.open[0].id+up(S.open[0]):"",closed.length?closed[0].id:""].join("|"),shut=false;try{shut=sessionStorage.getItem("pulse-sbar-x")===sig;}catch(e){}
   b+='<button type="button" class="sx" id="sbar-x" aria-label="Zamknij pasek stanu" title="Zamknij pasek stanu">×</button><i class="pg" aria-hidden="true"></i>';
-  sb.className="sbar s-"+q;sb.dataset.sig=sig;sb.innerHTML=b;sb.hidden=shut;$("sbar-show").hidden=!shut;
+  sb.className="sbar s-"+q;sb.dataset.sig=sig;sb.innerHTML=b;sb.hidden=shut;$("sbar-show").hidden=!shut;sbFit();
 }
 function hday(iso){
   var x=new Date(iso);if(isNaN(x))return "brak danych";

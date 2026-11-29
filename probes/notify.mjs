@@ -406,7 +406,15 @@ export function buildMail(st, events, daily, now = Date.now()) {
   const azh = st.azureHealth || {}; const azN = (azh.items || []).filter((x) => x.active).length; const azSubs = azh.subs || 0;
   const azTxt = !azh.ok ? 'brak odczytu' : !azSubs ? 'brak subskrypcji w odczycie' : azN ? `${azN} ${few(azN, 'aktywny problem', 'aktywne problemy', 'aktywnych problemów')}` : `brak aktywnych problemów (subskrypcje: ${azSubs})`;
   const row = (label, note, value, c) => { const vals = Array.isArray(value) ? value : [[value, c]]; return `<tr><td style="padding:0 24px 9px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:5px solid ${COL[c]};border-radius:12px;background:#f8fafc"><tr><td style="padding:11px 14px 12px"><div style="font-size:14px;font-weight:700;color:#0f1b2d;line-height:1.35">${esc(label)}</div>${note ? `<div style="font-size:12.5px;color:#64748b;line-height:1.35;margin-top:1px">${esc(note)}</div>` : ''}${vals.map(([v, vc]) => `<div style="font-size:16px;font-weight:700;color:${COL[vc]};line-height:1.4;margin-top:5px">${dot(vc)}${esc(v)}</div>`).join('')}</td></tr></table></td></tr>`; };
+  // Connections: sign-in and read per tenant, Azure subscriptions visible to the application. Labels are the public ones.
+  const cAll = (st.health || []).filter(Boolean); const cBad = cAll.filter((x) => !x.ok || x.lastError).map((x) => x.label);
+  const cAzBad = ((azh.tenants || []).filter((t) => !t.ok)).length;
+  const connVals = !cAll.length ? [['brak skonfigurowanych tenantów', 'mute']] : [
+    [`Tenanty: ${cAll.length - cBad.length} z ${cAll.length} połączone${cBad.length ? `; brak połączenia: ${cBad.join(', ')}` : ''}`, cBad.length ? 'crit' : 'ok'],
+    [!azh.ok ? 'Subskrypcje Azure: brak odczytu' : cAzBad ? `Subskrypcje Azure: ${azSubs}; odczyt nie działa w tenantach: ${cAzBad}` : `Subskrypcje Azure: ${azSubs}`, !azh.ok ? 'mute' : cAzBad ? 'warn' : 'ok'],
+  ];
   h += h2('Stan według źródeł w chwili wysyłki')
+    + row('Połączenia portalu', 'logowanie aplikacji i odczyt danych', connVals, !cAll.length ? 'mute' : cBad.length ? 'crit' : cAzBad ? 'warn' : 'ok')
     + row('Service health w tenantach testowych', 'widok administratora tenanta', shVals, !S.healthRead ? 'mute' : nI ? 'crit' : nA ? 'warn' : 'ok')
     + row('Publiczne strony stanu usług Microsoft', 'status.cloud.microsoft i azure.status.microsoft', pubTxt, !pubRead ? 'mute' : pubN ? 'crit' : 'ok')
     + row('Azure Service Health w subskrypcjach', '', azTxt, !azh.ok || !azSubs ? 'mute' : azN ? 'crit' : 'ok')

@@ -62,7 +62,15 @@ if (process.env.MAIL_OUT) fs.writeFileSync(process.env.MAIL_OUT + '.daily.html',
   assert.ok(x.includes('Pomiary własne i sygnały zewnętrzne') && x.includes('>Pomiar</th>'));
   assert.ok(!/Sondy HTTP: odpowiada|Regiony Azure: odpowiada/.test(x));
   const part = x.slice(x.indexOf('Stan według źródeł'), x.indexOf('Zgłoszeni'));
-  assert.equal((part.match(/border-radius:12px;background:#f8fafc/g) || []).length, 5); }
+  assert.equal((part.match(/border-radius:12px;background:#f8fafc/g) || []).length, 6);
+  // Wiersz połączeń: liczba tenantów i subskrypcji, a przy braku połączenia etykieta tenanta i kolor błędu.
+  assert.ok(/Połączenia portalu/.test(part) && /Tenanty: \d+ z \d+ połączone/.test(part) && /Subskrypcje Azure: /.test(part));
+  const broken = JSON.parse(JSON.stringify(live)); broken.health[0].ok = false; broken.health[0].error = 'logowanie: AADSTS700016';
+  const y = N.buildMail(broken, ev, null, T).html; const n = broken.health.length;
+  assert.ok(y.includes(`Tenanty: ${n - 1} z ${n} połączone; brak połączenia: ${broken.health[0].label}`));
+  assert.ok(!/AADSTS|[0-9a-f]{8}-[0-9a-f]{4}-/.test(y.slice(y.indexOf('Połączenia portalu'), y.indexOf('Service health w tenantach'))));
+  const none = JSON.parse(JSON.stringify(live)); none.health = [];
+  assert.ok(N.buildMail(none, ev, null, T).html.includes('brak skonfigurowanych tenantów')); }
 // Zamknięte incydenty jako karty, nie tekst ciągły.
 { const x = N.buildMail(live, ev, null, T).html; assert.ok(!x.includes('Ostatnio zamknięt')); if ((N.summary(live, T).closed || []).length) assert.ok(x.includes('Incydenty zamknięte przez Microsoft w ostatnich 7 dniach')); }
 console.log('WHY TESTS PASSED');
