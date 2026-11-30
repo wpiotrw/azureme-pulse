@@ -34,10 +34,13 @@ const live = JSON.parse(fs.readFileSync(new URL('./data/live18.json', import.met
 const withGeo = clone(live); for (const h of withGeo.health) for (const x of h.issues || []) if (x.id === 'EX1561765') x.geo = i.geo;
 const before = clone(live); for (const h of before.health) h.issues = (h.issues || []).filter((x) => x.id !== 'EX1561765');
 let ev = N.mailEvents(before, withGeo, {}, T); assert.equal(ev[0].type, 'new'); let y = N.whyEvent(ev[0]);
-assert.deepEqual(y.items.find((x) => x[0] === 'Obszar wskazany przez Microsoft'), ['Obszar wskazany przez Microsoft', 'Stany Zjednoczone – część północna']);
-let html = N.buildMail(withGeo, ev, null, T).html; assert.ok(html.includes('Obszar geograficzny wskazany przez Microsoft:') && html.includes('Stany Zjednoczone – część północna'));
-ev = N.mailEvents(before, live, {}, T); y = N.whyEvent(ev[0]); assert.match(y.items.find((x) => x[0] === 'Obszar wskazany przez Microsoft')[1], /nie wskazano/);
-assert.ok(N.buildMail(live, ev, null, T).html.includes('nie wskazano; zgłoszenie może dotyczyć dowolnego regionu'));
+let mail = N.buildMail(withGeo, ev, null, T); let html = mail.html; const why = html.slice(html.indexOf('Powód powiadomienia'), html.indexOf('Stan według źródeł'));
+// obszar jest w temacie, w wyróżnionej ramce na górze wiadomości, w tabeli źródeł i w karcie zgłoszenia
+assert.match(mail.subject, /EX1561765 \[Stany Zjednoczone – część północna\]:/);
+assert.ok(why.includes('Obszar wskazany przez Microsoft') && why.includes('border:2px solid') && /font-size:19px[^>]*>Stany Zjednoczone – część północna</.test(why));
+assert.ok(html.includes('Obszar: Stany Zjednoczone – część północna')); assert.ok(html.split('Stany Zjednoczone – część północna').length - 1 >= 3);
+ev = N.mailEvents(before, live, {}, T); mail = N.buildMail(live, ev, null, T);
+assert.ok(mail.html.includes('nie wskazano – zgłoszenie może dotyczyć dowolnego regionu')); assert.ok(!/\[/.test(mail.subject.replace('[AzureMe Pulse]', ''))); assert.ok(!mail.html.includes('Obszar: '));
 const later = clone(withGeo); for (const h of later.health) for (const x of h.issues || []) if (x.id === 'EX1561765') { x.geo = G.geoScope('Users in North America and Europe'); x.updateAt = '2026-11-20T18:00:00Z'; x.current = 'Scope widened.'; }
 ev = N.mailEvents(withGeo, later, {}, T); y = N.whyEvent(ev[0]); assert.equal(y.items.find((x) => x[0] === 'Obszar wskazany przez Microsoft')[1], 'Ameryka Północna; Europa (poprzednio: Stany Zjednoczone – część północna)');
 if (process.env.MAIL_OUT) fs.writeFileSync(process.env.MAIL_OUT, html);

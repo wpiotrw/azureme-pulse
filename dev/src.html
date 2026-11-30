@@ -1335,6 +1335,7 @@ details.cur .lk2 .adm{margin:0;font-size:13.5px}
 .ic2>summary .kd .rt{font-size:13px}
 @media (max-width:860px){.sbar .sm small.has1 b,.sbar .sm small.has1 .s2{display:none}}
 .sbar .sm small b{font-weight:700}.sbar .sm small b::after{content:" · ";font-weight:400}
+.sbar .sm small.sg{display:block;margin-top:3px;font-size:13px;opacity:1}.sbar .sm small.sg i{font-style:normal;opacity:.85}.sbar .sm small.sg b::after{content:none}
 .bp .bb>.none.wdn{padding:0 2px 2px;line-height:1.5}
 .qz.rs{color:var(--ink);font-weight:500;border-left:3px solid var(--muted);padding-left:9px}
 .ic2 .nw{font-size:13px;font-weight:600;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--panel)}
@@ -1439,12 +1440,21 @@ details.cur .cb{padding-top:14px}
 /* Globus i mapa: linie przerywane w legendzie, objaśnienie widoczne w obu widokach */
 .key.dash i{background:none;box-shadow:none;height:0;border-top:2px dashed var(--muted);border-radius:0}
 .key.geo i{width:13px;height:9px;border-radius:2px;background:color-mix(in srgb,var(--warn) 18%,transparent);border:1.5px dashed var(--warn)}
-.ic2 .hd2 .gx{font-size:12.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line-2,var(--line));color:var(--ink-2,var(--ink));white-space:normal}
+.ic2 .hd2 .gx{font-size:13px;padding:2px 10px;border-radius:999px;border:1.5px solid var(--sc);background:color-mix(in srgb,var(--sc) 14%,transparent);color:var(--ink);white-space:normal}
 .ic2 .hd2 .gx i{font-style:normal;color:var(--muted)}
-.ic2 .hd2 .gx b{font-weight:600}
+.ic2 .hd2 .gx b{font-weight:700}
 .p2.pg i{font-style:normal}
-.hgeo{margin:-6px 0 18px;font-size:15.5px;color:var(--muted)}
-.hgeo b{color:var(--ink);font-weight:650}
+.p2.pg b{color:var(--ink)}
+.hgeo{--c:var(--warn);display:flex;align-items:center;gap:12px;margin:-4px 0 20px;padding:11px 16px 12px 12px;border:1.5px solid var(--c);border-radius:14px;background:color-mix(in srgb,var(--c) 12%,transparent);max-width:560px}
+.hgeo[hidden]{display:none}
+.hgeo.q-crit{--c:var(--crit)}
+.hgeo .hgi{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff}
+[data-theme="dark"] .hgeo .hgi,html:not([data-theme="light"]) .hgeo .hgi{color:#0b1220}
+.hgeo .hgt{display:flex;flex-direction:column;min-width:0}
+.hgeo .hgl{font-size:13px;color:var(--muted);line-height:1.3}
+.hgeo .hgn{font:700 21px/1.25 var(--f-head,var(--f-body));color:var(--ink);overflow-wrap:anywhere}
+.hgeo .hgn b{font-weight:700}
+@media (max-width:860px){.hgeo .hgn{font-size:19px}}
 .ibx .tn.gz{margin-bottom:10px}
 .gstate .gsn{font-weight:650}
 .globe .vnote,.globe:not(.is-map) .vnote,.globe.is-map .vnote{display:block;text-align:center;font-size:12.5px}
@@ -2315,7 +2325,7 @@ function applyReal(){
   gInc.forEach(function(i){i.geo.forEach(function(g){if(g&&g.b&&g.b.length===4&&!GEOB.some(function(o){return o.k===g.k;})){GEOB.push(g);gNm.push(g.n);}});});
   if(gAll&&GEOB.length)GEOM=SITES.map(function(s){return GEOB.some(function(g){return geoHas(g,s.lon,s.lat);})?1:0;});
   $("k-geo").hidden=!GEOB.length;
-  var hg=$("hl-geo");hg.hidden=!gNm.length;hg.innerHTML=gNm.length?'<span>'+(gAll?"Obszar wskazany przez Microsoft:":"Obszar wskazany dla części incydentów:")+'</span> '+gNm.map(function(n){return "<b>"+esc(n)+"</b>";}).join("; "):"";
+  var hg=$("hl-geo");hg.hidden=!gNm.length;hg.className="hgeo q-"+(icr?"crit":"warn");hg.innerHTML=gNm.length?'<span class="hgi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg></span><span class="hgt"><span class="hgl">'+(gAll?"Obszar wskazany przez Microsoft":"Obszar wskazany dla części incydentów")+'</span><span class="hgn">'+gNm.map(function(n){return "<b>"+esc(n)+"</b>";}).join("; ")+'</span></span>':"";
   window.pulseGeo={boxes:GEOB.map(function(g){return g.k;}),regional:!!GEOM,inside:GEOM?SITES.filter(function(s,i){return GEOM[i];}).map(function(s){return s.name;}):[],sites:SITES.length}; // odczyt dla testów w przeglądarce
   var gs=$("globe-state");gs.hidden=false;gs.className="gstate "+(ni?(icr?"s-crit":"s-warn"):"s-ok");
   gs.innerHTML='<b class="led '+(ni?(icr?"crit":"warn"):"ok")+'" style="animation:none"></b><span class="gst">'+(ni?"Aktywne incydenty: "+ni+". "+(GEOM?'<span>Obszar wskazany przez Microsoft:</span> '+gNm.map(function(n){return '<b class="gsn">'+esc(n)+'</b>';}).join("; ")+'. <span>Jest zaznaczony na globie i mapie; poza nim przepływ w kolorze niebieskim.</span>':"Przepływ i poświata w kolorze "+(icr?"czerwonym":"pomarańczowym")+"."+(GEOB.length?' <span>Obszar wskazany dla części incydentów:</span> '+gNm.map(function(n){return '<b class="gsn">'+esc(n)+'</b>';}).join("; ")+".":"")):"Brak aktywnych incydentów. Przepływ w kolorze niebieskim.")+"</span>";
@@ -2898,12 +2908,12 @@ function renderBrief(d){
     return '<details class="ic2 k-mute" data-k="'+esc(key)+'" style="--sc:var(--muted)"'+isOpen(key)+'><summary><span class="no" aria-label="Pozycja '+(wk+1)+' z '+wa.length+'">'+(wk+1)+'</span><p class="tt">'+esc(cutT(w.title,110))+'</p><span class="ch" aria-hidden="true">›</span><div class="hd2"><span class="tg" style="--c:var(--muted)">Wycofany incydent</span><span class="id">'+esc(w.id)+'</span>'+(w.service?'<span class="sv">'+esc(w.service)+'</span>':"")+'</div><span class="st" style="--c:var(--muted)">Wycofany bez komunikatu końcowego</span><span class="kd"><span class="up">Ostatnia zmiana po stronie Microsoft: '+esc(fdt(w.last))+' (<b>'+esc(ago(w.last))+'</b>)</span></span></summary><div class="bd2"><dl>'+f("Ostatni znany stan",esc(st[0]),"")+f("Początek",esc(fdt(w.start)),"")+f("Ostatnia zmiana po stronie Microsoft",esc(fdt(w.last)),esc(ago(w.last)))+(w.gone?f("Ostatnio widoczny w odczycie",esc(fdt(w.gone)),""):"")+(!isNaN(t0)&&!isNaN(t1)&&t1>t0?f("Czas od początku do ostatniej zmiany",esc(cdur((t1-t0)/60000)),""):"")+'</dl><p class="ms">Zgłoszenie nie jest już widoczne w żadnym tenancie testowym. Portal nie zna przyczyny wycofania.</p><div class="lk"><a href="#/model">Karta analizy →</a></div></div></details>';}).join(""),"");}
   box.innerHTML=h;box.hidden=false;
   var sb=$("sbar"),bad=(d.services||[]).filter(function(x){return !x.last||!x.last.ok;}).length,tot=(d.services||[]).length,q=(inc.length&&!incQ)||bad?"crit":(adv.length||inc.length||azActive(d).length)?"warn":"ok";
-  var nq=inc.filter(quietIss).length,sub=inc.length===1?[inc[0].service||"",reachTxt(inc[0]),geoTxt(inc[0])?"obszar: "+geoTxt(inc[0]):""].filter(Boolean).join(", ")+(nq?"; bez nowych informacji od "+fdt(up(inc[0])).slice(0,10).replace(/-/g,"\u2011"):""):nq?"w tym bez nowych informacji od ponad dwóch dni: "+nq:"";
+  var nq=inc.filter(quietIss).length,sub=inc.length===1?[inc[0].service||"",reachTxt(inc[0])].filter(Boolean).join(", ")+(nq?"; bez nowych informacji od "+fdt(up(inc[0])).slice(0,10).replace(/-/g,"\u2011"):""):nq?"w tym bez nowych informacji od ponad dwóch dni: "+nq:"";
   var svcBad=[],sbSeen={};(d.health||[]).forEach(function(h){if(!h||!h.ok)return;(h.services||[]).forEach(function(sv){if(hst(sv.status)[1]==="crit"&&!sbSeen[sv.name]){sbSeen[sv.name]=1;svcBad.push(sv.name);}});});
   var pubN=(d.public&&d.public.ok)?((d.public.m365&&d.public.m365.status&&d.public.m365.status!=="Available"?1:0)+((d.azure&&d.azure.ok&&d.azure.items)?d.azure.items.length:0)):-1,pubOk=pubN===0;
-  var s1=inc.length===1?(inc[0].service||""):"";
+  var s1=inc.length===1?(inc[0].service||""):"",sbG=[];inc.forEach(function(i){geoNames(i).forEach(function(n){if(sbG.indexOf(n)<0)sbG.push(n);});});
   var azA=azActive(d),azQ=azA.some(function(i){return i.level==="Error"||i.level==="Critical";})?"crit":"warn";
-  var b='<a class="sm q-'+(inc.length?(incQ?"warn":"crit"):azA.length?azQ:svcBad.length?"crit":"ok")+'" href="#/incydenty" data-curf="inc">'+(inc.length?'<strong>'+inc.length+'</strong><span>'+plf(inc.length,"incydent","incydenty","incydentów")+((sub||azA.length)?'<small'+(s1?' class="has1"':'')+'><b>Service health</b>'+(s1?'<span class="s1">'+esc(s1)+'</span>':'')+'<span class="s2">'+esc((s1&&sub.indexOf(s1)===0?sub.slice(s1.length):sub)+(azA.length?(sub?"; ":"")+"Azure Service Health: "+azA.length:""))+'</span></small>':"")+'</span>':azA.length?'<strong>'+azA.length+'</strong><span>'+plf(azA.length,"problem w Azure Service Health","problemy w Azure Service Health","problemów w Azure Service Health")+'<small>'+esc((azA[0].services[0]||azA[0].id)+"; wykryto w subskrypcji Azure: "+azA[0].tenants.join(", "))+'</small></span>':svcBad.length?'<strong>'+svcBad.length+'</strong><span>'+plf(svcBad.length,"usługa z przerwą w działaniu","usługi z przerwą w działaniu","usług z przerwą w działaniu")+'<small>'+esc(svcBad.slice(0,2).join(", "))+'; według Service health, bez zgłoszenia incydentu</small></span>':'<span style="max-width:none">Brak incydentów Microsoft<small>'+(pubOk?"w Service health i na publicznych stronach stanu usług":"w Service health")+'</small></span>')+'</a>';
+  var b='<a class="sm q-'+(inc.length?(incQ?"warn":"crit"):azA.length?azQ:svcBad.length?"crit":"ok")+'" href="#/incydenty" data-curf="inc">'+(inc.length?'<strong>'+inc.length+'</strong><span>'+plf(inc.length,"incydent","incydenty","incydentów")+((sub||azA.length)?'<small'+(s1?' class="has1"':'')+'><b>Service health</b>'+(s1?'<span class="s1">'+esc(s1)+'</span>':'')+'<span class="s2">'+esc((s1&&sub.indexOf(s1)===0?sub.slice(s1.length):sub)+(azA.length?(sub?"; ":"")+"Azure Service Health: "+azA.length:""))+'</span></small>':"")+(sbG.length?'<small class="sg"><i>obszar:</i> '+sbG.map(function(n){return '<b>'+esc(n)+'</b>';}).join("; ")+'</small>':"")+'</span>':azA.length?'<strong>'+azA.length+'</strong><span>'+plf(azA.length,"problem w Azure Service Health","problemy w Azure Service Health","problemów w Azure Service Health")+'<small>'+esc((azA[0].services[0]||azA[0].id)+"; wykryto w subskrypcji Azure: "+azA[0].tenants.join(", "))+'</small></span>':svcBad.length?'<strong>'+svcBad.length+'</strong><span>'+plf(svcBad.length,"usługa z przerwą w działaniu","usługi z przerwą w działaniu","usług z przerwą w działaniu")+'<small>'+esc(svcBad.slice(0,2).join(", "))+'; według Service health, bez zgłoszenia incydentu</small></span>':'<span style="max-width:none">Brak incydentów Microsoft<small>'+(pubOk?"w Service health i na publicznych stronach stanu usług":"w Service health")+'</small></span>')+'</a>';
   b+='<a class="sc q-'+(adv.length?"warn":"ok")+'" href="#/incydenty" data-curf="adv"><strong>'+adv.length+'</strong><span>'+plf(adv.length,"porada","porady","porad")+'</span></a><a class="sc q-'+(bad?"crit":"ok")+'" href="#/pomiary"><strong>'+(tot-bad)+" z "+tot+'</strong><span>sond odpowiada</span></a>';
   var cH=(d.health||[]).filter(Boolean),cOk=cH.filter(function(h){return h.ok&&!h.lastError;}).length,cA=d.azureHealth||null,cAz=(cA&&cA.tenants)||[],cAzBad=cAz.filter(function(t){return !t.ok;}).length,cBadL=cH.filter(function(h){return !(h.ok&&!h.lastError);}).map(function(h){return h.label;});
   if(cH.length){b+='<a class="sc sk q-'+(cOk<cH.length?"crit":cAzBad?"warn":"ok")+'" href="#/uslugi" title="'+esc(cBadL.length?"Brak połączenia: "+cBadL.join(", "):"Logowanie aplikacji i odczyt danych działają we wszystkich tenantach")+'"><strong>'+cOk+" z "+cH.length+'</strong><span>tenantów połączonych<small>'+(cA&&cA.ok?(cAzBad?'odczyt Azure nie działa w tenantach: <b>'+cAzBad+'</b>':'subskrypcje Azure: <b>'+(cA.subs||0)+'</b>'):'subskrypcje Azure: brak odczytu')+'</small></span></a>';}

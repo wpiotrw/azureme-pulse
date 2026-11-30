@@ -571,3 +571,5 @@ Obszar geograficzny wskazany przez Microsoft w opisie zasięgu|Geographic area n
 Obszar wskazany przez Microsoft:|Area named by Microsoft:
 Jest zaznaczony na globie i mapie; poza nim przepływ w kolorze niebieskim.|It is marked on the globe and the map; outside it the flow is blue.
 Obszar wskazany dla części incydentów:|Area named for some incidents:
+Obszar wskazany przez Microsoft|Area named by Microsoft
+Obszar wskazany dla części incydentów|Area named for some incidents

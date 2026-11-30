@@ -36,11 +36,13 @@ try:
     need(r['chip'] and NAME in r['chip'],'telefon: brak etykiety obszaru'); need(r['over']<=0,'telefon: strona wychodzi poza ekran')
     hg=pm.evaluate("(function(){var e=document.getElementById('hl-geo'),r=e.getBoundingClientRect();return {t:e.hidden?null:e.textContent,top:Math.round(r.top)}})()"); print('telefon, pod nagłówkiem',hg)
     need(hg['t'] and NAME in hg['t'] and hg['top']<844,'telefon: obszar pod nagłówkiem niewidoczny na pierwszym ekranie')
+    bm=pm.evaluate("(function(){var e=document.querySelector('#sbar .sm .sg');if(!e)return null;var r=e.getBoundingClientRect();return {t:e.textContent,h:Math.round(r.height),fs:parseFloat(getComputedStyle(document.querySelector('#hl-geo .hgn')).fontSize)}})()"); print('telefon, pasek',bm)
+    need(bm and NAME in bm['t'] and bm['h']>0,'telefon: brak obszaru w pasku stanu'); need(bm and bm['fs']>=19,'obszar pod nagłówkiem ma za mały tekst')
     pm.screenshot(path=OUT+"/V22_d.png"); pm.evaluate("document.querySelector('.ic2').scrollIntoView()"); pm.wait_for_timeout(300); pm.screenshot(path=OUT+"/V22_e.png")
     # wersja angielska
     pe=mk({"width":1440,"height":1000},lang='en')
     r=pe.evaluate("(function(){var c=document.querySelector('.ic2 .gx'),g=document.getElementById('globe-state');return {chip:c?c.textContent:null,gs:g.textContent,bar:document.querySelector('#sbar .sm').textContent.replace(/\\s+/g,' '),key:document.getElementById('k-geo').textContent}})()"); print('en',json.dumps(r,ensure_ascii=False))
-    need(r['chip'] and 'United States – northern part' in r['chip'] and 'area' in r['chip'],'en: etykieta nieprzetłumaczona'); need('United States – northern part' in r['gs'] and 'Obszar' not in r['gs'],'en: opis stanu globu nieprzetłumaczony'); need('obszar' not in r['bar'],'en: pasek nieprzetłumaczony')
+    need(r['chip'] and 'United States – northern part' in r['chip'] and 'area' in r['chip'],'en: etykieta nieprzetłumaczona'); need('United States – northern part' in r['gs'] and 'Obszar' not in r['gs'],'en: opis stanu globu nieprzetłumaczony'); need('obszar' not in r['bar'],'en: pasek nieprzetłumaczony'); hl=pe.evaluate("document.getElementById('hl-geo').textContent"); need('Area named by Microsoft' in hl and 'United States – northern part' in hl,'en: ramka pod nagłówkiem nieprzetłumaczona: '+hl)
     # dane bez obszaru: karta bez etykiety, globus w kolorze stanu w całości
     pn=mk({"width":1280,"height":900},src=DATA+"/live18.json")
     r=pn.evaluate("(function(){return {chip:!!document.querySelector('.ic2 .gx'),mask:pulseGeo.regional?1:null,boxes:pulseGeo.boxes.length,key:!document.getElementById('k-geo').hidden}})()"); print('bez obszaru',r)
