@@ -702,7 +702,7 @@ Microsoft nie wskazał obszaru|Microsoft named no area
 dotyczy lokalizacji|affects the location
 poza lokalizacją|outside the location
 obszar niewskazany|no area named
-Szukaj: nazwa, region, lokalizacja danych|Search: name, region, data location
+Szukaj tenanta: nazwa, region, lokalizacja danych|Search for a tenant: name, region, data location
 Szukaj tenanta|Search for a tenant
 Żaden tenant nie pasuje do wyszukiwania i filtru.|No tenant matches the search and the filter.
 Region|Region
@@ -717,3 +717,6 @@ Szczegóły tenantów|Tenant details
 Lokalizacja:|Location:
 Incydent w lokalizacji:|Incident in the location:
 ; poza lokalizacją:|; outside the location:
+Widok listy tenantów|Tenant list view
+Tabela|Table
+Karty|Cards
