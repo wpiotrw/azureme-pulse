@@ -573,3 +573,72 @@ Jest zaznaczony na globie i mapie; poza nim przepływ w kolorze niebieskim.|It i
 Obszar wskazany dla części incydentów:|Area named for some incidents:
 Obszar wskazany przez Microsoft|Area named by Microsoft
 Obszar wskazany dla części incydentów|Area named for some incidents
+Stan publicznych regionów Azure z dwóch niezależnych źródeł: pomiaru portalu oraz strony stanu Microsoft. Incydenty Microsoft 365 mają osobną zakładkę „Incydenty”.|State of the public Azure regions from two independent sources: the portal's own measurement and the Microsoft status page. Microsoft 365 incidents have a separate "Incidents" view.
+Mapa regionów Azure w wybranej geografii; numery odpowiadają wierszom listy|Map of Azure regions in the selected geography; the numbers match the rows of the list
+w normie|normal
+informacja|information
+ostrzeżenie|warning
+awaria lub brak odpowiedzi|failure or no response
+awaria|failure
+numer na mapie to numer wiersza listy|the number on the map is the row number in the list
+Skąd pochodzą dane|Where the data comes from
+Pomiar portalu: każdy publiczny region Azure ma własny regionalny punkt końcowy usługi Azure Resource Manager. Sonda wysyła do niego zapytanie co około 5 minut z jednej lokalizacji (GitHub Actions). Zapisuje wynik oraz czas odpowiedzi. Czas odpowiedzi zależy od odległości regionu od lokalizacji pomiarowej, dlatego służy do porównań w czasie, a nie między regionami.|Portal measurement: every public Azure region has its own regional Azure Resource Manager endpoint. A probe sends a request to it about every 5 minutes from one location (GitHub Actions). It records the result and the response time. The response time depends on the distance between the region and the measuring location, so it is meant for comparison over time, not between regions.
+Strona stanu Azure: portal czyta publiczną tabelę usług i regionów co około 15 minut i zapisuje wyłącznie pozycje w stanie innym niż „w normie”. Microsoft pokazuje na tej stronie tylko zdarzenia o szerokim zasięgu.|Azure status page: the portal reads the public table of services and regions about every 15 minutes and keeps only the entries in a state other than "normal". Microsoft shows only events with wide impact on that page.
+Parametry regionów (strefy dostępności, region sparowany) pochodzą z listy regionów Microsoft. Strefa dostępności (availability zone) to jedno lub kilka centrów danych; Microsoft nie publikuje listy budynków.|Region parameters (availability zones, paired region) come from the Microsoft list of regions. An availability zone is one or more datacenters; Microsoft does not publish a list of buildings.
+regionów publicznych w pomiarze|public regions measured
+odpowiada na pomiar portalu|respond to the portal's measurement
+regiony z odstępstwem według Microsoft|regions with a deviation according to Microsoft
+usługi z odstępstwem według Microsoft|services with a deviation according to Microsoft
+regiony z odstępstwem: brak odczytu|regions with a deviation: no reading
+usługi z odstępstwem: brak odczytu|services with a deviation: no reading
+Strona stanu Azure: brak odczytu|Azure status page: no reading
+Portal nie odczytał tabeli usług i regionów, dlatego nie ocenia ich stanu. Pomiar własny regionów działa niezależnie.|The portal could not read the table of services and regions, so it does not judge their state. The portal's own measurement of regions works independently.
+Pierwszy odczyt tabeli usług i regionów pojawi się w ciągu kilkunastu minut. Pomiar własny regionów działa niezależnie.|The first reading of the table of services and regions will appear within several minutes. The portal's own measurement of regions works independently.
+Strona stanu Azure: wszystkie usługi w normie|Azure status page: all services normal
+Odstępstwa według strony stanu Azure|Deviations according to the Azure status page
+Odstępstwa według strony stanu Azure:|Deviations according to the Azure status page:
+Odczyt strony stanu Azure:|Azure status page read at:
+Ostatnia próba odczytu nieudana; dane z:|The last reading attempt failed; data from:
+Usługi:|Services:
+, regiony:|, regions:
+Pozostałe pozycje:|Remaining entries:
+Pełna lista jest przy regionach poniżej.|The full list is shown with the regions below.
+usługa bez przypisanego regionu|service without an assigned region
+Ameryki|Americas
+Regiony Azure w Chinach działają w osobnej chmurze. Portal pokazuje dla nich wyłącznie stan według strony stanu Microsoft, bez własnego pomiaru i bez mapy.|Azure regions in China run in a separate cloud. For them the portal shows only the state from the Microsoft status page, without its own measurement and without a map.
+Brak odczytu listy regionów ze strony stanu Azure.|The list of regions could not be read from the Azure status page.
+Strona stanu Azure nie pokazuje odstępstw w tym regionie.|The Azure status page shows no deviations in this region.
+bez własnego pomiaru|no own measurement
+odstępstwo, usługi:|deviation, services:
+brak odpowiedzi na pomiar|no response to the measurement
+pojedynczy błąd pomiaru|single measurement error
+Nr|No.
+Lokalizacja|Location
+Strefy|Zones
+Region sparowany|Paired region
+strefy|zones
+para|pair
+Parametry regionu|Region parameters
+lista regionów Microsoft|Microsoft list of regions
+Strefy dostępności|Availability zones
+Nazwa programowa|Programmatic name
+Pomiar portalu|Portal measurement
+sonda własna, co około 5 minut|own probe, about every 5 minutes
+Stan usług według Microsoft|State of services according to Microsoft
+strona stanu Azure|Azure status page
+Brak odczytu strony stanu Azure|No reading of the Azure status page
+Wszystkie usługi w tym regionie w normie|All services in this region are normal
+Zdarzenia Azure dla regionu|Azure events for the region
+Brak odczytu Azure Service Health|No reading of Azure Service Health
+Brak aktywnych zdarzeń|No active events
+aktywne|active
+osobne źródło|separate source
+szczegóły|details
+Obszar wskazany przez Microsoft w tych incydentach obejmuje położenie regionu.|The area named by Microsoft in these incidents covers the location of the region.
+Brak incydentów o obszarze obejmującym ten region|No incidents with an area that covers this region
+Wykres pojawi się po zebraniu kilku pomiarów.|The chart will appear after a few measurements have been collected.
+Ostatni pomiar:|Last measurement:
+: czas odpowiedzi|: response time
+Czas odpowiedzi regionu|Response time of region
+pomiar portalu:|portal measurement:
+Usługi z odstępstwem|Services with a deviation

@@ -7,6 +7,7 @@
 // Addresses live only in the Actions secret; they are never written to the repository or to the public data file.
 import { githubOidcToken, graphToken } from './health.mjs';
 import { geoText } from './geo.mjs';
+import { byRegion } from './azstatus.mjs';
 
 const SITE = 'https://pulse.azureme.pl/';
 const DAILY_HOUR_UTC = 6;
@@ -92,6 +93,13 @@ export function diffEvents(prev, next) {
     const seen = new Set(prev.azure.items.map((i) => i.link || i.title));
     for (const i of next.azure.items) if (!seen.has(i.link || i.title)) ev.push({ sev: 'warn', kind: 'Azure Status', title: i.title, text: i.summary });
   }
+  // Azure status page, services by region: a region that gains or loses deviations.
+  if (prev.azstatus?.ok && next.azstatus?.ok && !next.azstatus.lastError) {
+    const was = new Map(byRegion(prev.azstatus).map((g) => [`${g.zone}|${g.region}`, g]));
+    const now = byRegion(next.azstatus);
+    for (const g of now) if (!was.has(`${g.zone}|${g.region}`)) ev.push({ sev: g.worst === 'crit' ? 'crit' : 'warn', kind: 'Strona stanu Azure', title: `${g.region}: odstępstwo, usługi: ${g.items.length}`, text: g.items.slice(0, 6).map((i) => `${i.service} (${i.label})`).join(', ') });
+    for (const [k, g] of was) if (!now.some((x) => `${x.zone}|${x.region}` === k)) ev.push({ sev: 'ok', kind: 'Strona stanu Azure', title: `${g.region}: usługi ponownie w normie`, text: '' });
+  }
   return ev;
 }
 
@@ -147,6 +155,7 @@ const LINK = {
   azure: 'https://azure.status.microsoft/status',
 };
 const PROBE_COOLDOWN_MIN = 180;
+const AZSTATUS_COOLDOWN_MIN = 360;
 const SIGNAL_COOLDOWN_MIN = 360;
 const isIncident = (i) => String(i.classification || '').toLowerCase() === 'incident';
 const hstWord = (s) => HST[s] || s || 'brak danych';
@@ -225,6 +234,11 @@ export function mailEvents(prev, next, state = {}, now = Date.now(), cfg = {}) {
     const p = prev.signals?.[k]?.state;
     const c = next.signals?.[k];
     if (c?.ok && c.state === 'crit' && p && p !== 'crit' && cool(`signal:${k}`, SIGNAL_COOLDOWN_MIN)) ev.push({ type: 'signal', sev: 'crit', name: SIG[k], signal: c });
+  }
+  // Azure status page: a region that gains a warning or a failure (information alone sends no message); one message per region in 6 hours.
+  if (prev.azstatus?.ok && next.azstatus?.ok && !next.azstatus.lastError) {
+    const was = new Set(byRegion(prev.azstatus).filter((g) => g.worst !== 'info').map((g) => `${g.zone}|${g.region}`));
+    for (const g of byRegion(next.azstatus)) if (g.worst !== 'info' && !was.has(`${g.zone}|${g.region}`) && cool(`azst:${g.zone}|${g.region}`, AZSTATUS_COOLDOWN_MIN)) ev.push({ type: 'az-status', sev: g.worst, az: g });
   }
   for (const e of ev) if (e.issue) { const k = `mail:${e.issue.id}`; if (sent[k] !== undefined) e.lastMailMin = nowMin - sent[k]; sent[k] = nowMin; }
   state.sent = sent;
@@ -312,6 +326,12 @@ export function whyEvent(e) {
     if (e.lastMailMin !== undefined) out.items.push(['Poprzednia wiadomość o tym zgłoszeniu', `${span(e.lastMailMin)} temu`]);
     return out;
   }
+  if (e.az) {
+    out.lead = 'Strona stanu Azure pokazuje usługi w stanie innym niż „w normie”.';
+    out.items.push(['Region Azure', e.az.region]);
+    out.items.push(['Usługi z odstępstwem', e.az.items.slice(0, 8).map((i) => `${i.service} (${i.label})`).join(', ') + (e.az.items.length > 8 ? ` i ${e.az.items.length - 8} kolejnych` : '')]);
+    return out;
+  }
   if (e.probe) {
     out.lead = e.type === 'probe-down' ? 'Sonda portalu nie otrzymała odpowiedzi w dwóch kolejnych pomiarach.' : 'Sonda portalu ponownie otrzymuje odpowiedź.';
     out.items.push(['Sonda', `${e.probe.name}: ${e.probe.what}`]);
@@ -322,7 +342,7 @@ export function whyEvent(e) {
   return out;
 }
 
-const KIND = { new: 'Nowy incydent Microsoft', update: 'Aktualizacja Microsoft', closed: 'Incydent zamknięty przez Microsoft', withdrawn: 'Incydent wycofany przez Microsoft', restored: 'Incydent przywrócony przez Microsoft', downgraded: 'Incydent przeklasyfikowany na poradę', 'probe-down': 'Awaria wykryta przez sondę portalu', 'probe-up': 'Sonda portalu: odpowiedź przywrócona', signal: 'Sygnał zewnętrzny: duże odchylenie' };
+const KIND = { new: 'Nowy incydent Microsoft', update: 'Aktualizacja Microsoft', closed: 'Incydent zamknięty przez Microsoft', withdrawn: 'Incydent wycofany przez Microsoft', restored: 'Incydent przywrócony przez Microsoft', downgraded: 'Incydent przeklasyfikowany na poradę', 'probe-down': 'Awaria wykryta przez sondę portalu', 'probe-up': 'Sonda portalu: odpowiedź przywrócona', 'az-status': 'Azure: odstępstwo według strony stanu', signal: 'Sygnał zewnętrzny: duże odchylenie' };
 
 function eventSubject(e) {
   if (e.issue) {
@@ -330,6 +350,7 @@ function eventSubject(e) {
     const area = isIncident(e.issue) ? geoText(e.issue.geo) : '';
     return `${what} ${e.issue.id}${area ? ` [${area}]` : ''}: ${cut(`${e.issue.service ? `${e.issue.service} – ` : ''}${e.issue.title}`, 90)}`;
   }
+  if (e.az) return `Azure [${e.az.region}]: odstępstwo według strony stanu, usługi: ${e.az.items.length}`;
   if (e.probe) return e.type === 'probe-down' ? `Sonda portalu: ${e.probe.name} nie odpowiada` : `Sonda portalu: ${e.probe.name} odpowiada ponownie`;
   return `Sygnał zewnętrzny: ${e.name}, duże odchylenie`;
 }
@@ -398,7 +419,7 @@ export function buildMail(st, events, daily, now = Date.now()) {
     let w = '';
     for (const e of events.slice(0, 8)) {
       const y = whyEvent(e);
-      const who = e.issue ? `${e.issue.id}${e.issue.service ? `, ${e.issue.service}` : ''}` : e.probe ? e.probe.name : e.name;
+      const who = e.issue ? `${e.issue.id}${e.issue.service ? `, ${e.issue.service}` : ''}` : e.az ? `Azure, region ${e.az.region}` : e.probe ? e.probe.name : e.name;
       w += `<div style="margin-top:10px"><div style="font-size:15px;font-weight:700;color:#0f1b2d;line-height:1.35">${esc(who)}: ${esc(y.lead)}</div>`
         + (e.issue ? areaBand(e.issue) : '')
         + y.items.map(([k, v]) => `<div style="font-size:13.5px;color:#334155;margin-top:5px;line-height:1.45;overflow-wrap:anywhere;word-break:break-word"><span style="color:#64748b">${esc(k)}:</span> ${esc(v)}</div>`).join('') + `</div>`;
@@ -419,6 +440,9 @@ export function buildMail(st, events, daily, now = Date.now()) {
   const pubTxt = !pubRead ? 'brak odczytu' : pubN ? `${pubN} ${few(pubN, 'zgłoszenie', 'zgłoszenia', 'zgłoszeń')}` : 'brak incydentów';
   const azh = st.azureHealth || {}; const azN = (azh.items || []).filter((x) => x.active).length; const azSubs = azh.subs || 0;
   const azTxt = !azh.ok ? 'brak odczytu' : !azSubs ? 'brak subskrypcji w odczycie' : azN ? `${azN} ${few(azN, 'aktywny problem', 'aktywne problemy', 'aktywnych problemów')}` : `brak aktywnych problemów (subskrypcje: ${azSubs})`;
+  // Numbered table of services with a deviation; the number sits in a rounded tile.
+  const azTable = (items) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:9px;border-top:1px solid #b4bfce">${items.slice(0, 12).map((i, k) => `<tr><td width="38" style="padding:7px 0;border-bottom:1px solid #dfe5ee"><div style="width:26px;height:26px;line-height:26px;border-radius:8px;text-align:center;font-size:13px;font-weight:700;background:#e6f0ff;color:#0f2a55">${k + 1}</div></td><td style="padding:7px 8px 7px 0;border-bottom:1px solid #dfe5ee;font-size:14px;font-weight:600;color:#0f1b2d;line-height:1.35">${esc(i.service)}${i.region ? `<div style="font-size:12.5px;font-weight:400;color:#64748b">${esc(i.region)}</div>` : ''}</td><td align="right" style="padding:7px 0;border-bottom:1px solid #dfe5ee;font-size:14px;font-weight:700;color:${COL[i.level]};white-space:nowrap">${esc(i.label)}</td></tr>`).join('')}</table>${items.length > 12 ? `<div style="font-size:12.5px;color:#64748b;margin-top:6px">Pozostałe: ${items.length - 12}. ${a(LINK.portal + '#/regiony', 'Pełna lista w portalu')}.</div>` : ''}`;
+  const grp = (t) => `<tr><td style="padding:10px 24px 6px;font-size:13px;font-weight:700;color:#0f2a55;letter-spacing:.01em">${esc(t)}</td></tr>`;
   const row = (label, note, value, c) => { const vals = Array.isArray(value) ? value : [[value, c]]; return `<tr><td style="padding:0 24px 9px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:5px solid ${COL[c]};border-radius:12px;background:#f8fafc"><tr><td style="padding:11px 14px 12px"><div style="font-size:14px;font-weight:700;color:#0f1b2d;line-height:1.35">${esc(label)}</div>${note ? `<div style="font-size:12.5px;color:#64748b;line-height:1.35;margin-top:1px">${esc(note)}</div>` : ''}${vals.map(([v, vc]) => `<div style="font-size:16px;font-weight:700;color:${COL[vc]};line-height:1.4;margin-top:5px">${dot(vc)}${esc(v)}</div>`).join('')}</td></tr></table></td></tr>`; };
   // Connections: sign-in and read per tenant, Azure subscriptions visible to the application. Labels are the public ones.
   const cAll = (st.health || []).filter(Boolean); const cBad = cAll.filter((x) => !x.ok || x.lastError).map((x) => x.label);
@@ -427,13 +451,19 @@ export function buildMail(st, events, daily, now = Date.now()) {
     [`Tenanty: ${cAll.length - cBad.length} z ${cAll.length} połączone${cBad.length ? `; brak połączenia: ${cBad.join(', ')}` : ''}`, cBad.length ? 'crit' : 'ok'],
     [!azh.ok ? 'Subskrypcje Azure: brak odczytu' : cAzBad ? `Subskrypcje Azure: ${azSubs}; odczyt nie działa w tenantach: ${cAzBad}` : `Subskrypcje Azure: ${azSubs}`, !azh.ok ? 'mute' : cAzBad ? 'warn' : 'ok'],
   ];
+  const azs = st.azstatus || {}; const azG = azs.ok ? byRegion(azs) : []; const azW = azG.some((g) => g.worst === 'crit') ? 'crit' : azG.some((g) => g.worst === 'warn') ? 'warn' : azG.length ? 'info' : 'ok';
+  const azsVals = !azs.ok ? [['brak odczytu', 'mute']] : !azG.length ? [[`wszystkie usługi w normie (usługi: ${azs.services}, regiony: ${azs.regions})`, 'ok']] : [[`Regiony z odstępstwem: ${azG.length}`, azW], [`Usługi z odstępstwem: ${azs.items.length}`, azW]].concat(azG.slice(0, 4).map((g) => [`${g.region}: ${g.items.slice(0, 3).map((i) => i.service).join(', ')}${g.items.length > 3 ? ` i ${g.items.length - 3} kolejnych` : ''}`, g.worst]));
   h += h2('Stan według źródeł w chwili wysyłki')
-    + row('Połączenia portalu', 'logowanie aplikacji i odczyt danych', connVals, !cAll.length ? 'mute' : cBad.length ? 'crit' : cAzBad ? 'warn' : 'ok')
+    + grp('Microsoft 365')
     + row('Service health w tenantach testowych', 'widok administratora tenanta', shVals, !S.healthRead ? 'mute' : nI ? 'crit' : nA ? 'warn' : 'ok')
-    + row('Publiczne strony stanu usług Microsoft', 'status.cloud.microsoft i azure.status.microsoft', pubTxt, !pubRead ? 'mute' : pubN ? 'crit' : 'ok')
+    + row('Publiczne strony stanu usług Microsoft', 'status.cloud.microsoft i kanał zdarzeń azure.status.microsoft', pubTxt, !pubRead ? 'mute' : pubN ? 'crit' : 'ok')
+    + grp('Azure')
+    + row('Strona stanu Azure: usługi w regionach', `azure.status.microsoft${azs.fetched ? `, odczyt ${fdt(azs.fetched)}` : ''}`, azsVals, !azs.ok ? 'mute' : azW)
     + row('Azure Service Health w subskrypcjach', '', azTxt, !azh.ok || !azSubs ? 'mute' : azN ? 'crit' : 'ok')
-    + row('Sondy HTTP portalu', '', `${S.probesAll - S.probesDown} z ${S.probesAll} odpowiada`, S.probesDown ? 'crit' : 'ok')
     + row('Regiony Azure', 'pomiar własny', S.regionsAll ? `${S.regionsAll - S.regionsDown} z ${S.regionsAll} odpowiada` : 'brak odczytu', !S.regionsAll ? 'mute' : S.regionsDown ? 'warn' : 'ok')
+    + grp('Portal')
+    + row('Połączenia portalu', 'logowanie aplikacji i odczyt danych', connVals, !cAll.length ? 'mute' : cBad.length ? 'crit' : cAzBad ? 'warn' : 'ok')
+    + row('Sondy HTTP portalu', '', `${S.probesAll - S.probesDown} z ${S.probesAll} odpowiada`, S.probesDown ? 'crit' : 'ok')
     + (pubRead && !pubN && nI ? `<tr><td style="padding:0 24px;font-size:12.5px;color:#64748b;line-height:1.5">Publiczna strona stanu usług Microsoft 365 pokazuje tylko awarie, które odcinają dostęp do centrum administracyjnego. Dlatego incydent widoczny w Service health tenanta może na niej nie występować.</td></tr>` : '');
 
   if (events.length) {
@@ -442,6 +472,8 @@ export function buildMail(st, events, daily, now = Date.now()) {
       if (e.issue) {
         const kind = e.type === 'new' ? (isIncident(e.issue) ? (e.reclass ? 'Porada przeklasyfikowana na incydent' : e.reopened ? 'Incydent otwarty ponownie' : 'Nowy incydent') : 'Nowa porada') : e.type === 'closed' ? 'Incydent zamknięty' : e.type === 'withdrawn' ? 'Incydent wycofany z Service health' : e.type === 'restored' ? 'Incydent przywrócony w Service health' : e.type === 'downgraded' ? 'Incydent przeklasyfikowany na poradę' : `Aktualizacja Microsoft${e.prevStatus ? `: ${hstWord(e.prevStatus)} → ${hstWord(e.issue.status)}` : ''}`;
         h += issueCard(e.issue, kind, e.sev, true, events.filter((x) => x.issue).length > 1 ? ++evNo : 0);
+      } else if (e.az) {
+        h += `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:4px solid ${COL[e.sev]};border-radius:12px"><tr><td style="padding:13px 16px"><div style="font-size:12.5px;font-weight:700;color:${COL[e.sev]}">Azure: odstępstwo według strony stanu</div><div style="font-size:19px;font-weight:700;color:#0f1b2d;line-height:1.3;margin-top:3px">${esc(e.az.region)}</div>${azTable(e.az.items)}</td></tr></table></td></tr>`;
       } else if (e.probe) {
         h += `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:4px solid ${COL[e.sev]};border-radius:8px"><tr><td style="padding:13px 16px"><div style="font-size:11px;font-weight:700;color:${COL[e.sev]}">${esc(KIND[e.type])}</div><div style="font-size:15px;font-weight:600;color:#0f1b2d;margin-top:5px">${esc(`${e.probe.name}: ${e.probe.what}`)}</div>${fact('Wynik', esc(e.type === 'probe-down' ? `dwa kolejne nieudane pomiary, ostatni kod odpowiedzi: ${e.probe.last?.code || 'brak odpowiedzi'}` : `ostatni pomiar poprawny, ${e.probe.last?.ms} ms`))}${fact('Sprawdzany adres', esc(e.probe.url || ''))}${fact('Zastrzeżenie', 'pomiar z jednej lokalizacji (GitHub Actions); brak odpowiedzi nie przesądza o awarii usługi')}${links([[LINK.probes, 'Sondy HTTP w portalu'], [`${SITE}#/sygnaly`, 'Panel sygnalizacyjny'], [LINK.m365, 'Publiczna strona stanu usług']])}</td></tr></table></td></tr>`;
       } else {

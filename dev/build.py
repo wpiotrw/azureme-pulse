@@ -1,6 +1,6 @@
 """Builds ../index.html from dev/src.html. Usage: python3 dev/build.py  (run from anywhere).
 1. embeds the translation runtime with the dictionary (i18n/idx.txt keyed by i18n/tr_keys.json, plus i18n/hand.txt),
-2. stamps the build, embeds the globe dots, writes index.html,
+2. stamps the build, embeds the land outlines (dev/land.json), writes index.html,
 3. writes the main script to dev/.out/p.js so that it can be checked with: node --check dev/.out/p.js
 """
 import re, hashlib, datetime, json, os
@@ -21,7 +21,8 @@ while len(v) < 4: v += '0123456789abcdefghijklmnopqrstuvwxyz'[h % 36]; h //= 36
 t = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 assert s.count('/*BUILD*/null') == 1
 s = s.replace('/*BUILD*/null', '{t:"%s",v:"%s"}' % (t, v))
-out = s.replace('/*DOTS*/[]', R('dots.json'))
+assert s.count('/*LAND*/null') == 1
+out = s.replace('/*LAND*/null', R('land.json'))
 # Content Security Policy in a <meta> element (GitHub Pages cannot send response headers). Inline scripts are allowed by hash only,
 # so the hashes are computed here, after the last change to any script. frame-ancestors does not work in <meta>; the first script hides a framed page.
 import base64

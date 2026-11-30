@@ -1,0 +1,78 @@
+// AzureMe Pulse: the public Azure status page (azure.status.microsoft) as a table of services and regions.
+// Microsoft publishes no API for this table, so the HTML is read. Only cells other than "Good" are kept: the page has about 250 services
+// in about 60 regions, and a complete copy would be noise. A reading that does not look like the known layout is reported as failed
+// (ok: false) and never as "everything is fine".
+import { REGIONS } from './regions.mjs';
+
+export const STATUS_URL = 'https://azure.status.microsoft/en-us/status';
+export const MIN_INTERVAL_MIN = 14; // the page is about 7 MB, so it is read every third run
+// Geography tabs of the page that the portal uses; Azure Government and Jio are not available to ordinary customers.
+const ZONES = { americas: 'am', europe: 'eu', asia: 'ap', 'middle-east-africa': 'mea', 'azure-china': 'cn' };
+const ICON = { 'svg-health-information': 'info', 'svg-health-warning': 'warn', 'svg-health-error': 'crit' };
+const WORD = { info: 'Informacja', warn: 'Ostrzeżenie', crit: 'Awaria' };
+const ID = new Map(REGIONS.map((r) => [r[1].toLowerCase(), r[0]]));
+const text = (h) => String(h || '').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&nbsp;|&#160;/g, ' ').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+
+// Returns { ok, error, services, regions, cells, items: [{ zone, region, id, service, cat, level, label }], cn: [region names], banner }.
+export function parseStatus(html) {
+  const out = { ok: false, error: '', services: 0, regions: 0, cells: 0, items: [], cn: [], banner: '' };
+  const seenRegion = new Set(); const seenService = new Set(); let tables = 0;
+  const re = /<table[^>]*data-zone-name="([a-z-]+)"[^>]*>([\s\S]*?)<\/table>/g; let m;
+  while ((m = re.exec(html))) {
+    const zone = ZONES[m[1]];
+    if (m[1] === 'current-impact') { const b = text((m[2].match(/<tr class="current-incident">([\s\S]*?)<\/tr>/) || [])[1]); if (b && !/no active events/i.test(b)) out.banner = b.slice(0, 300); continue; }
+    if (!zone) continue;
+    const head = (m[2].match(/<thead[\s\S]*?<\/thead>/) || [''])[0];
+    const cols = [...head.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((x) => text(x[1]).replace(/^\*/, '').trim()).slice(1);
+    if (!cols.length) continue;
+    tables += 1;
+    if (zone === 'cn') out.cn = cols.filter((c) => !/non-regional/i.test(c));
+    cols.forEach((c) => { if (!/non-regional/i.test(c)) seenRegion.add(`${zone}|${c}`); });
+    let cat = '';
+    for (const r of m[2].matchAll(/<tr([^>]*)>([\s\S]*?)<\/tr>/g)) {
+      if (/status-category/.test(r[1])) { cat = text(r[2]); continue; }
+      const tds = [...r[2].matchAll(/<td([^>]*)>([\s\S]*?)<\/td>/g)];
+      if (tds.length < 2 || !/status-cell/.test(tds[1][1])) continue;
+      const service = text(tds[0][2]);
+      if (!service) continue;
+      seenService.add(service);
+      tds.slice(1).forEach((c, k) => {
+        out.cells += 1;
+        const label = (c[2].match(/data-label="([^"]*)"/) || [])[1] || text(c[2]);
+        const icon = (c[2].match(/xlink:href="#([a-z-]+)"/) || [])[1] || '';
+        if (icon === 'svg-check' || icon === 'svg-health-unknown' || /^(good|not available)$/i.test(label) || (!label && !icon)) return;
+        const level = ICON[icon] || (/critical|error|outage/i.test(label) ? 'crit' : /warn|degrad/i.test(label) ? 'warn' : 'info');
+        const region = cols[k] || '';
+        if (out.items.length < 200) out.items.push({ zone, region: /non-regional/i.test(region) ? 'Non-Regional' : region, id: ID.get(region.toLowerCase()) || '', service, cat, level, label: WORD[level], raw: label.slice(0, 60) });
+      });
+    }
+  }
+  out.services = seenService.size; out.regions = seenRegion.size;
+  // The known layout has four public geography tables with thousands of cells; anything much smaller means the page changed or was not delivered whole.
+  if (tables < 4 || out.cells < 3000 || out.regions < 30) { out.error = `nieznany układ strony (tabele: ${tables}, komórki: ${out.cells}, regiony: ${out.regions})`; out.items = []; return out; }
+  out.ok = true;
+  return out;
+}
+
+export async function readStatusTable(prev = null, now = Date.now(), fetchImpl = fetch) {
+  if (prev?.ok && prev.fetched && now - Date.parse(prev.fetched) < MIN_INTERVAL_MIN * 60000) return prev;
+  let res;
+  try {
+    const r = await fetchImpl(STATUS_URL, { signal: AbortSignal.timeout(45000), headers: { accept: 'text/html', 'user-agent': 'Mozilla/5.0 (compatible; AzureMePulse/1.0; +https://pulse.azureme.pl)' } });
+    if (r.status !== 200) res = { ok: false, error: `kod ${r.status}`, items: [] };
+    else res = parseStatus(await r.text());
+  } catch (e) {
+    res = { ok: false, error: String(e.message || e).slice(0, 120), items: [] };
+  }
+  res.fetched = new Date(now).toISOString();
+  // A failed reading keeps the last good one, marked with the error and its own time, so the page can say how old the data is.
+  if (!res.ok && prev?.ok) return { ...prev, lastError: res.error, lastTry: res.fetched };
+  return res;
+}
+
+// Deviations grouped by region: [{ region, id, zone, worst, items }], worst first.
+export function byRegion(st) {
+  const g = new Map(); const rank = { crit: 0, warn: 1, info: 2 };
+  for (const i of st?.items || []) { const k = `${i.zone}|${i.region}`; if (!g.has(k)) g.set(k, { region: i.region, id: i.id, zone: i.zone, worst: i.level, items: [] }); const o = g.get(k); o.items.push(i); if (rank[i.level] < rank[o.worst]) o.worst = i.level; }
+  return [...g.values()].sort((a, b) => rank[a.worst] - rank[b.worst] || a.region.localeCompare(b.region));
+}

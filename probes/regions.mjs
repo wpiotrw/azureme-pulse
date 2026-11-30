@@ -53,6 +53,21 @@ export const REGIONS = [
   ['taiwannorth', 'Taiwan North', 'Tajpej', 25.03, 121.57, 'ap'],
 ];
 
+// Availability zones and the paired region, from the Microsoft list of regions (learn.microsoft.com/azure/reliability/regions-list, read 30-11-2026).
+// [number of availability zones (0: none), paired region ('' when the region has no pair)]
+export const META = {
+  eastus: [3, 'West US'], eastus2: [4, 'Central US'], centralus: [3, 'East US 2'], northcentralus: [3, 'South Central US'], southcentralus: [3, 'North Central US'],
+  westcentralus: [0, 'West US 2'], westus: [0, 'East US'], westus2: [3, 'West Central US'], westus3: [3, 'East US'], canadacentral: [3, 'Canada East'], canadaeast: [0, 'Canada Central'],
+  mexicocentral: [3, ''], brazilsouth: [3, 'South Central US'], chilecentral: [3, ''], northeurope: [3, 'West Europe'], westeurope: [3, 'North Europe'], uksouth: [3, 'UK West'], ukwest: [0, 'UK South'],
+  francecentral: [3, 'France South'], germanywestcentral: [3, 'Germany North'], switzerlandnorth: [3, 'Switzerland West'], norwayeast: [3, 'Norway West'], swedencentral: [3, 'Sweden South'],
+  polandcentral: [3, ''], italynorth: [3, ''], spaincentral: [3, ''], austriaeast: [3, ''], belgiumcentral: [3, ''], denmarkeast: [3, ''], uaenorth: [3, 'UAE Central'], qatarcentral: [3, ''],
+  israelcentral: [3, ''], southafricanorth: [3, 'South Africa West'], eastasia: [3, 'Southeast Asia'], southeastasia: [3, 'East Asia'], japaneast: [3, 'Japan West'], japanwest: [3, 'Japan East'],
+  koreacentral: [3, 'Korea South'], koreasouth: [0, 'Korea Central'], centralindia: [3, 'South India'], southindia: [0, 'Central India'], westindia: [0, 'South India'],
+  australiaeast: [3, 'Australia Southeast'], australiasoutheast: [0, 'Australia East'], australiacentral: [0, 'Australia Central 2'], newzealandnorth: [3, ''], indonesiacentral: [3, ''],
+  malaysiawest: [3, ''], taiwannorth: [3, 'Taiwan Northwest'],
+};
+export const HIST = 288; // response times kept per region: 24 h at one run every 5 minutes; 0 marks a run without a correct answer
+
 const TIMEOUT_MS = 8000;
 
 async function once(id) {
@@ -69,10 +84,12 @@ async function once(id) {
 // fails: number of consecutive runs without a correct answer; one retry per run filters single dropped connections.
 export async function probeRegions(prev = null, probe = once) {
   const before = new Map((prev?.list || []).map((r) => [r.id, r.fails || 0]));
+  const hist = new Map((prev?.list || []).map((r) => [r.id, Array.isArray(r.h) ? r.h : []]));
   const list = await Promise.all(REGIONS.map(async ([id, name, city, lat, lon, geo]) => {
     let v = await probe(id);
     if (!v.ok) v = await probe(id);
-    return { id, name, city, lat, lon, geo, ok: v.ok, code: v.code, ms: v.ms, fails: v.ok ? 0 : (before.get(id) || 0) + 1 };
+    const m = META[id] || [0, ''];
+    return { id, name, city, lat, lon, geo, az: m[0], pair: m[1], ok: v.ok, code: v.code, ms: v.ms, fails: v.ok ? 0 : (before.get(id) || 0) + 1, h: (hist.get(id) || []).concat(v.ok ? v.ms : 0).slice(-HIST) };
   }));
   return { fetched: new Date().toISOString(), list };
 }

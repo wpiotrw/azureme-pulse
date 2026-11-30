@@ -9,6 +9,7 @@ import { readPublicStatus } from './mscloud.mjs';
 import { readAzureHealth } from './azurehealth.mjs';
 import { updateCases, WITHDRAWN_DAYS } from './cases.mjs';
 import { readSignals, signalEvents } from './signals.mjs';
+import { readStatusTable } from './azstatus.mjs';
 
 const [, , prevPath, outPath, prevCasesPath, casesPath] = process.argv;
 const UA = 'azureme-pulse-probe/0.1 (+https://pulse.azureme.pl)';
@@ -133,6 +134,11 @@ if (prevPath && outPath) {
   next.regions = await probeRegions(prev.regions);
   const down = next.regions.list.filter((r) => !r.ok);
   console.log(`${down.length ? 'FAIL' : 'OK  '} regions ${next.regions.list.length - down.length}/${next.regions.list.length} ${down.map((r) => r.id).join(',')}`);
+  // Azure status page, services by region: only the cells other than "Good" are kept.
+  try {
+    next.azstatus = await readStatusTable(prev.azstatus);
+    console.log(`${next.azstatus.ok && !next.azstatus.lastError ? 'OK  ' : 'FAIL'} azstatus usługi=${next.azstatus.services || 0} regiony=${next.azstatus.regions || 0} odstępstwa=${(next.azstatus.items || []).length} odczyt=${next.azstatus.fetched || ''} ${next.azstatus.lastError || next.azstatus.error || ''}`);
+  } catch (e) { next.azstatus = prev.azstatus || { ok: false, error: String(e.message || e).slice(0, 120), items: [] }; console.log(`FAIL azstatus ${String(e.message || e).slice(0, 120)}`); }
   try { next.signals = await readSignals(prev.signals); } catch (e) { next.signals = prev.signals || {}; console.log(`FAIL signals ${e.message}`); }
   console.log(`${next.signals.bgp?.ok ? 'OK  ' : 'FAIL'} bgp AS8075 v4=${next.signals.bgp?.v4?.seen}/${next.signals.bgp?.v4?.total} prefixes=${next.signals.bgp?.v4?.prefixes} state=${next.signals.bgp?.state} ${next.signals.bgp?.error || ''}`);
   console.log(`${next.signals.atlas?.ok ? 'OK  ' : 'FAIL'} atlas www.office.com anchors=${next.signals.atlas?.n} reach=${next.signals.atlas?.reach}% med=${next.signals.atlas?.med} ms countries=${next.signals.atlas?.countries} pl=${JSON.stringify(next.signals.atlas?.pl)} bad=${JSON.stringify(next.signals.atlas?.bad)} state=${next.signals.atlas?.state} ${next.signals.atlas?.error || ''}`);
