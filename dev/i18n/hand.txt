@@ -679,3 +679,26 @@ lokalizacja:|location:
 lokalizacja nieznana|location unknown
 Tenant|Tenant
 Australia i Oceania|Australia and Oceania
+Filtr tenantów|Tenant filter
+tenantów w monitoringu|tenants monitored
+połączonych|connected
+z incydentem w swojej lokalizacji|with an incident in their location
+z incydentem poza lokalizacją|with an incident outside their location
+Wszystkie|All
+Dotyczy lokalizacji|Affects the location
+Poza lokalizacją|Outside the location
+Bez połączenia|No connection
+Bez incydentów|No incidents
+brak incydentów|no incidents
+incydenty poza lokalizacją:|incidents outside the location:
+incydenty bez ustalonego obszaru:|incidents with no established area:
+Azure|Azure
+Ocena|Assessment
+Subskrypcje Azure|Azure subscriptions
+Regiony Azure z zasobami|Azure regions with resources
+Incydenty Microsoft 365 widoczne w tenancie|Microsoft 365 incidents visible in the tenant
+Brak incydentów widocznych w tenancie|No incidents visible in the tenant
+Microsoft nie wskazał obszaru|Microsoft named no area
+dotyczy lokalizacji|affects the location
+poza lokalizacją|outside the location
+obszar niewskazany|no area named
