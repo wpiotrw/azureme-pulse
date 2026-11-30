@@ -299,6 +299,29 @@ footer{color:var(--muted);font-size:13.5px;border-top:1px solid var(--line);padd
 .rg-i .r{font-family:var(--f-mono);font-size:13.5px;color:var(--muted)}
 .rg-i.home{border-color:var(--flow)}
 
+/* Tenanty: lokalizacja tenantów i ocena zasięgu incydentów (przedrostek tz-) */
+.tz-sum{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;margin:0 0 14px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:center}
+.tz-sum.q-crit,.tz-sum.q-warn{border:2px solid var(--q);color:var(--q)}
+.tz-sum i,.tz-v i{width:10px;height:10px;border-radius:50%;background:var(--q);flex:none;display:inline-block}
+.tz-list{display:grid;gap:8px}
+.tz-hd,.tz-r{display:grid;grid-template-columns:36px minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,.9fr) minmax(0,1.7fr);gap:12px;align-items:start}
+.tz-hd{padding:0 14px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.tz-r{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;font-size:14.5px}
+.tz-r.q-crit,.tz-r.q-warn{border-color:var(--q)}
+.tz-r>div{min-width:0;overflow-wrap:anywhere}
+.tz-r .tz-nm{font-weight:700}
+.tz-r small{display:block;color:var(--muted);font-size:12.5px}
+.tz-r .tz-lb{display:none;font-size:12.5px;color:var(--muted)}
+.tz-v{display:flex;gap:7px;align-items:baseline;color:var(--q);font-weight:600;font-size:13.5px;line-height:1.35}
+.tz-v+.tz-v{margin-top:4px}
+.tz-v i{position:relative;top:0}
+.tz-t{width:100%;border-collapse:collapse;margin:2px 0 4px}
+.tz-t td{padding:8px 8px 8px 0;border-top:1px solid var(--line);vertical-align:top;font-size:14px}
+.tz-t td:first-child{width:36px}
+.tz-t b{font-weight:600}.tz-t small{display:block;color:var(--muted);font-size:12.5px}
+.tz-how{margin-top:16px;font-size:14px;color:var(--muted)}
+.tz-how summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center}
+@media (max-width:900px){.tz-hd{display:none}.tz-r{grid-template-columns:36px minmax(0,1fr);gap:8px 12px}.tz-r>div{grid-column:2}.tz-r>.rz-n{grid-column:1;grid-row:1}.tz-r .tz-lb{display:block}}
 /* Regiony Azure: kafelki, ramka odstępstw, wybór geografii, mapa i lista regionów (przedrostek rz-) */
 .rz-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
 .rz-k>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
@@ -1674,6 +1697,15 @@ html[data-theme="light"] .aln{color:#0b63ce}
     <p class="sg-sum" id="rg-sum" aria-live="polite"></p>
   </section>
 
+  <section id="tenanty" hidden>
+    <header><span class="real">Dane rzeczywiste</span><h2>Tenanty i subskrypcje</h2><p>Lokalizacja każdego monitorowanego tenanta oraz ocena, czy obszar incydentu wskazany przez Microsoft obejmuje tę lokalizację.</p></header>
+    <div class="tz-sum" id="tz-sum" aria-live="polite"><span>Wczytywanie danych…</span></div>
+    <div class="tz-list" id="tz-list"></div>
+    <details class="tz-how"><summary>Jak powstaje ocena</summary>
+      <p>Region tożsamości pochodzi z publicznego dokumentu konfiguracji logowania Microsoft Entra dla tenanta. Lokalizację danych Microsoft 365 wpisuje właściciel portalu na podstawie karty „Data location” w centrum administracyjnym, ponieważ Microsoft nie udostępnia jej do odczytu automatycznego. Regiony Azure to regiony, w których subskrypcje tenanta mają zasoby.</p>
+      <p>Ocena porównuje obszar wskazany przez Microsoft w opisie incydentu z lokalizacją tenanta. „Dotyczy lokalizacji tenanta”: incydent jest widoczny w Service health tenanta i jego obszar obejmuje lokalizację. „Widoczny, obszar poza lokalizacją tenanta”: Microsoft pokazuje incydent w tenancie, ale wskazany obszar leży gdzie indziej. „Niewidoczny w tenancie”: Microsoft nie pokazuje incydentu w Service health tego tenanta.</p>
+      <p>Ocena jest wskazówką, a nie gwarancją: incydent może dotyczyć użytkowników także według miejsca, z którego się łączą.</p></details>
+  </section>
   <section id="pomiary" data-tabs>
     <header><span class="real">Dane rzeczywiste</span><h2>Sondy HTTP</h2><p>Osiągalność publicznych punktów końcowych Microsoft, mierzona co około 5 minut z jednej lokalizacji (GitHub Actions). Sonda bez uwierzytelnienia potwierdza, że punkt wejścia usługi odpowiada. Nie sprawdza czynności wykonywanych po zalogowaniu.</p></header>
     <div class="pbs" id="pb-top" hidden><h3 class="sh">Przebieg pomiarów</h3><div class="pb-box" data-pb></div><h3 class="sh">Zakłócenia sond w oknie pomiarów</h3><div class="pb-out" id="pb-out"></div></div>
@@ -2453,8 +2485,8 @@ function frame(ts){var dt=Math.min(.1,(ts-prev)/1000||0);prev=ts;
   if(playing){pos+=dt*speed;if(pos>=TOTAL){pos=TOTAL;setPlaying(false);}}
   updateDom();if(vis.globe&&VIEW==="globe")drawGlobe(ts/1000,dt);if(vis.pipe)drawPipe(ts/1000);if(vis.map&&VIEW==="map")drawMap(ts/1000);if(vis.chart)drawChart();if(vis.traffic)drawTraffic();drawMini();if(vis.heat)drawHeat();requestAnimationFrame(frame);}
 
-var VIEWS=[["home","Przegląd",["stage","home-tiles"]],["incydenty","Incydenty",["biezace","rejestr"]],["sygnaly","Panel sygnalizacyjny",["sygnaly"]],["uslugi","Stan usług",["uslugi"]],["regiony","Regiony Azure",["regiony"]],["pomiary","Sondy HTTP",["pomiary"]],["telemetria","Telemetria",["telemetria"]],["microsoft","Komunikaty Microsoft",["zrodla"]],["model","Analiza incydentów",["analiza","demo-b","model","model-globe","ruch","sciezka","lokalizacje","zdarzenia"]],["slownik","Słownik",["slownik"]]],CURV="";
-var VICON={home:'<path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z"/>',incydenty:'<path d="M10 3l8 14H2zM10 8.5v4M10 14.6v.2"/>',sygnaly:'<circle cx="4.5" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="15.5" cy="10" r="2"/>',uslugi:'<path d="M3 5h14M3 10h14M3 15h14"/>',regiony:'<circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c3 3 3 12 0 15M10 2.5c-3 3-3 12 0 15"/>',pomiary:'<path d="M2 10h4l2-5 3 10 2-5h5"/>',telemetria:'<path d="M3 3v14h14M6 13l3-4 3 2 4-6"/>',microsoft:'<path d="M3 4h14v10H8.5L5 17v-3H3z"/>',model:'<path d="M6.5 4.5l9 5.5-9 5.5z"/>',slownik:'<path d="M4 3.5h9a3 3 0 0 1 3 3v10H7a3 3 0 0 1-3-3zM7.5 7.5h5M7.5 10.5h5"/>'},VGRP={home:"Monitoring",microsoft:"Źródła Microsoft",model:"Analiza"};
+var VIEWS=[["home","Przegląd",["stage","home-tiles"]],["incydenty","Incydenty",["biezace","rejestr"]],["sygnaly","Panel sygnalizacyjny",["sygnaly"]],["uslugi","Stan usług",["uslugi"]],["regiony","Regiony Azure",["regiony"]],["tenanty","Tenanty",["tenanty"]],["pomiary","Sondy HTTP",["pomiary"]],["telemetria","Telemetria",["telemetria"]],["microsoft","Komunikaty Microsoft",["zrodla"]],["model","Analiza incydentów",["analiza","demo-b","model","model-globe","ruch","sciezka","lokalizacje","zdarzenia"]],["slownik","Słownik",["slownik"]]],CURV="";
+var VICON={home:'<path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z"/>',incydenty:'<path d="M10 3l8 14H2zM10 8.5v4M10 14.6v.2"/>',sygnaly:'<circle cx="4.5" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="15.5" cy="10" r="2"/>',uslugi:'<path d="M3 5h14M3 10h14M3 15h14"/>',regiony:'<circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c3 3 3 12 0 15M10 2.5c-3 3-3 12 0 15"/>',tenanty:'<path d="M3 17V5.5L10 3v14M10 8h7v9M3 17h14M6 8v.2M6 11v.2M6 14v.2M13.5 11v.2M13.5 14v.2"/>',pomiary:'<path d="M2 10h4l2-5 3 10 2-5h5"/>',telemetria:'<path d="M3 3v14h14M6 13l3-4 3 2 4-6"/>',microsoft:'<path d="M3 4h14v10H8.5L5 17v-3H3z"/>',model:'<path d="M6.5 4.5l9 5.5-9 5.5z"/>',slownik:'<path d="M4 3.5h9a3 3 0 0 1 3 3v10H7a3 3 0 0 1-3-3zM7.5 7.5h5M7.5 10.5h5"/>'},VGRP={home:"Monitoring",microsoft:"Źródła Microsoft",model:"Analiza"};
 function setBadge(v,t,q){var b=$("bdg-"+v);if(!b)return;b.textContent=t;b.className="bdg"+(q?" "+q:"");b.hidden=!t;}
 var BST=[];
 function showView(v,anchor){
@@ -2525,12 +2557,13 @@ requestAnimationFrame(frame);
 
 /* ---------- live probes (real data from the repository's data branch) ---------- */
 var DATA_URL="https://raw.githubusercontent.com/wpiotrw/azureme-pulse/data/status.json";
-function renderLive(d){
+function renderLive(d){TZD=d;
   if(!d||!d.services||!d.samples||!d.samples.length)throw new Error("empty");
   try{normHealth(d.health);}catch(e){}
   LASTD=d;try{renderExt(d.signals);}catch(e){}try{renderAzh(d);}catch(e){}try{renderProbeSum(d);}catch(e){}try{renderTraffic(d);}catch(e){}try{renderTele(d);}catch(e){}try{renderBrief(d);}catch(e){}
   try{renderCurrent(d);}catch(e){}
   try{renderRegions(d.regions,d);}catch(e){}
+  try{renderTenants(d);}catch(e){}
   try{renderSignals(d);}catch(e){$("sg-empty").hidden=false;$("sg-empty").textContent="Panelu nie udało się zbudować z bieżących danych.";}
   try{renderTiles(d);}catch(e){}
   var box=$("live-rows");box.textContent="";$("live-empty").hidden=true;
@@ -2690,6 +2723,39 @@ function rzMap(){
   $("rz-map").addEventListener("click",function(e){var bx=this.getBoundingClientRect(),px=e.clientX-bx.left,py=e.clientY-bx.top,best=null;RZ.hit.forEach(function(h){var d=Math.sqrt((h.x-px)*(h.x-px)+(h.y-py)*(h.y-py));if(d<=h.r+6&&(!best||d<best.d))best={d:d,id:h.id};});
     if(!best)return;var el=$("rz-list").querySelector('details[data-id="'+best.id+'"]');if(el){el.open=true;el.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"});}});
 })();
+// Tenanty: lokalizacja (region tożsamości, dane Microsoft 365, regiony Azure) i ocena zasięgu incydentu; te same reguły co w probes/tenantloc.mjs
+var TZV={"in":["dotyczy lokalizacji tenanta","crit"],out:["widoczny, obszar poza lokalizacją tenanta","warn"],hidden:["niewidoczny w tenancie","mute"],noarea:["widoczny, Microsoft nie wskazał obszaru","warn"],noloc:["widoczny, lokalizacja tenanta nieznana","warn"]};
+function tzBoxes(l){return !l?[]:l.da&&l.da.length?l.da.map(function(a){return a.b;}):l.sb?[l.sb]:[];}
+function tzName(l){return !l?"":l.da&&l.da.length?l.da.map(function(a){return a.n;}).join(", "):l.sn||"";}
+var TZD=null;
+function tzVerdict(tn,geo,label,loc){if(!(tn||[]).some(function(x){return tlab(x)===tlab(label);}))return "hidden";var g=(geo||[]).filter(function(x){return x&&x.b&&x.b.length===4;});if(!g.length)return "noarea";var B=tzBoxes(loc);if(!B.length)return "noloc";
+  function sz(b){return Math.max(0,b[2]-b[0])*Math.max(0,b[3]-b[1]);}
+  // obszary to przybliżone prostokąty, więc sąsiedzi się stykają: część wspólna musi mieć co najmniej 15% mniejszego obszaru
+  return g.some(function(x){return B.some(function(b){var w=Math.min(x.b[2],b[2])-Math.max(x.b[0],b[0]),h=Math.min(x.b[3],b[3])-Math.max(x.b[1],b[1]);return w>0&&h>0&&w*h>=.15*Math.min(sz(x.b),sz(b));});})?"in":"out";}
+function tzHealth(){var D=TZD||LASTD;return ((D&&D.health)||[]).filter(function(h){return h&&h.label&&h.label!=="konfiguracja";});}
+// Tabela zasięgu w szczegółach zgłoszenia: jeden wiersz na tenant
+function tzReach(tn,geo){var H=tzHealth();if(!H.length||!H.some(function(h){return h.loc;}))return "";var rows=H.map(function(h){var v=tzVerdict(tn,geo,h.label,h.loc);return {h:h,v:v};}),inN=rows.filter(function(r){return r.v==="in";}).length,vis=rows.filter(function(r){return r.v!=="hidden";}).length,hasG=(geo||[]).length>0;
+  return '<p class="zl"><b>'+(hasG?"Obszar incydentu obejmuje lokalizację "+inN+" z "+rows.length+" tenantów; widoczny w "+vis+" z "+rows.length+".":"Widoczny w "+vis+" z "+rows.length+" tenantów; Microsoft nie wskazał obszaru.")+'</b></p><table class="tz-t">'+rows.map(function(r,k){var w=tzName(r.h.loc);return '<tr><td>'+rzNum(k+1)+'</td><td><b>'+esc(r.h.label)+'</b><small>'+(w?"lokalizacja: "+esc(w):"lokalizacja nieznana")+'</small><span class="tz-v q-'+TZV[r.v][1]+'"><i></i><span>'+TZV[r.v][0]+'</span></span></td></tr>';}).join("")+'</table>';}
+function renderTenants(d){
+  var H=(d.health||[]).filter(function(h){return h&&h.label&&h.label!=="konfiguracja";}),box=$("tz-list"),sum=$("tz-sum");if(!box)return;
+  if(!H.length){sum.className="tz-sum q-mute";sum.innerHTML='<i></i><span>Brak skonfigurowanych tenantów</span>';box.textContent="";return;}
+  var seen={};H.forEach(function(h){if(h.ok)(h.issues||[]).forEach(function(i){if(!i.resolved)(seen[i.id]=seen[i.id]||[]).push(h.label);});});
+  var inc=openSplit(d.health).inc,az=(d.azureHealth&&d.azureHealth.tenants)||[],dev=d.azstatus&&d.azstatus.ok?d.azstatus.items:[],names={},tot=0;(d.regions&&d.regions.list||[]).forEach(function(r){names[r.id]=r.name;});
+  var rows=H.map(function(h,k){var l=h.loc||null,a=az.filter(function(x){return x.label===h.label;})[0],okc=h.ok&&!h.lastError,V={"in":0,out:0,noarea:0,noloc:0};
+    inc.forEach(function(i){var v=tzVerdict(seen[i.id]||[],i.geo,h.label,l);if(V[v]!==undefined)V[v]++;});tot+=V["in"];
+    var reg=a&&Array.isArray(a.regions)?a.regions:null,azd=reg?dev.filter(function(i){return i.id&&reg.indexOf(i.id)>=0;}).length:0,q=V["in"]||azd?"crit":(V.out||V.noarea||V.noloc||!okc)?"warn":"ok",vs="";
+    [["in","dotyczy lokalizacji tenanta:"],["out","widoczne, obszar poza lokalizacją:"],["noarea","widoczne, obszar niewskazany:"],["noloc","widoczne, lokalizacja nieznana:"]].forEach(function(x){if(V[x[0]])vs+='<div class="tz-v q-'+TZV[x[0]][1]+'"><i></i><span><span>'+x[1]+'</span> '+V[x[0]]+'</span></div>';});
+    if(azd)vs+='<div class="tz-v q-crit"><i></i><span><span>odstępstwa Azure w regionach tenanta:</span> '+azd+'</span></div>';
+    if(!vs)vs='<div class="tz-v q-ok"><i></i><span>brak incydentów widocznych w tenancie</span></div>';
+    return '<div class="tz-r'+(q!=="ok"?" q-"+q:"")+'">'+rzNum(k+1,q)+'<div class="tz-nm">'+esc(h.label)+'</div>'+
+      '<div><span class="tz-lb">Region tożsamości</span>'+(l&&l.scope?esc(l.sn||l.scope)+(l.sn?'<small>'+esc(l.scope)+'</small>':""):'<span class="rz-mu">brak odczytu</span>')+'</div>'+
+      '<div><span class="tz-lb">Dane Microsoft 365</span>'+(l&&l.data?esc(l.da&&l.da.length?tzName(l):l.data)+(l.da&&l.da.length?"":'<small>nazwa spoza tabeli obszarów</small>'):'<span class="rz-mu">nie podano</span>')+'</div>'+
+      '<div><span class="tz-lb">Regiony Azure</span>'+(!a||!a.ok?'<span class="rz-mu">brak odczytu</span>':!a.subs?'<span class="rz-mu">brak subskrypcji</span>':reg===null?'<span class="rz-mu">brak odczytu regionów</span>':reg.length?esc(reg.map(function(x){return names[x]||x;}).join(", ")):'<span class="rz-mu">brak zasobów</span>')+'</div>'+
+      '<div><span class="tz-lb">Połączenie</span><span class="tz-v q-'+(okc?"ok":"crit")+'"><i></i><span>'+(okc?"działa":"brak połączenia")+'</span></span></div><div><span class="tz-lb">Incydenty</span>'+vs+'</div></div>';}).join("");
+  box.innerHTML='<div class="tz-hd" aria-hidden="true"><span>Nr</span><span>Tenant</span><span>Region tożsamości</span><span>Dane Microsoft 365</span><span>Regiony Azure</span><span>Połączenie</span><span>Incydenty</span></div>'+rows;
+  var any=inc.length;sum.className="tz-sum q-"+(tot?"crit":any?"warn":"ok");
+  sum.innerHTML='<i></i><span>'+(tot?"Incydenty obejmujące lokalizację tenantów: "+tot:any?"Aktywne incydenty: "+any+". Obszar żadnego z nich nie obejmuje lokalizacji tenantów albo Microsoft go nie wskazał.":"Brak aktywnych incydentów. Tenanty w odczycie: "+H.length)+'</span>';
+}
 var SGOPEN={};
 function renderSignals(d){
   var n=d.samples.length,last=d.samples[n-1].r||{},prev=n>1?(d.samples[n-2].r||{}):{},byId={},H=(d.health||[]).filter(function(h){return h.ok;}),tot={ok:0,warn:0,crit:0,off:0},rank={off:3,ok:2,warn:1,crit:0};
@@ -2838,7 +2904,7 @@ function issDetail(i,o){o=o||{};var m=hst(i.status),closed=!!i.resolved||o.mode=
   if(i.scope)h+=ibox("Zakres","",itext(i.scope));
   var tn=o.tenants||i._t||(SHI&&SHI[i.id]&&SHI[i.id]._t)||[],pub=LASTD&&LASTD.public&&LASTD.public.ok!==false&&LASTD.public.m365?LASTD.public.m365:null,onPub=!!(pub&&pub.title&&pub.title===i.title);
   var gN=geoNames(i),gInc=isInc(i);
-  if(tn.length||pub||gN.length)h+=ibox("Zasięg","",((gN.length||gInc)?'<p class="zl">Obszar geograficzny wskazany przez Microsoft:</p>'+(gN.length?'<div class="tn gz">'+gN.map(function(x){return '<span>'+esc(x)+'</span>';}).join("")+'</div>':'<p class="zl zp">Microsoft nie wskazał obszaru. Zgłoszenie może dotyczyć użytkowników w dowolnym regionie.</p>'):"")+(tn.length?'<p class="zl">Service health, wykryto w tenantach:</p><div class="tn">'+tn.map(function(x){return '<span>'+esc(tlab(x))+'</span>';}).join("")+'</div>':"")+(pub&&!closed?'<p class="zl zp">'+(onPub?'<b>Zgłoszenie jest na publicznej stronie stanu usług Microsoft 365.</b> Oznacza to szeroki zasięg.':'Zgłoszenia nie ma na publicznej stronie stanu usług Microsoft 365.')+'</p>':""));
+  if(tn.length||pub||gN.length)h+=ibox("Zasięg","",((gN.length||gInc)?'<p class="zl">Obszar geograficzny wskazany przez Microsoft:</p>'+(gN.length?'<div class="tn gz">'+gN.map(function(x){return '<span>'+esc(x)+'</span>';}).join("")+'</div>':'<p class="zl zp">Microsoft nie wskazał obszaru. Zgłoszenie może dotyczyć użytkowników w dowolnym regionie.</p>'):"")+(tn.length?(tzReach(tn,i.geo)||'<p class="zl">Service health, wykryto w tenantach:</p><div class="tn">'+tn.map(function(x){return '<span>'+esc(tlab(x))+'</span>';}).join("")+'</div>'):"")+(pub&&!closed?'<p class="zl zp">'+(onPub?'<b>Zgłoszenie jest na publicznej stronie stanu usług Microsoft 365.</b> Oznacza to szeroki zasięg.':'Zgłoszenia nie ma na publicznej stronie stanu usług Microsoft 365.')+'</p>':""));
   var ev=[],cs=(CASES||[]).filter(function(c){return c.id===i.id;})[0],rs=((LASTD&&LASTD.restored)||[]).filter(function(r){return r.id===i.id;})[0];
   if(cs&&cs.posts&&cs.posts.length)cs.posts.forEach(function(x){ev.push({t:x.t,x:cutT(x.s,260),k:"Wpis Microsoft"});});
   else if(upT)ev.push({t:upT,x:"Ostatni wpis Microsoft"+(i.posts?" (nr "+i.posts+")":""),k:""});

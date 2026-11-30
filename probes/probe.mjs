@@ -109,7 +109,7 @@ if (prevPath && outPath) {
     console.log(`${v.ok ? 'OK  ' : 'FAIL'} ${t.id.padEnd(14)} code=${v.code} ${v.ms} ms ${v.err}`);
   }
   { const cs = configSummary(); console.log(`${cs.errors.length || !cs.tenants ? 'BŁĄD' : 'OK  '} ${configLine(cs)}`); }
-  const health = await readServiceHealth();
+  const health = await readServiceHealth(prev.health);
   for (const h of health) console.log(`${h.ok ? 'OK  ' : 'FAIL'} health:${h.label} services=${h.services.length} issues=${h.issues.length} ${h.query || ''} ${h.error || ''}`);
   // Keep the previous reading for a tenant whose read failed, so one failed login does not blank the page.
   const prevHealth = Array.isArray(prev.health) ? prev.health : [];

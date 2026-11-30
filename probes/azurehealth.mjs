@@ -80,6 +80,14 @@ export async function readTenantAzure(tenant, assertion, fetchImpl = fetch) {
     }
     out.items = [...seen.values()];
     out.ok = true;
+    // Azure regions in which the subscriptions hold resources (Azure Resource Graph, Reader role). Only region names are kept.
+    if (subs.length) {
+      try {
+        const r = await fetchImpl(`${ARM}/providers/Microsoft.ResourceGraph/resources?api-version=2021-03-01`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ subscriptions: subs.map((x) => x.subscriptionId), query: 'resources | summarize n = count() by location | order by n desc', options: { resultFormat: 'objectArray' } }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.status === 200 && Array.isArray(j.data)) out.regions = j.data.map((x) => String(x.location || '').toLowerCase()).filter((x) => /^[a-z0-9]{3,40}$/.test(x) && x !== 'global').slice(0, 20);
+      } catch { /* the list of regions is supplementary */ }
+    } else out.regions = [];
   } catch (e) {
     out.error = String(e.message || e).slice(0, 160);
   }
@@ -99,7 +107,7 @@ export function mergeAzure(perTenant, now = Date.now()) {
   return {
     fetched: new Date(now).toISOString(),
     ok: perTenant.some((t) => t.ok),
-    tenants: perTenant.map((t) => ({ label: t.label, ok: t.ok, subs: t.subs, error: t.error })),
+    tenants: perTenant.map((t) => ({ label: t.label, ok: t.ok, subs: t.subs, error: t.error, ...(Array.isArray(t.regions) ? { regions: t.regions } : {}) })),
     subs: perTenant.reduce((a, t) => a + (t.subs || 0), 0),
     items,
   };

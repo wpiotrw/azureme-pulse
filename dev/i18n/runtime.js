@@ -13,6 +13,11 @@ var D=/*I18N*/{};
 var M=new Map();Object.keys(D).forEach(function(k){M.set(k,D[k]);});
 var MON={stycznia:"January",lutego:"February",marca:"March",kwietnia:"April",maja:"May",czerwca:"June",lipca:"July",sierpnia:"August",września:"September",października:"October",listopada:"November",grudnia:"December"};
 var PRE=[
+ [/Obszar incydentu obejmuje lokalizację (\d+) z (\d+) tenantów; widoczny w (\d+) z (\d+)\./g,"The incident area covers the location of $1 of $2 tenants; visible in $3 of $4."],
+ [/Widoczny w (\d+) z (\d+) tenantów; Microsoft nie wskazał obszaru\./g,"Visible in $1 of $2 tenants; Microsoft named no area."],
+ [/Aktywne incydenty: (\d+)\. Obszar żadnego z nich nie obejmuje lokalizacji tenantów albo Microsoft go nie wskazał\./g,"Active incidents: $1. None of their areas covers a tenant location, or Microsoft named no area."],
+ [/Brak aktywnych incydentów\. Tenanty w odczycie: (\d+)/g,"No active incidents. Tenants read: $1"],
+ [/Incydenty obejmujące lokalizację tenantów: (\d+)/g,"Incidents covering a tenant location: $1"],
  [/^dziś (\d\d:\d\d)$/,"today $1"],[/^wczoraj (\d\d:\d\d)$/,"yesterday $1"],[/^pomiar (.+)$/,"measured $1"],
  [/(\d+) (zmiana|zmiany|zmian) w ciągu 24 godzin/g,function(m,n){return n+(n==="1"?" change":" changes")+" in 24 hours";}],
  [/Zaktualizowane przez Microsoft w ostatnich 24 godzinach/g,"Updated by Microsoft in the last 24 hours"],

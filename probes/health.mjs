@@ -6,6 +6,7 @@
 import { htmlToText } from './azure.mjs';
 import { slimPost, postServices, postRefs } from './mscloud.mjs';
 import { geoScope } from './geo.mjs';
+import { tenantLoc } from './tenantloc.mjs';
 
 const GRAPH = 'https://graph.microsoft.com/v1.0/admin/serviceAnnouncement';
 const AUDIENCE = 'api://AzureADTokenExchange';
@@ -222,8 +223,10 @@ async function loadIssues(token) {
   throw new Error('issues: żadne zapytanie nie powiodło się');
 }
 
-async function readTenant(tenant, assertion) {
+async function readTenant(tenant, assertion, prev = null) {
   const out = { label: publicLabel(tenant), fetched: new Date().toISOString(), ok: false, error: '', services: [], issues: [], checks: [], query: '' };
+  // Location of the tenant (identity region, optional data location); independent of the sign-in, so it is read first.
+  try { out.loc = await tenantLoc(tenant, prev?.loc || null); } catch { if (prev?.loc) out.loc = prev.loc; }
   try {
     const token = await graphToken(tenant, assertion);
     out.checks = await runChecks(tenant, token);
@@ -245,13 +248,14 @@ async function readTenant(tenant, assertion) {
   return out;
 }
 
-export async function readServiceHealth() {
+export async function readServiceHealth(prevHealth = []) {
+  const before = new Map((Array.isArray(prevHealth) ? prevHealth : []).map((h) => [h.label, h]));
   let tenants;
   try { tenants = JSON.parse(process.env.PULSE_TENANTS || '[]'); } catch { return [{ label: 'konfiguracja', ok: false, error: 'PULSE_TENANTS nie jest poprawnym JSON', services: [], issues: [] }]; }
   if (!Array.isArray(tenants) || tenants.length === 0) return [];
   let assertion;
   try { assertion = await githubOidcToken(); } catch (e) {
-    return tenants.map((t) => ({ label: publicLabel(t), fetched: new Date().toISOString(), ok: false, error: String(e.message).slice(0, 200), services: [], issues: [] }));
+    return tenants.map((t) => ({ label: publicLabel(t), fetched: new Date().toISOString(), ok: false, error: String(e.message).slice(0, 200), services: [], issues: [], loc: before.get(publicLabel(t))?.loc }));
   }
-  return Promise.all(tenants.map((t) => readTenant(t, assertion)));
+  return Promise.all(tenants.map((t) => readTenant(t, assertion, before.get(publicLabel(t)))));
 }

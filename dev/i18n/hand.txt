@@ -642,3 +642,40 @@ Ostatni pomiar:|Last measurement:
 Czas odpowiedzi regionu|Response time of region
 pomiar portalu:|portal measurement:
 Usługi z odstępstwem|Services with a deviation
+Tenanty|Tenants
+Tenanty i subskrypcje|Tenants and subscriptions
+Lokalizacja każdego monitorowanego tenanta oraz ocena, czy obszar incydentu wskazany przez Microsoft obejmuje tę lokalizację.|Location of every monitored tenant and an assessment of whether the incident area named by Microsoft covers that location.
+Wczytywanie danych…|Loading data…
+Brak skonfigurowanych tenantów|No tenants configured
+Jak powstaje ocena|How the assessment is made
+Region tożsamości pochodzi z publicznego dokumentu konfiguracji logowania Microsoft Entra dla tenanta. Lokalizację danych Microsoft 365 wpisuje właściciel portalu na podstawie karty „Data location” w centrum administracyjnym, ponieważ Microsoft nie udostępnia jej do odczytu automatycznego. Regiony Azure to regiony, w których subskrypcje tenanta mają zasoby.|The identity region comes from the tenant's public Microsoft Entra sign-in configuration document. The Microsoft 365 data location is entered by the portal owner from the "Data location" card in the admin center, because Microsoft does not offer it for automatic reading. Azure regions are the regions in which the tenant's subscriptions hold resources.
+Ocena porównuje obszar wskazany przez Microsoft w opisie incydentu z lokalizacją tenanta. „Dotyczy lokalizacji tenanta”: incydent jest widoczny w Service health tenanta i jego obszar obejmuje lokalizację. „Widoczny, obszar poza lokalizacją tenanta”: Microsoft pokazuje incydent w tenancie, ale wskazany obszar leży gdzie indziej. „Niewidoczny w tenancie”: Microsoft nie pokazuje incydentu w Service health tego tenanta.|The assessment compares the area named by Microsoft in the incident description with the tenant location. "Affects the tenant location": the incident is visible in the tenant's Service health and its area covers the location. "Visible, area outside the tenant location": Microsoft shows the incident in the tenant, but the named area lies elsewhere. "Not visible in the tenant": Microsoft does not show the incident in this tenant's Service health.
+Ocena jest wskazówką, a nie gwarancją: incydent może dotyczyć użytkowników także według miejsca, z którego się łączą.|The assessment is a hint, not a guarantee: an incident may also affect users depending on where they connect from.
+dotyczy lokalizacji tenanta|affects the tenant location
+widoczny, obszar poza lokalizacją tenanta|visible, area outside the tenant location
+niewidoczny w tenancie|not visible in the tenant
+widoczny, Microsoft nie wskazał obszaru|visible, Microsoft named no area
+widoczny, lokalizacja tenanta nieznana|visible, tenant location unknown
+dotyczy lokalizacji tenanta:|affects the tenant location:
+widoczne, obszar poza lokalizacją:|visible, area outside the location:
+widoczne, obszar niewskazany:|visible, no area named:
+widoczne, lokalizacja nieznana:|visible, location unknown:
+odstępstwa Azure w regionach tenanta:|Azure deviations in the tenant's regions:
+brak incydentów widocznych w tenancie|no incidents visible in the tenant
+Region tożsamości|Identity region
+Dane Microsoft 365|Microsoft 365 data
+Regiony Azure|Azure regions
+Połączenie|Connection
+Incydenty|Incidents
+brak odczytu|no reading
+nie podano|not provided
+nazwa spoza tabeli obszarów|name not in the table of areas
+brak subskrypcji|no subscription
+brak odczytu regionów|regions not read
+brak zasobów|no resources
+działa|working
+brak połączenia|no connection
+lokalizacja:|location:
+lokalizacja nieznana|location unknown
+Tenant|Tenant
+Australia i Oceania|Australia and Oceania

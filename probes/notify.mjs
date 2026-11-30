@@ -8,6 +8,7 @@
 import { githubOidcToken, graphToken } from './health.mjs';
 import { geoText } from './geo.mjs';
 import { byRegion } from './azstatus.mjs';
+import { reach as tenantReach } from './tenantloc.mjs';
 
 const SITE = 'https://pulse.azureme.pl/';
 const DAILY_HOUR_UTC = 6;
@@ -396,7 +397,7 @@ export function buildMail(st, events, daily, now = Date.now()) {
       + (full && i.impact ? box('Wpływ na użytkowników', '', points(cut(i.impact, 600))) : '')
       + (full && i.current ? box(i.resolved ? 'Komunikat końcowy Microsoft' : 'Bieżący stan', 'ostatni wpis Microsoft, w skrócie', points(cut(i.current, 900))) : '')
       + (full && i.scope ? box('Zakres', '', points(cut(i.scope, 500))) : '')
-      + ((i.tenants || []).length || i.restoredAt ? box('Zasięg', '', ((i.tenants || []).length ? `<div style="font-size:12.5px;color:#64748b;margin-bottom:6px">Service health, wykryto w tenantach:</div><div>${(i.tenants || []).map((x) => `<span style="display:inline-block;border:1px solid #cbd5e1;border-radius:999px;padding:2px 10px;margin:0 5px 5px 0;font-size:12.5px;color:#0f1b2d;background:#ffffff;white-space:nowrap">${esc(x)}</span>`).join('')}</div>` : '') + (i.restoredAt ? `<div style="font-size:13px;color:#334155;line-height:1.5;margin-top:4px">Przywrócony przez Microsoft ${esc(both(i.restoredAt))}${i.goneAt ? `; wcześniej niewidoczny w odczycie od ${esc(both(i.goneAt))}` : ''}.</div>` : '')) : '')
+      + ((i.tenants || []).length || i.restoredAt ? box('Zasięg', '', ((i.tenants || []).length ? reachTable(i) : '') + (i.restoredAt ? `<div style="font-size:13px;color:#334155;line-height:1.5;margin-top:4px">Przywrócony przez Microsoft ${esc(both(i.restoredAt))}${i.goneAt ? `; wcześniej niewidoczny w odczycie od ${esc(both(i.goneAt))}` : ''}.</div>` : '')) : '')
       + (full && Array.isArray(i.affected) && i.affected.length ? box('Usługi objęte zgłoszeniem', `(${i.affected.length})`, `<div style="font-size:13px;color:#334155;line-height:1.5">${esc(i.affected.map((x) => x.n).filter(Boolean).slice(0, 14).join(', '))}</div>`) : '')
       + `</div>` + buttons([[LINK.issues, 'Zgłoszenie w portalu'], ...(isIncident(i) ? [[LINK.analysis, 'Karta analizy']] : []), [LINK.admin(i.id), 'Centrum administracyjne'], [LINK.m365, 'Publiczna strona stanu usług']])
       + `</td></tr></table></td></tr>`;
@@ -408,6 +409,14 @@ export function buildMail(st, events, daily, now = Date.now()) {
   h += `<tr><td style="padding:20px 24px 4px"><div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:#0b63ce">AZUREME PULSE</div><div style="font-size:22px;font-weight:700;color:#0f1b2d;margin-top:4px;line-height:1.25">${esc(events.length ? KIND[events[0].type] : 'Raport dobowy')}</div><div style="font-size:13px;color:#64748b;margin-top:3px">${esc(both(nowIso))}</div></td></tr>`;
   let evNo = 0;
   // The area named by Microsoft is key information: one framed band, large text, colour of the state. Shown for every incident.
+  // Reach of an incident, one row per tenant: where the tenant is located and how the area named by Microsoft relates to it.
+  const reachTable = (i) => {
+    const rows = tenantReach(i, st.health);
+    if (!rows.length) return '';
+    const inN = rows.filter((r) => r.v === 'in').length; const vis = rows.filter((r) => r.v !== 'hidden').length;
+    const sum = (i.geo || []).length ? `Obszar incydentu obejmuje lokalizację ${inN} z ${rows.length} tenantów; widoczny w ${vis} z ${rows.length}.` : `Widoczny w ${vis} z ${rows.length} tenantów; Microsoft nie wskazał obszaru.`;
+    return `<div style="font-size:14px;font-weight:700;color:#0f1b2d;line-height:1.4;margin-bottom:6px">${esc(sum)}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #b4bfce">${rows.map((r, k) => `<tr><td width="36" valign="top" style="padding:8px 0;border-bottom:1px solid #dfe5ee"><div style="width:26px;height:26px;line-height:26px;border-radius:8px;text-align:center;font-size:13px;font-weight:700;background:#e6f0ff;color:#0f2a55">${k + 1}</div></td><td valign="top" style="padding:8px 8px 8px 0;border-bottom:1px solid #dfe5ee;font-size:14px;line-height:1.4;color:#0f1b2d"><b>${esc(r.label)}</b><div style="font-size:12.5px;color:#64748b">${r.where ? `lokalizacja: ${esc(r.where)}` : 'lokalizacja nieznana'}</div><div style="font-size:13.5px;font-weight:700;color:${COL[r.c]};margin-top:2px">${dot(r.c)}${esc(r.text)}</div></td></tr>`).join('')}</table>`;
+  };
   const areaBand = (i, pad = '10px 0 2px') => {
     if (!isIncident(i)) return '';
     const t = geoText(i.geo); if (!t && i.resolved) return ''; const c = !t ? 'mute' : i.resolved ? 'ok' : statusClass(i.status) === 'crit' ? 'crit' : 'warn';
