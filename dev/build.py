@@ -22,6 +22,22 @@ t = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 assert s.count('/*BUILD*/null') == 1
 s = s.replace('/*BUILD*/null', '{t:"%s",v:"%s"}' % (t, v))
 out = s.replace('/*DOTS*/[]', R('dots.json'))
+# Content Security Policy in a <meta> element (GitHub Pages cannot send response headers). Inline scripts are allowed by hash only,
+# so the hashes are computed here, after the last change to any script. frame-ancestors does not work in <meta>; the first script hides a framed page.
+import base64
+scripts = re.findall(r'<script>(.*?)</script>', out, re.S)
+assert len(scripts) == 5 and not re.search(r'<script[^>]+>|\son[a-z]+\s*=\s*["\']', out), 'inline handlers or new script tags need a CSP review'
+H = ' '.join("'sha256-%s'" % base64.b64encode(hashlib.sha256(x.encode('utf-8')).digest()).decode() for x in scripts)
+CSP = ("default-src 'none'; script-src %s; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+       "img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'") % H
+assert out.count('<!--CSP-->') == 1
+out = out.replace('<!--CSP-->', '<meta http-equiv="Content-Security-Policy" content="%s">' % CSP)
+# security.txt (RFC 9116): rewritten only when missing or when it expires in less than 200 days, so that builds do not churn the file.
+wk = os.path.join(D, '..', '.well-known'); st = os.path.join(wk, 'security.txt'); now = datetime.datetime.now(datetime.timezone.utc)
+m = re.search(r'Expires: (\S+)', open(st, encoding='utf-8').read()) if os.path.exists(st) else None
+if not m or datetime.datetime.strptime(m.group(1), '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc) - now < datetime.timedelta(days=200):
+    os.makedirs(wk, exist_ok=True)
+    open(st, 'w', encoding='utf-8').write('Contact: https://www.linkedin.com/in/wpiotrw\nExpires: %s\nPreferred-Languages: pl, en\nCanonical: https://pulse.azureme.pl/.well-known/security.txt\n' % (now + datetime.timedelta(days=365)).strftime('%Y-%m-%dT00:00:00Z'))
 open(os.path.join(D, '..', 'index.html'), 'w', encoding='utf-8').write(out)
 os.makedirs(os.path.join(D, '.out'), exist_ok=True)
 open(os.path.join(D, '.out', 'p.js'), 'w', encoding='utf-8').write(max(re.findall(r'<script>(.*?)</script>', out, re.S), key=len))
