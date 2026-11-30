@@ -1,23 +1,23 @@
 {
   "schema": 1,
-  "updated": "2026-11-30T20:11:00Z",
+  "updated": "2026-11-30T21:11:00Z",
   "incidents": [
     {
       "ids": [
         "MO1574146",
         "MO1574193"
       ],
-      "title": "Microsoft 365 admin center i portal My Apps: brak dostępu administratorów i użytkowników, stan „Przywracanie usługi”",
-      "title_en": "Microsoft 365 admin center and My Apps portal: admins and users without access, state “Restoring service”",
+      "title": "Microsoft 365 admin center i portal My Apps: brak dostępu administratorów i użytkowników, stan „Usługa została przywrócona”",
+      "title_en": "Microsoft 365 admin center and My Apps portal: admins and users without access, state “Service restored”",
       "start": "2026-11-30T15:02:00Z",
-      "duration": "trwa; początek 30-11-2026 15:02 UTC, koniec nie podano w źródłach",
-      "duration_en": "ongoing; started on 30-11-2026 at 15:02 UTC, end not stated in the sources",
+      "duration": "5 godzin 25 minut (30-11-2026 15:02 UTC – 30-11-2026 20:27 UTC)",
+      "duration_en": "5 hours 25 minutes (30-11-2026 15:02 UTC – 30-11-2026 20:27 UTC)",
       "services": [
         "Microsoft 365 suite (Administration)",
         "Microsoft 365 suite (Portal)"
       ],
-      "summary": "Microsoft otworzył incydent (incident) MO1574146: część administratorów w Stanach Zjednoczonych mogła nie mieć dostępu do Microsoft 365 admin center. 30-11-2026 o 19:24 UTC Microsoft zamknął MO1574146 jako duplikat incydentu MO1574193. MO1574193 (początek 30-11-2026 16:05 UTC) dotyczy administratorów i użytkowników bez dostępu do Microsoft 365 admin center lub aplikacji w portalu My Apps. Przyczyną według Microsoft jest wygasły składnik uwierzytelniania. Stan: „Przywracanie usługi”. Po wdrożeniu zaktualizowanego składnika we wszystkich dotkniętych środowiskach Microsoft obserwuje poprawę telemetrii i oczekuje pełnego rozwiązania do następnej aktualizacji. Ostatnia aktualizacja Microsoft: 30-11-2026 19:28 UTC. Następna aktualizacja zapowiedziana na 30-11-2026 22:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft opened incident MO1574146: some admins in the United States may have been unable to access the Microsoft 365 admin center. On 30-11-2026 at 19:24 UTC Microsoft closed MO1574146 as a duplicate of incident MO1574193. MO1574193 (started on 30-11-2026 at 16:05 UTC) concerns admins and users unable to access the Microsoft 365 admin center or apps in the My Apps portal. According to Microsoft the cause is an expired authentication component. State: “Restoring service”. After deploying an updated component to all affected environments, Microsoft observes positive trends in telemetry and expects full resolution by the next update. The last Microsoft update: 30-11-2026 at 19:28 UTC. The next update is announced for 30-11-2026 at 22:00 UTC. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft otworzył incydent (incident) MO1574146: część administratorów w Stanach Zjednoczonych mogła nie mieć dostępu do Microsoft 365 admin center. 30-11-2026 o 19:24 UTC Microsoft zamknął MO1574146 jako duplikat incydentu MO1574193. MO1574193 (początek 30-11-2026 16:05 UTC) dotyczył administratorów i użytkowników bez dostępu do Microsoft 365 admin center lub aplikacji w portalu My Apps. Przyczyną według Microsoft był wygasły składnik uwierzytelniania. Stan: „Usługa została przywrócona”. Microsoft potwierdził, że zaktualizowany składnik uwierzytelniania rozwiązał problem, według monitorowania kondycji usługi. Koniec incydentu: 30-11-2026 20:27 UTC. Ostatnia aktualizacja Microsoft: 30-11-2026 20:29 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft opened incident MO1574146: some admins in the United States may have been unable to access the Microsoft 365 admin center. On 30-11-2026 at 19:24 UTC Microsoft closed MO1574146 as a duplicate of incident MO1574193. MO1574193 (started on 30-11-2026 at 16:05 UTC) concerned admins and users unable to access the Microsoft 365 admin center or apps in the My Apps portal. According to Microsoft the cause was an expired authentication component. State: “Service restored”. Microsoft confirmed that the updated authentication component resolved the issue, according to service health monitoring. End of the incident: 30-11-2026 at 20:27 UTC. The last Microsoft update: 30-11-2026 at 20:29 UTC. Number of affected people: not stated in the sources.",
       "sources": [
         {
           "name": "Microsoft Service Health (odczyt portalu)",
@@ -26,7 +26,8 @@
       ],
       "own_probes": "Własne pomiary nie wykazały odchyleń",
       "own_probes_en": "Own measurements showed no deviations",
-      "timeline": []
+      "timeline": [],
+      "end": "2026-11-30T20:27:00Z"
     },
     {
       "ids": [
