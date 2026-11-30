@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-11-30T17:12:00Z",
+  "updated": "2026-11-30T19:11:00Z",
   "incidents": [
     {
       "ids": [
@@ -14,8 +14,8 @@
       "services": [
         "Microsoft 365 suite (Administration)"
       ],
-      "summary": "Microsoft otworzył incydent (incident) MO1574146: część administratorów może nie mieć dostępu do Microsoft 365 admin center. Zakres wg Microsoft: administratorzy w regionie Northern United States. Stan: „Obniżenie wydajności usługi”. Microsoft analizuje dane telemetryczne usługi, aby ustalić przyczynę. Ostatnia aktualizacja Microsoft: 30-11-2026 16:40 UTC. Następna aktualizacja zapowiedziana na 30-11-2026 19:00 UTC. W drugim tenancie testowym to samo zgłoszenie ma typ porady (advisory). Przyczyna i liczba dotkniętych administratorów: nie podano w źródłach.",
-      "summary_en": "Microsoft opened incident MO1574146: some admins may be unable to access the Microsoft 365 admin center. Scope per Microsoft: admins in the Northern United States region. State: “Service degradation”. Microsoft is reviewing service monitoring telemetry to determine the cause. The last Microsoft update: 30-11-2026 at 16:40 UTC. The next update is announced for 30-11-2026 at 19:00 UTC. In the second test tenant the same issue has the type advisory. Cause and number of affected admins: not stated in the sources.",
+      "summary": "Microsoft otworzył incydent (incident) MO1574146: część administratorów może nie mieć dostępu do Microsoft 365 admin center. Zakres wg Microsoft: administratorzy w Stanach Zjednoczonych. Stan: „Obniżenie wydajności usługi”. Microsoft wykrył wzrost liczby błędów, który może być związany z wygasłym składnikiem uwierzytelniania. Microsoft analizuje błędy, aby potwierdzić tę zależność. Ostatnia aktualizacja Microsoft: 30-11-2026 18:48 UTC. Następna aktualizacja zapowiedziana na 30-11-2026 21:00 UTC. W drugim tenancie testowym to samo zgłoszenie ma typ porady (advisory). Liczba dotkniętych administratorów: nie podano w źródłach.",
+      "summary_en": "Microsoft opened incident MO1574146: some admins may be unable to access the Microsoft 365 admin center. Scope per Microsoft: admins in the United States. State: “Service degradation”. Microsoft identified a spike in failures that may be related to an expired authentication component and is confirming the correlation. The last Microsoft update: 30-11-2026 at 18:48 UTC. The next update is announced for 30-11-2026 at 21:00 UTC. In the second test tenant the same issue has the type advisory. Number of affected admins: not stated in the sources.",
       "sources": [
         {
           "name": "Microsoft Service Health (odczyt portalu)",
