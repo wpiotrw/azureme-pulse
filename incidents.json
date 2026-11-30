@@ -1,7 +1,31 @@
 {
   "schema": 1,
-  "updated": "2026-11-27T00:15:00Z",
+  "updated": "2026-11-30T16:12:00Z",
   "incidents": [
+    {
+      "ids": [
+        "MO1574146"
+      ],
+      "title": "Microsoft 365 admin center: część administratorów bez dostępu, stan „Obniżenie wydajności usługi”",
+      "title_en": "Microsoft 365 admin center: some admins without access, state “Service degradation”",
+      "start": "2026-11-30T15:02:00Z",
+      "duration": "trwa; początek 30-11-2026 15:02 UTC, koniec nie podano w źródłach",
+      "duration_en": "ongoing; started on 30-11-2026 at 15:02 UTC, end not stated in the sources",
+      "services": [
+        "Microsoft 365 suite (Administration)"
+      ],
+      "summary": "Microsoft otworzył incydent (incident) MO1574146: część administratorów może nie mieć dostępu do Microsoft 365 admin center. Zakres wg Microsoft: administratorzy w regionie Northern United States. Stan: „Obniżenie wydajności usługi”. Microsoft analizuje dane telemetryczne usługi, aby ustalić przyczynę. Następna aktualizacja zapowiedziana na 30-11-2026 17:00 UTC. W drugim tenancie testowym to samo zgłoszenie ma typ porady (advisory). Przyczyna i liczba dotkniętych administratorów: nie podano w źródłach.",
+      "summary_en": "Microsoft opened incident MO1574146: some admins may be unable to access the Microsoft 365 admin center. Scope per Microsoft: admins in the Northern United States region. State: “Service degradation”. Microsoft is reviewing service monitoring telemetry to determine the cause. The next update is announced for 30-11-2026 at 17:00 UTC. In the second test tenant the same issue has the type advisory. Cause and number of affected admins: not stated in the sources.",
+      "sources": [
+        {
+          "name": "Microsoft Service Health (odczyt portalu)",
+          "url": "https://pulse.azureme.pl/#pomiary"
+        }
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń",
+      "own_probes_en": "Own measurements showed no deviations",
+      "timeline": []
+    },
     {
       "ids": [
         "EX1550543",
