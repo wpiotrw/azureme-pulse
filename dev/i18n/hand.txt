@@ -702,3 +702,18 @@ Microsoft nie wskazał obszaru|Microsoft named no area
 dotyczy lokalizacji|affects the location
 poza lokalizacją|outside the location
 obszar niewskazany|no area named
+Szukaj: nazwa, region, lokalizacja danych|Search: name, region, data location
+Szukaj tenanta|Search for a tenant
+Żaden tenant nie pasuje do wyszukiwania i filtru.|No tenant matches the search and the filter.
+Region|Region
+dotyczy:|affects:
+poza:|outside:
+bez połączenia|no connection
+bez incydentów|no incidents
+bez obszaru:|no area:
+brak|none
+Azure:|Azure:
+Szczegóły tenantów|Tenant details
+Lokalizacja:|Location:
+Incydent w lokalizacji:|Incident in the location:
+; poza lokalizacją:|; outside the location:

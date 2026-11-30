@@ -13,6 +13,7 @@ var D=/*I18N*/{};
 var M=new Map();Object.keys(D).forEach(function(k){M.set(k,D[k]);});
 var MON={stycznia:"January",lutego:"February",marca:"March",kwietnia:"April",maja:"May",czerwca:"June",lipca:"July",sierpnia:"August",września:"September",października:"October",listopada:"November",grudnia:"December"};
 var PRE=[
+ [/^Pokazano (\d+) z (\d+)$/,"Showing $1 of $2"],[/(\d+) z (\d+) połączonych/,"$1 of $2 connected"],
  [/^(\d+) (regiony|regionów)$/,"$1 regions"],
  [/Obszar incydentu obejmuje lokalizację (\d+) z (\d+) tenantów; widoczny w (\d+) z (\d+)\./g,"The incident area covers the location of $1 of $2 tenants; visible in $3 of $4."],
  [/Widoczny w (\d+) z (\d+) tenantów; Microsoft nie wskazał obszaru\./g,"Visible in $1 of $2 tenants; Microsoft named no area."],
