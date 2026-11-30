@@ -6,6 +6,7 @@
 // Sending: Microsoft Graph sendMail with the same federated application (application permission Mail.Send in the sender's tenant).
 // Addresses live only in the Actions secret; they are never written to the repository or to the public data file.
 import { githubOidcToken, graphToken } from './health.mjs';
+import { geoText } from './geo.mjs';
 
 const SITE = 'https://pulse.azureme.pl/';
 const DAILY_HOUR_UTC = 6;
@@ -274,6 +275,7 @@ export function whyEvent(e) {
     if (e.type === 'new') {
       out.lead = e.reclass ? 'Microsoft zmienił klasyfikację zgłoszenia z porady na incydent.' : e.reopened ? 'Microsoft ponownie otworzył zamknięty incydent.' : isIncident(i) ? 'Microsoft otworzył nowy incydent.' : 'Microsoft opublikował nową poradę.';
       out.items.push(['Stan według Microsoft', hstWord(i.status)]);
+      if (isIncident(i)) out.items.push(['Obszar wskazany przez Microsoft', geoText(i.geo) || 'nie wskazano; zgłoszenie może dotyczyć dowolnego regionu']);
       if (e.reclass && p && String(i.updateAt || '') > String(p.updateAt || '')) out.items.push(['Nowy wpis Microsoft', both(i.updateAt)]);
     } else if (e.type === 'restored') {
       out.lead = 'Microsoft przywrócił incydent w Service health. Zgłoszenie było wcześniej wycofane bez wpisu o zamknięciu.';
@@ -305,6 +307,7 @@ export function whyEvent(e) {
       if (p && String(i.next || '') !== String(p.next || '') && i.next && !Number.isNaN(Date.parse(i.next))) out.items.push(['Następna aktualizacja', both(i.next)]);
       if (p && !sameText(i.impact, p.impact) && i.impact) out.items.push(['Zmieniony opis wpływu', cut(i.impact, 300)]);
       if (p && (i.tenants || []).length !== (p.tenants || []).length) out.items.push(['Widoczne w', `${(i.tenants || []).join(', ')} (poprzednio: ${(p.tenants || []).join(', ') || 'brak'})`]);
+      if (p && geoText(i.geo) !== geoText(p.geo)) out.items.push(['Obszar wskazany przez Microsoft', `${geoText(i.geo) || 'nie wskazano'} (poprzednio: ${geoText(p.geo) || 'nie wskazano'})`]);
       if (text && i.current) out.items.push(['Treść nowego wpisu', cut(i.current, 600)]);
     }
     if (e.lastMailMin !== undefined) out.items.push(['Poprzednia wiadomość o tym zgłoszeniu', `${span(e.lastMailMin)} temu`]);
@@ -371,7 +374,7 @@ export function buildMail(st, events, daily, now = Date.now()) {
       + (full && i.impact ? box('Wpływ na użytkowników', '', points(cut(i.impact, 600))) : '')
       + (full && i.current ? box(i.resolved ? 'Komunikat końcowy Microsoft' : 'Bieżący stan', 'ostatni wpis Microsoft, w skrócie', points(cut(i.current, 900))) : '')
       + (full && i.scope ? box('Zakres', '', points(cut(i.scope, 500))) : '')
-      + ((i.tenants || []).length || i.restoredAt ? box('Zasięg', '', ((i.tenants || []).length ? `<div style="font-size:12.5px;color:#64748b;margin-bottom:6px">Service health, wykryto w tenantach:</div><div>${(i.tenants || []).map((x) => `<span style="display:inline-block;border:1px solid #cbd5e1;border-radius:999px;padding:2px 10px;margin:0 5px 5px 0;font-size:12.5px;color:#0f1b2d;background:#ffffff;white-space:nowrap">${esc(x)}</span>`).join('')}</div>` : '') + (i.restoredAt ? `<div style="font-size:13px;color:#334155;line-height:1.5;margin-top:4px">Przywrócony przez Microsoft ${esc(both(i.restoredAt))}${i.goneAt ? `; wcześniej niewidoczny w odczycie od ${esc(both(i.goneAt))}` : ''}.</div>` : '')) : '')
+      + ((i.tenants || []).length || i.restoredAt || geoText(i.geo) ? box('Zasięg', '', (isIncident(i) || geoText(i.geo) ? `<div style="font-size:12.5px;color:#64748b;margin-bottom:6px">Obszar geograficzny wskazany przez Microsoft:</div><div style="margin-bottom:8px">${geoText(i.geo) ? (i.geo || []).map((g) => `<span style="display:inline-block;border:1px solid #cbd5e1;border-radius:999px;padding:2px 10px;margin:0 5px 5px 0;font-size:12.5px;font-weight:600;color:#0f1b2d;background:#ffffff">${esc(g.n)}</span>`).join('') : '<span style="font-size:13px;color:#334155">nie wskazano; zgłoszenie może dotyczyć dowolnego regionu</span>'}</div>` : '') + ((i.tenants || []).length ? `<div style="font-size:12.5px;color:#64748b;margin-bottom:6px">Service health, wykryto w tenantach:</div><div>${(i.tenants || []).map((x) => `<span style="display:inline-block;border:1px solid #cbd5e1;border-radius:999px;padding:2px 10px;margin:0 5px 5px 0;font-size:12.5px;color:#0f1b2d;background:#ffffff;white-space:nowrap">${esc(x)}</span>`).join('')}</div>` : '') + (i.restoredAt ? `<div style="font-size:13px;color:#334155;line-height:1.5;margin-top:4px">Przywrócony przez Microsoft ${esc(both(i.restoredAt))}${i.goneAt ? `; wcześniej niewidoczny w odczycie od ${esc(both(i.goneAt))}` : ''}.</div>` : '')) : '')
       + (full && Array.isArray(i.affected) && i.affected.length ? box('Usługi objęte zgłoszeniem', `(${i.affected.length})`, `<div style="font-size:13px;color:#334155;line-height:1.5">${esc(i.affected.map((x) => x.n).filter(Boolean).slice(0, 14).join(', '))}</div>`) : '')
       + `</div>` + buttons([[LINK.issues, 'Zgłoszenie w portalu'], ...(isIncident(i) ? [[LINK.analysis, 'Karta analizy']] : []), [LINK.admin(i.id), 'Centrum administracyjne'], [LINK.m365, 'Publiczna strona stanu usług']])
       + `</td></tr></table></td></tr>`;

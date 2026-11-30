@@ -5,6 +5,7 @@
 
 import { htmlToText } from './azure.mjs';
 import { slimPost, postServices, postRefs } from './mscloud.mjs';
+import { geoScope } from './geo.mjs';
 
 const GRAPH = 'https://graph.microsoft.com/v1.0/admin/serviceAnnouncement';
 const AUDIENCE = 'api://AzureADTokenExchange';
@@ -117,7 +118,7 @@ export function publicLabel(tenant) {
 }
 
 export function slimIssue(i) {
-  return {
+  const o = {
     id: i.id,
     title: String(i.title || '').slice(0, 300),
     service: i.service,
@@ -130,6 +131,10 @@ export function slimIssue(i) {
     resolved: !!i.isResolved,
     ...latestPost(i),
   };
+  // Geographic area named by Microsoft (scope section, otherwise the title). Absent when Microsoft names no area.
+  const geo = geoScope(o.scope, o.title);
+  if (geo.length) o.geo = geo;
+  return o;
 }
 
 // Latest Microsoft update on the issue, as plain text. Only a short excerpt is published.
@@ -143,7 +148,10 @@ export function latestPost(i) {
   const all = posts.map((p) => htmlToText(p.description?.content, 20000)).join(' ');
   // Full list of update times with the status text; used only for incident case files and removed before publishing status.json.
   const log = posts.map((p) => ({ t: p.createdDateTime || null, s: slimPost(htmlToText(p.description?.content, 8000)).current || htmlToText(p.description?.content, 700) })).reverse();
-  return { ...slimPost(text), updateAt: posts[0].createdDateTime || null, posts: posts.length, affected: postServices(html), refs: postRefs(all, i.id), log };
+  const slim = slimPost(text);
+  // Later updates often drop the "Scope of impact" section; the newest post that has it still describes the scope.
+  if (!slim.scope) for (const p of posts.slice(1)) { const sc = slimPost(htmlToText(p.description?.content, 8000)).scope; if (sc) { slim.scope = sc; break; } }
+  return { ...slim, updateAt: posts[0].createdDateTime || null, posts: posts.length, affected: postServices(html), refs: postRefs(all, i.id), log };
 }
 
 export function slimMessage(m) {

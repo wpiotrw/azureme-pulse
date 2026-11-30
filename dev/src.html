@@ -1438,6 +1438,15 @@ details.cur .cb{padding-top:14px}
 @media (max-width:860px){.hside{display:contents}}
 /* Globus i mapa: linie przerywane w legendzie, objaśnienie widoczne w obu widokach */
 .key.dash i{background:none;box-shadow:none;height:0;border-top:2px dashed var(--muted);border-radius:0}
+.key.geo i{width:13px;height:9px;border-radius:2px;background:color-mix(in srgb,var(--warn) 18%,transparent);border:1.5px dashed var(--warn)}
+.ic2 .hd2 .gx{font-size:12.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line-2,var(--line));color:var(--ink-2,var(--ink));white-space:normal}
+.ic2 .hd2 .gx i{font-style:normal;color:var(--muted)}
+.ic2 .hd2 .gx b{font-weight:600}
+.p2.pg i{font-style:normal}
+.hgeo{margin:-6px 0 18px;font-size:15.5px;color:var(--muted)}
+.hgeo b{color:var(--ink);font-weight:650}
+.ibx .tn.gz{margin-bottom:10px}
+.gstate .gsn{font-weight:650}
 .globe .vnote,.globe:not(.is-map) .vnote,.globe.is-map .vnote{display:block;text-align:center;font-size:12.5px}
 /* Odnośnik do profilu autora */
 .aln{display:inline-flex;align-items:center;gap:5px;margin:0 10px;padding:2px 9px 2px 6px;border:1px solid var(--line);border-radius:999px;color:var(--link,#58c4ff);font-weight:600;font-size:12.5px;text-decoration:none;vertical-align:middle;white-space:nowrap}
@@ -1485,6 +1494,7 @@ html[data-theme="light"] .aln{color:#0b63ce}
       <div class="head">
         <div class="eyebrow"><span class="beacon"></span><span id="phase">…</span></div>
         <h1 id="headline">…</h1>
+        <p class="hgeo" id="hl-geo" hidden></p>
         <div class="inc-s" id="inc-s" hidden>
           <a class="ib2" href="#/incydenty" data-curf="inc" title="Pokaż aktywne incydenty"><b id="inc-n">0</b><span id="inc-l">aktywnych incydentów</span></a>
           <a class="ib2 adv" href="#/incydenty" data-curf="adv" title="Pokaż aktywne porady"><b id="adv-n">0</b><span id="adv-l">porad</span></a>
@@ -1517,7 +1527,7 @@ html[data-theme="light"] .aln{color:#0b63ce}
       <div class="vctl"><div class="seg" role="group" aria-label="Rodzaj widoku"><button type="button" id="v-globe" aria-pressed="true">Globus 3D</button><button type="button" id="v-map" aria-pressed="false">Mapa 2D</button></div><div class="seg" role="group" aria-label="Powiększenie"><button type="button" id="z-out" aria-label="Pomniejsz">−</button><button type="button" id="z-in" aria-label="Powiększ">+</button><button type="button" id="z-0" aria-label="Widok początkowy">1:1</button></div></div>
       <p class="vnote" id="map-note"></p>
       <div class="gstate" id="globe-state" hidden></div>
-      <div class="cap"><span class="key" style="--c:var(--flow)"><i></i>ruch obsługiwany</span><span class="key" style="--c:var(--warn)"><i></i>obsługa częściowa</span><span class="key" style="--c:var(--crit)"><i></i>brak odpowiedzi</span><span class="key dash"><i></i>połączenia między kontynentami</span><span class="key" id="k-reg" hidden><i style="border-radius:1px;transform:rotate(45deg);width:7px;height:7px"></i>region Azure (pomiar rzeczywisty)</span></div>
+      <div class="cap"><span class="key" style="--c:var(--flow)"><i></i>ruch obsługiwany</span><span class="key" style="--c:var(--warn)"><i></i>obsługa częściowa</span><span class="key" style="--c:var(--crit)"><i></i>brak odpowiedzi</span><span class="key dash"><i></i>połączenia między kontynentami</span><span class="key geo" id="k-geo" hidden><i></i>obszar incydentu wskazany przez Microsoft (przybliżony)</span><span class="key" id="k-reg" hidden><i style="border-radius:1px;transform:rotate(45deg);width:7px;height:7px"></i>region Azure (pomiar rzeczywisty)</span></div>
     </div>
     </div>
     <section class="ovs pbs" id="pb-home" hidden aria-labelledby="ovs-h3">
@@ -1946,14 +1956,19 @@ function drawLabels(x,list,W,H,font){
       if(placed.some(function(r){return rx<r[0]+r[2]+2&&rx+tw+2>r[0]&&ry<r[1]+17&&ry+17>r[1];}))continue;
       placed.push([rx,ry,tw]);seen[l.t]=1;x.fillStyle=LIGHTM?"rgba(255,255,255,.86)":"rgba(5,10,19,.62)";x.fillRect(rx,ry,tw,16);x.fillStyle=l.c;x.fillText(l.t,rx+4,l.y+.5);return;}});
 }
+var GEOM=null,GEOB=[];
+function inPoly(P,lon,lat){var c=false,i,j=P.length-1;for(i=0;i<P.length;j=i++){if((P[i][1]>lat)!==(P[j][1]>lat)&&lon<(P[j][0]-P[i][0])*(lat-P[i][1])/(P[j][1]-P[i][1])+P[i][0])c=!c;}return c;}
+function geoHas(g,lon,lat){if(g.p)return inPoly(g.p,lon,lat);return lon>=g.b[0]&&lon<=g.b[2]&&lat>=g.b[1]&&lat<=g.b[3]&&(!g.c||inPoly(g.c,lon,lat));}
+/* obrys obszaru jako lista punktów [długość, szerokość]: własny wielokąt albo prostokąt; boki zagęszczone, żeby na globie były łukami */
+function geoRing(g){var P=g.p||[[g.b[0],g.b[3]],[g.b[2],g.b[3]],[g.b[2],g.b[1]],[g.b[0],g.b[1]]],out=[],i,k,a,b,n;for(i=0;i<P.length;i++){a=P[i];b=P[(i+1)%P.length];n=Math.max(1,Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))/4));for(k=0;k<n;k++)out.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n]);}return out;}
 var TONE=null,LIGHTM=document.documentElement.getAttribute("data-theme")==="light";
 var LCOL={flow:[0,104,196],ok:[14,128,74],warn:[226,106,0],crit:[212,32,52]},LHEX={ok:"#0e804a",warn:"#d96a00",crit:"#d42034"};
 var DCOL={flow:[86,204,255],ok:[61,220,151],warn:[255,181,71],crit:[255,93,98],ink:"#e8f0fb",muted:"#8598b5",line:"#1c2c47"},DHEX={ok:"#3ddc97",warn:"#ffb547",crit:"#ff5d62"},DLC=["#d9484d","#ffb547","#2c4d80","#7fe0ff"],LLC=["#d42034","#eb9a12","#3f6fb5","#0aa0d2"];
 LCOL.ink="#0f1b2d";LCOL.muted="#52627b";LCOL.line="#d3dceb";
 function pal(){var P=LIGHTM?LCOL:DCOL,i;["flow","ok","warn","crit"].forEach(function(k){for(i=0;i<3;i++)COL[k][i]=P[k][i];});COL.ink=P.ink;COL.muted=P.muted;COL.line=P.line;if(typeof HEX==="object"&&HEX){var Hh=LIGHTM?LHEX:DHEX;HEX.ok=Hh.ok;HEX.warn=Hh.warn;HEX.crit=Hh.crit;}if(typeof LC==="object"&&LC){var Q=LIGHTM?LLC:DLC;for(i=0;i<4;i++)LC[i]=Q[i];}}
 function lc(c){return c;}
-function siteCol(I){return lc(siteCol0(I));}
-function siteCol0(I){if(I<.25)return COL.crit;if(TONE&&pos>=TOTAL&&!playing)return COL[TONE];return I>=.7?COL.flow:COL.warn;}
+function siteCol(I,si){return lc(siteCol0(I,si));}
+function siteCol0(I,si){if(I<.25)return COL.crit;if(TONE&&pos>=TOTAL&&!playing&&(!GEOM||si===undefined||GEOM[si]))return COL[TONE];return I>=.7?COL.flow:COL.warn;}
 var GLAB2={"Johannesburg":1,"Santiago":1,"Rio de Janeiro":1,"Dubaj":1,"Pune":1,"Tokio":1,"Sydney":1,"Londyn":1,"Toronto":1,"Querétaro":1};
 var WAW=5; // index of Warsaw in HUBS
 var lam=-38,phi=24,drag=null,LABELS={"San Antonio":1,"Chicago":1,"Wiedeń":1,"Gävle":1,"Tokio":1,"Sydney":1,"Pune":1,"Campinas":1,"Johannesburg":1};
@@ -1962,7 +1977,7 @@ function drawGlobe(now,dt){
   if(!drag&&!reduce&&GZ<1.2)lam+=dt*2.6;
   var cl=Math.cos(lam*D2R),sl=Math.sin(lam*D2R),cp=Math.cos(phi*D2R),sp=Math.sin(phi*D2R);
   function proj(vx,vy,vz,out,o){var x1=vx*cl-vz*sl,z1=vz*cl+vx*sl,y2=vy*cp-z1*sp,z2=z1*cp+vy*sp;out[o]=cx+Rr*x1;out[o+1]=cy-Rr*y2;out[o+2]=(z2>0||x1*x1+y2*y2>1.0004)?z2+2:z2-2;}
-  var g=x.createRadialGradient(cx,cy,Rr*.92,cx,cy,Rr*1.32);var gc=lc(TONE&&pos>=TOTAL&&!playing?COL[TONE]:COL.flow),gp=TONE&&pos>=TOTAL&&!playing&&!reduce?.07*Math.sin(now*2.2):0;g.addColorStop(0,rgba(gc,(LIGHTM?.5:.3)+gp));g.addColorStop(.35,rgba(gc,(LIGHTM?.2:.11)+gp/2));g.addColorStop(1,rgba(gc,0));
+  var g=x.createRadialGradient(cx,cy,Rr*.92,cx,cy,Rr*1.32);var gc=lc(TONE&&!GEOM&&pos>=TOTAL&&!playing?COL[TONE]:COL.flow),gp=TONE&&!GEOM&&pos>=TOTAL&&!playing&&!reduce?.07*Math.sin(now*2.2):0;g.addColorStop(0,rgba(gc,(LIGHTM?.5:.3)+gp));g.addColorStop(.35,rgba(gc,(LIGHTM?.2:.11)+gp/2));g.addColorStop(1,rgba(gc,0));
   x.fillStyle=g;x.beginPath();x.arc(cx,cy,Rr*1.32,0,7);x.fill();
   g=x.createRadialGradient(cx-Rr*.35,cy-Rr*.4,Rr*.05,cx,cy,Rr);if(LIGHTM){g.addColorStop(0,"#ffffff");g.addColorStop(.55,"#dbe8f7");g.addColorStop(1,"#a9c4e4");}else{g.addColorStop(0,"#15305c");g.addColorStop(.6,"#0a1730");g.addColorStop(1,"#060d1c");}
   x.fillStyle=g;x.beginPath();x.arc(cx,cy,Rr,0,7);x.fill();
@@ -1978,7 +1993,7 @@ function drawGlobe(now,dt){
   x.setLineDash([]);
   // arcs
   x.lineCap="round";
-  ARCS.forEach(function(a){var I=inten[a.s],c=siteCol(I),sc=a.scr;
+  ARCS.forEach(function(a){var I=inten[a.s],c=siteCol(I,a.s),sc=a.scr;
     for(var k=0;k<=K;k++)proj(a.pts[k*3],a.pts[k*3+1],a.pts[k*3+2],sc,k*3);
     x.strokeStyle=rgba(c,LIGHTM?.42:I>=.25?.16:.2);x.lineWidth=1;x.beginPath();var pen=false;
     for(k=0;k<=K;k++){if(sc[k*3+2]<0){pen=false;continue;}if(pen)x.lineTo(sc[k*3],sc[k*3+1]);else{x.moveTo(sc[k*3],sc[k*3+1]);pen=true;}}
@@ -1999,7 +2014,13 @@ function drawGlobe(now,dt){
       if(tmp[2]-2>.2)GL.push({x:tmp[0],y:tmp[1],t:"Warszawa",c:LIGHTM?"#0f1b2d":"#fff",p:-1});}});
   // sites
   x.font="500 10.5px "+getComputedStyle(document.body).fontFamily;x.textBaseline="middle";
-  SITES.forEach(function(s,i){proj(s.p[0],s.p[1],s.p[2],tmp,0);if(tmp[2]<0)return;var I=inten[i],c=siteCol(I),sx=tmp[0],sy=tmp[1],z=tmp[2]-2;
+  // obszar incydentu wskazany przez Microsoft: obrys i wypełnienie w kolorze stanu
+  if(GEOB.length&&TONE&&pos>=TOTAL&&!playing){GEOB.forEach(function(g){var b=g.b,pts=geoRing(g);
+    var cc=lc(COL[TONE]),pen=false,vis=0;x.save();x.setLineDash([6,4]);x.lineWidth=1.7;x.strokeStyle=rgba(cc,.95);x.fillStyle=rgba(cc,LIGHTM?.12:.15);x.beginPath();
+    pts.forEach(function(q){var v=vec(q[0],q[1]);proj(v[0],v[1],v[2],tmp,0);if(tmp[2]<0){pen=false;return;}vis++;if(pen)x.lineTo(tmp[0],tmp[1]);else{x.moveTo(tmp[0],tmp[1]);pen=true;}});
+    if(vis===pts.length){x.closePath();x.fill();}x.stroke();x.restore();
+    var cv=vec((b[0]+b[2])/2,b[3]);proj(cv[0],cv[1],cv[2],tmp,0);if(tmp[2]>0)GL.push({x:tmp[0],y:tmp[1]-11,t:g.n,c:COL.ink,p:0});});}
+  SITES.forEach(function(s,i){proj(s.p[0],s.p[1],s.p[2],tmp,0);if(tmp[2]<0)return;var I=inten[i],c=siteCol(I,i),sx=tmp[0],sy=tmp[1],z=tmp[2]-2;
     if(I>=.25){var pu=(now*.7+s.jit*5)%1,boost=s.g===1&&pos>T.drop?1.7:1;x.strokeStyle=rgba(c,(1-pu)*.7);x.lineWidth=1.2;x.beginPath();x.arc(sx,sy,3+pu*9*boost,0,7);x.stroke();
       var hg=x.createRadialGradient(sx,sy,0,sx,sy,(LIGHTM?12:9)*boost);hg.addColorStop(0,rgba(c,LIGHTM?.85:.75));hg.addColorStop(1,rgba(c,0));x.fillStyle=hg;x.beginPath();x.arc(sx,sy,(LIGHTM?12:9)*boost,0,7);x.fill();
       x.fillStyle="#fff";x.beginPath();x.arc(sx,sy,LIGHTM?2.6:1.8,0,7);x.fill();if(LIGHTM){x.strokeStyle=rgba(c,1);x.lineWidth=1.4;x.stroke();}}
@@ -2035,7 +2056,7 @@ function drawMap(now){
   mapBB.forEach(function(l){bbStyle(x,Math.min(inten[l.a],inten[l.b]),reduce?0:now);x.beginPath();for(k=0;k<=MK;k++)x.lineTo(l.pts[k*2],l.pts[k*2+1]);x.stroke();});
   x.setLineDash([]);
   x.lineCap="round";
-  mapArcs.forEach(function(a){var I=inten[a.s],c=siteCol(I),p=a.pts;a.c=c;a.I=I;x.strokeStyle=rgba(c,LIGHTM?.45:I>=.25?.2:.24);x.lineWidth=1;x.beginPath();for(k=0;k<=MK;k++)x.lineTo(p[k*2],p[k*2+1]);x.stroke();});
+  mapArcs.forEach(function(a){var I=inten[a.s],c=siteCol(I,a.s),p=a.pts;a.c=c;a.I=I;x.strokeStyle=rgba(c,LIGHTM?.45:I>=.25?.2:.24);x.lineWidth=1;x.beginPath();for(k=0;k<=MK;k++)x.lineTo(p[k*2],p[k*2+1]);x.stroke();});
   x.globalCompositeOperation=LIGHTM?"source-over":"lighter";
   mapArcs.forEach(function(a){var p=a.pts,I=a.I,dead=I<.25,n=dead?1:2,TAIL=7;
     for(var q=0;q<n;q++){var ph=(((reduce?0:now)*(dead?a.sp*.55:a.sp*(.6+I*.6))+a.ph+q/n)%1),fade=1;if(dead){if(ph>.62)continue;fade=1-ph/.62;}
@@ -2048,7 +2069,11 @@ function drawMap(now){
     if(MZ>=2.2||r.id==="polandcentral")ML.push({x:p[0],y:p[1],t:r.id==="polandcentral"?"Warszawa · Poland Central":r.city,c:r.ok?(LIGHTM?"#0f1b2d":"#cfe0f5"):HEX[q],p:r.id==="polandcentral"?-1:3});});
   HUBS.forEach(function(h,hi){var p=mxy(h[0],h[1],W,H);x.fillStyle=LIGHTM?"rgba(25,45,75,.85)":"rgba(232,240,251,.8)";x.fillRect(p[0]-1.5,p[1]-1.5,3,3);
     if(hi===WAW){x.strokeStyle=LIGHTM?"#0f1b2d":"#fff";x.lineWidth=1.3;x.beginPath();x.arc(p[0],p[1],5.5,0,7);x.stroke();if(!ML.some(function(l){return l.p===-1;}))ML.push({x:p[0],y:p[1],t:"Warszawa",c:LIGHTM?"#0f1b2d":"#fff",p:-1});}});
-  SITES.forEach(function(s,i){var p=mxy(s.lon,s.lat,W,H),I=inten[i],c=siteCol(I);
+  if(GEOB.length&&TONE&&pos>=TOTAL&&!playing){GEOB.forEach(function(g){var b=g.b,cc=lc(COL[TONE]),p1=mxy(Math.max(b[0],MLON0),Math.min(b[3],MLAT1),W,H);
+    x.save();x.setLineDash([6,4]);x.lineWidth=1.7;x.strokeStyle=rgba(cc,.95);x.fillStyle=rgba(cc,LIGHTM?.12:.15);x.beginPath();
+    geoRing(g).forEach(function(q,qi){var m=mxy(Math.min(MLON1,Math.max(MLON0,q[0])),Math.min(MLAT1,Math.max(MLAT0,q[1])),W,H);if(qi)x.lineTo(m[0],m[1]);else x.moveTo(m[0],m[1]);});x.closePath();x.fill();x.stroke();x.restore();
+    ML.push({x:p1[0]+2,y:p1[1]-10,t:g.n,c:COL.ink,p:0});});}
+  SITES.forEach(function(s,i){var p=mxy(s.lon,s.lat,W,H),I=inten[i],c=siteCol(I,i);
     if(I>=.25){var pu=((reduce?0:now)*.7+s.jit*5)%1;x.strokeStyle=rgba(c,(1-pu)*.7);x.lineWidth=1.1;x.beginPath();x.arc(p[0],p[1],2.5+pu*(LIGHTM?10:7),0,7);x.stroke();if(LIGHTM){var mg=x.createRadialGradient(p[0],p[1],0,p[0],p[1],11);mg.addColorStop(0,rgba(c,.6));mg.addColorStop(1,rgba(c,0));x.fillStyle=mg;x.beginPath();x.arc(p[0],p[1],11,0,7);x.fill();}x.fillStyle=rgba(c,1);x.beginPath();x.arc(p[0],p[1],LIGHTM?3:2.4,0,7);x.fill();}
     else{x.strokeStyle=rgba(c,.95);x.lineWidth=1.3;x.beginPath();x.arc(p[0],p[1],3,0,7);x.stroke();x.fillStyle=LIGHTM?"#ffffff":"#050a13";x.fill();}
     ML.push({x:p[0],y:p[1],t:s.name,c:rgba(I>=.25?(LIGHTM?[15,27,45]:[232,240,251]):c,.95),p:MAPLAB[s.name]?0:GLAB2[s.name]?1:2});});
@@ -2286,8 +2311,14 @@ function applyReal(){
   var os=openSplit(r.health),ni=os.inc.length,na=os.adv.length,icr=os.inc.some(function(i){return hst(i.status)[1]==="crit";});
   setK("k-le","Aktywne incydenty Microsoft",String(ni),"porady: "+na);
   TONE=ni?(icr?"crit":"warn"):null;
+  var gInc=os.inc.filter(function(i){return geoNames(i).length;}),gAll=ni>0&&gInc.length===ni,gNm=[];GEOB=[];GEOM=null;
+  gInc.forEach(function(i){i.geo.forEach(function(g){if(g&&g.b&&g.b.length===4&&!GEOB.some(function(o){return o.k===g.k;})){GEOB.push(g);gNm.push(g.n);}});});
+  if(gAll&&GEOB.length)GEOM=SITES.map(function(s){return GEOB.some(function(g){return geoHas(g,s.lon,s.lat);})?1:0;});
+  $("k-geo").hidden=!GEOB.length;
+  var hg=$("hl-geo");hg.hidden=!gNm.length;hg.innerHTML=gNm.length?'<span>'+(gAll?"Obszar wskazany przez Microsoft:":"Obszar wskazany dla części incydentów:")+'</span> '+gNm.map(function(n){return "<b>"+esc(n)+"</b>";}).join("; "):"";
+  window.pulseGeo={boxes:GEOB.map(function(g){return g.k;}),regional:!!GEOM,inside:GEOM?SITES.filter(function(s,i){return GEOM[i];}).map(function(s){return s.name;}):[],sites:SITES.length}; // odczyt dla testów w przeglądarce
   var gs=$("globe-state");gs.hidden=false;gs.className="gstate "+(ni?(icr?"s-crit":"s-warn"):"s-ok");
-  gs.innerHTML='<b class="led '+(ni?(icr?"crit":"warn"):"ok")+'" style="animation:none"></b>'+(ni?"Aktywne incydenty: "+ni+". Przepływ i poświata w kolorze "+(icr?"czerwonym":"pomarańczowym")+".":"Brak aktywnych incydentów. Przepływ w kolorze niebieskim.");
+  gs.innerHTML='<b class="led '+(ni?(icr?"crit":"warn"):"ok")+'" style="animation:none"></b><span class="gst">'+(ni?"Aktywne incydenty: "+ni+". "+(GEOM?'<span>Obszar wskazany przez Microsoft:</span> '+gNm.map(function(n){return '<b class="gsn">'+esc(n)+'</b>';}).join("; ")+'. <span>Jest zaznaczony na globie i mapie; poza nim przepływ w kolorze niebieskim.</span>':"Przepływ i poświata w kolorze "+(icr?"czerwonym":"pomarańczowym")+"."+(GEOB.length?' <span>Obszar wskazany dla części incydentów:</span> '+gNm.map(function(n){return '<b class="gsn">'+esc(n)+'</b>';}).join("; ")+".":"")):"Brak aktywnych incydentów. Przepływ w kolorze niebieskim.")+"</span>";
   $("inc-n").textContent=ni;$("inc-l").textContent=plf(ni,"aktywny incydent","aktywne incydenty","aktywnych incydentów");
   $("adv-n").textContent=na;$("adv-l").textContent=plf(na,"porada","porady","porad");
   $("inc-n").parentNode.style.setProperty("--ic",ni?"var(--crit)":"var(--ok)");$("adv-n").parentNode.style.setProperty("--ic",na?"var(--warn)":"var(--ok)");
@@ -2615,7 +2646,8 @@ function issDetail(i,o){o=o||{};var m=hst(i.status),closed=!!i.resolved||o.mode=
   if(i.current)h+=ibox(closed?"Komunikat końcowy Microsoft":"Bieżący stan","ostatni wpis Microsoft, w skrócie",itext(i.current));
   if(i.scope)h+=ibox("Zakres","",itext(i.scope));
   var tn=o.tenants||i._t||(SHI&&SHI[i.id]&&SHI[i.id]._t)||[],pub=LASTD&&LASTD.public&&LASTD.public.ok!==false&&LASTD.public.m365?LASTD.public.m365:null,onPub=!!(pub&&pub.title&&pub.title===i.title);
-  if(tn.length||pub)h+=ibox("Zasięg","",(tn.length?'<p class="zl">Service health, wykryto w tenantach:</p><div class="tn">'+tn.map(function(x){return '<span>'+esc(tlab(x))+'</span>';}).join("")+'</div>':"")+(pub&&!closed?'<p class="zl zp">'+(onPub?'<b>Zgłoszenie jest na publicznej stronie stanu usług Microsoft 365.</b> Oznacza to szeroki zasięg.':'Zgłoszenia nie ma na publicznej stronie stanu usług Microsoft 365.')+'</p>':""));
+  var gN=geoNames(i),gInc=isInc(i);
+  if(tn.length||pub||gN.length)h+=ibox("Zasięg","",((gN.length||gInc)?'<p class="zl">Obszar geograficzny wskazany przez Microsoft:</p>'+(gN.length?'<div class="tn gz">'+gN.map(function(x){return '<span>'+esc(x)+'</span>';}).join("")+'</div>':'<p class="zl zp">Microsoft nie wskazał obszaru. Zgłoszenie może dotyczyć użytkowników w dowolnym regionie.</p>'):"")+(tn.length?'<p class="zl">Service health, wykryto w tenantach:</p><div class="tn">'+tn.map(function(x){return '<span>'+esc(tlab(x))+'</span>';}).join("")+'</div>':"")+(pub&&!closed?'<p class="zl zp">'+(onPub?'<b>Zgłoszenie jest na publicznej stronie stanu usług Microsoft 365.</b> Oznacza to szeroki zasięg.':'Zgłoszenia nie ma na publicznej stronie stanu usług Microsoft 365.')+'</p>':""));
   var ev=[],cs=(CASES||[]).filter(function(c){return c.id===i.id;})[0],rs=((LASTD&&LASTD.restored)||[]).filter(function(r){return r.id===i.id;})[0];
   if(cs&&cs.posts&&cs.posts.length)cs.posts.forEach(function(x){ev.push({t:x.t,x:cutT(x.s,260),k:"Wpis Microsoft"});});
   else if(upT)ev.push({t:upT,x:"Ostatni wpis Microsoft"+(i.posts?" (nr "+i.posts+")":""),k:""});
@@ -2836,6 +2868,9 @@ function issueSum(d){
 }
 var BROPEN={};
 function quietIss(i){var t=Date.parse(i.updateAt||i.modified||"");return !isNaN(t)&&Date.now()-t>48*3600000;}
+function geoNames(i){return (i&&Array.isArray(i.geo)?i.geo:[]).map(function(g){return g.n;}).filter(Boolean);}
+function geoTxt(i){return geoNames(i).join("; ");}
+function geoChip(i){var g=geoNames(i);return g.length?'<span class="gx" title="Obszar geograficzny wskazany przez Microsoft w opisie zasięgu"><i>obszar:</i> '+g.map(function(n){return '<b>'+esc(n)+'</b>';}).join("; ")+'</span>':"";}
 function reachTxt(i){return i._nT>1?(i._seen===i._nT?"wykryto we wszystkich tenantach ("+i._nT+")":"wykryto w "+i._seen+" z "+i._nT+" tenantów"):"wykryto w tenancie";}
 function rsNote(i){var r=((LASTD&&LASTD.restored)||[]).filter(function(x){return x.id===i.id;})[0];return r?'<p class="qz rs">Przywrócony przez Microsoft '+esc(fdt(r.back))+(r.gone?'; wcześniej niewidoczny w odczycie od '+esc(fdt(r.gone)):'')+'.</p>':"";}
 function quietTxt(i){return "Bez nowych informacji od Microsoft od "+fdt(i.updateAt||i.modified)+(i.next?". Następna aktualizacja zapowiedziana na "+fdt(i.next):"")+".";}
@@ -2848,11 +2883,11 @@ function renderBrief(d){
   function card(i,mode,ix,n){
     var st=hst(i.status),incd=isInc(i),qz=mode!=="closed"&&incd&&quietIss(i),c=mode==="closed"?"ok":incd&&!qz?"crit":"warn",t0=Date.parse(i.start),t1=Date.parse(i.end||up(i)),key=mode+":"+i.id;
     var fresh=mode!=="closed"&&up(i)>new Date(Date.now()-86400000).toISOString();
-    var h='<details class="ic2 k-'+c+'" data-k="'+esc(key)+'" style="--sc:var(--'+c+')"'+isOpen(key)+'><summary><span class="no" aria-label="Pozycja '+ix+' z '+n+'">'+ix+'</span><p class="tt">'+esc(cutT(i.title,110))+'</p><span class="ch" aria-hidden="true">›</span><div class="hd2"><span class="tg" style="--c:var(--'+c+')">'+(mode==="closed"?"Zamknięty incydent":incd?"Incydent":"Porada")+'</span><span class="id">'+esc(i.id)+'</span>'+(i.service?'<span class="sv">'+esc(i.service)+'</span>':"")+'</div><span class="st" style="--c:var(--'+st[1]+')">'+esc(st[0])+'</span>'+(qz?'<p class="qz">'+esc(quietTxt(i))+'</p>':"")+rsNote(i)+'<span class="kd">'+(mode==="inc"&&fresh?'<span class="nw">nowy wpis <b>'+esc(ago(up(i)))+'</b></span>':"")+(mode!=="closed"&&reachTxt(i)?'<span class="rt">'+esc(reachTxt(i))+'</span>':"")+'<span class="up">'+(mode==="closed"?"Zamknięty: ":"Aktualizacja: ")+esc(fdt(up(i)))+(mode==="inc"&&fresh?"":' (<b>'+esc(ago(up(i)))+'</b>)')+'</span></span></summary><div class="bd2">'+issDetail(i,{mode:mode==="closed"?"closed":"open",links:[(incd?'<a href="#/model">Karta analizy</a>':""),'<a rel="noopener" target="_blank" href="'+shUrl(i.id)+'">Centrum administracyjne ↗</a>'].filter(Boolean)})+'</div></details>';
+    var h='<details class="ic2 k-'+c+'" data-k="'+esc(key)+'" style="--sc:var(--'+c+')"'+isOpen(key)+'><summary><span class="no" aria-label="Pozycja '+ix+' z '+n+'">'+ix+'</span><p class="tt">'+esc(cutT(i.title,110))+'</p><span class="ch" aria-hidden="true">›</span><div class="hd2"><span class="tg" style="--c:var(--'+c+')">'+(mode==="closed"?"Zamknięty incydent":incd?"Incydent":"Porada")+'</span><span class="id">'+esc(i.id)+'</span>'+(i.service?'<span class="sv">'+esc(i.service)+'</span>':"")+(incd?geoChip(i):"")+'</div><span class="st" style="--c:var(--'+st[1]+')">'+esc(st[0])+'</span>'+(qz?'<p class="qz">'+esc(quietTxt(i))+'</p>':"")+rsNote(i)+'<span class="kd">'+(mode==="inc"&&fresh?'<span class="nw">nowy wpis <b>'+esc(ago(up(i)))+'</b></span>':"")+(mode!=="closed"&&reachTxt(i)?'<span class="rt">'+esc(reachTxt(i))+'</span>':"")+'<span class="up">'+(mode==="closed"?"Zamknięty: ":"Aktualizacja: ")+esc(fdt(up(i)))+(mode==="inc"&&fresh?"":' (<b>'+esc(ago(up(i)))+'</b>)')+'</span></span></summary><div class="bd2">'+issDetail(i,{mode:mode==="closed"?"closed":"open",links:[(incd?'<a href="#/model">Karta analizy</a>':""),'<a rel="noopener" target="_blank" href="'+shUrl(i.id)+'">Centrum administracyjne ↗</a>'].filter(Boolean)})+'</div></details>';
     return h;
   }
   function panel(k,q,title,n,pv,body,foot){return '<details class="bp s-'+q+(n?"":" zero")+'" data-k="'+k+'"'+isOpen(k)+'><summary><span class="n">'+n+'</span><h3>'+title+'</h3><span class="ch" aria-hidden="true">›</span><span class="pv">'+pv+'</span></summary><div class="bb">'+body+'</div>'+(foot?'<div class="bpf">'+foot+'</div>':"")+'</details>';}
-  function pv(i,w){return i?'<span class="p1"><b>'+esc(i.id)+'</b>'+esc(cutT(i.title,90))+'</span><span class="p2">'+w+" "+esc(fdt(up(i)))+' (<b>'+esc(ago(up(i)))+'</b>)</span>':"";}
+  function pv(i,w){return i?'<span class="p1"><b>'+esc(i.id)+'</b>'+esc(cutT(i.title,90))+'</span>'+(isInc(i)&&geoNames(i).length?'<span class="p2 pg"><i>obszar:</i> '+geoNames(i).map(function(n){return '<b>'+esc(n)+'</b>';}).join("; ")+'</span>':"")+'<span class="p2">'+w+" "+esc(fdt(up(i)))+' (<b>'+esc(ago(up(i)))+'</b>)</span>':"";}
   var incQ=inc.length&&inc.every(quietIss);
   var shown={};inc.slice(0,5).forEach(function(i){shown[i.id]=1;});var updAll=upd.length;upd=upd.filter(function(i){return !shown[i.id];});
   var h=panel("p-inc",inc.length?(incQ?"warn":"crit"):"ok","Trwające incydenty Microsoft",inc.length,inc.length?pv(inc[0],"aktualizacja"):"Brak aktywnych incydentów.",inc.length?inc.slice(0,5).map(function(i,k,a){return card(i,"inc",k+1,a.length);}).join(""):'<p class="none">Brak aktywnych incydentów.</p>',(inc.length>5?'<a href="#/incydenty" data-curf="inc">Pozostałe incydenty: '+(inc.length-5)+' →</a>':"")+'<a href="#/incydenty" data-curf="adv">Aktywne porady: '+adv.length+' →</a><a href="#/incydenty">Wszystkie zgłoszenia →</a>');
@@ -2863,7 +2898,7 @@ function renderBrief(d){
     return '<details class="ic2 k-mute" data-k="'+esc(key)+'" style="--sc:var(--muted)"'+isOpen(key)+'><summary><span class="no" aria-label="Pozycja '+(wk+1)+' z '+wa.length+'">'+(wk+1)+'</span><p class="tt">'+esc(cutT(w.title,110))+'</p><span class="ch" aria-hidden="true">›</span><div class="hd2"><span class="tg" style="--c:var(--muted)">Wycofany incydent</span><span class="id">'+esc(w.id)+'</span>'+(w.service?'<span class="sv">'+esc(w.service)+'</span>':"")+'</div><span class="st" style="--c:var(--muted)">Wycofany bez komunikatu końcowego</span><span class="kd"><span class="up">Ostatnia zmiana po stronie Microsoft: '+esc(fdt(w.last))+' (<b>'+esc(ago(w.last))+'</b>)</span></span></summary><div class="bd2"><dl>'+f("Ostatni znany stan",esc(st[0]),"")+f("Początek",esc(fdt(w.start)),"")+f("Ostatnia zmiana po stronie Microsoft",esc(fdt(w.last)),esc(ago(w.last)))+(w.gone?f("Ostatnio widoczny w odczycie",esc(fdt(w.gone)),""):"")+(!isNaN(t0)&&!isNaN(t1)&&t1>t0?f("Czas od początku do ostatniej zmiany",esc(cdur((t1-t0)/60000)),""):"")+'</dl><p class="ms">Zgłoszenie nie jest już widoczne w żadnym tenancie testowym. Portal nie zna przyczyny wycofania.</p><div class="lk"><a href="#/model">Karta analizy →</a></div></div></details>';}).join(""),"");}
   box.innerHTML=h;box.hidden=false;
   var sb=$("sbar"),bad=(d.services||[]).filter(function(x){return !x.last||!x.last.ok;}).length,tot=(d.services||[]).length,q=(inc.length&&!incQ)||bad?"crit":(adv.length||inc.length||azActive(d).length)?"warn":"ok";
-  var nq=inc.filter(quietIss).length,sub=inc.length===1?[inc[0].service||"",reachTxt(inc[0])].filter(Boolean).join(", ")+(nq?"; bez nowych informacji od "+fdt(up(inc[0])).slice(0,10).replace(/-/g,"\u2011"):""):nq?"w tym bez nowych informacji od ponad dwóch dni: "+nq:"";
+  var nq=inc.filter(quietIss).length,sub=inc.length===1?[inc[0].service||"",reachTxt(inc[0]),geoTxt(inc[0])?"obszar: "+geoTxt(inc[0]):""].filter(Boolean).join(", ")+(nq?"; bez nowych informacji od "+fdt(up(inc[0])).slice(0,10).replace(/-/g,"\u2011"):""):nq?"w tym bez nowych informacji od ponad dwóch dni: "+nq:"";
   var svcBad=[],sbSeen={};(d.health||[]).forEach(function(h){if(!h||!h.ok)return;(h.services||[]).forEach(function(sv){if(hst(sv.status)[1]==="crit"&&!sbSeen[sv.name]){sbSeen[sv.name]=1;svcBad.push(sv.name);}});});
   var pubN=(d.public&&d.public.ok)?((d.public.m365&&d.public.m365.status&&d.public.m365.status!=="Available"?1:0)+((d.azure&&d.azure.ok&&d.azure.items)?d.azure.items.length:0)):-1,pubOk=pubN===0;
   var s1=inc.length===1?(inc[0].service||""):"";
