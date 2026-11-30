@@ -2,7 +2,11 @@
 // 1. Identity region: the public OpenID configuration document of the tenant (field tenant_region_scope); no permission is needed.
 // 2. Microsoft 365 data location: Microsoft offers no API for the "Data location" card of the admin center, so the owner may copy it
 //    into the optional field "dataLocation" of a PULSE_TENANTS entry (for example "European Union" or "Poland").
-// Nothing here identifies a tenant: the result holds a region code, area names and boxes only.
+// 3. Country of registration: the "Country/Region" chosen when the tenant was created (Microsoft Graph, organization.countryLetterCode,
+//    permission Organization.Read.All). It says which geography Microsoft assigned, not where data is stored.
+// The optional fields "country" and "regionScope" of a PULSE_TENANTS entry (printed by New-PulseReaderApp.ps1) are used only
+// until the first successful reading and when a reading is not possible.
+// Nothing here identifies a tenant: the result holds a region code, a country code, area names and boxes only.
 import { AREAS, areasIn } from './geo.mjs';
 
 const area = (k) => { const a = AREAS.find((x) => x.k === k); return a ? { n: a.n, b: a.b } : null; };
@@ -12,20 +16,44 @@ export const SCOPES = {
   OC: { n: 'Australia i Oceania', b: [110, -48, 180, -8] },
 };
 const DAY = 24 * 3600 * 1000;
+const code = (v, n) => { const s = String(v || '').toUpperCase().replace(/[^A-Z]/g, ''); return n ? (s.length === n ? s : '') : s.slice(0, 8); };
+// Polish name of a country code ("PL" -> "Polska"); the code itself when the runtime has no name for it.
+export function countryName(cc, lang = 'pl') {
+  if (!cc) return '';
+  try { const n = new Intl.DisplayNames([lang], { type: 'region' }).of(cc); return n && n !== cc ? n : cc; } catch { return cc; }
+}
 
 export async function readScope(tenantId, fetchImpl = fetch) {
   const r = await fetchImpl(`https://login.microsoftonline.com/${encodeURIComponent(tenantId)}/v2.0/.well-known/openid-configuration`, { signal: AbortSignal.timeout(10000), headers: { accept: 'application/json' } });
   if (r.status !== 200) throw new Error(`HTTP ${r.status}`);
   const j = await r.json();
-  return String(j.tenant_region_scope || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 8);
+  return code(j.tenant_region_scope);
 }
 
-// loc: { scope, sn, sb, data, da: [{ n, b }], at }. The region of a tenant does not change, so it is read once a day.
+export async function readCountry(token, fetchImpl = fetch) {
+  const r = await fetchImpl('https://graph.microsoft.com/v1.0/organization?$select=countryLetterCode', { signal: AbortSignal.timeout(10000), headers: { authorization: `Bearer ${token}`, accept: 'application/json' } });
+  if (r.status !== 200) throw new Error(`HTTP ${r.status}`);
+  const j = await r.json();
+  return code(j.value && j.value[0] && j.value[0].countryLetterCode, 2);
+}
+
+// Adds the country of registration to loc: { cc, cat }. Read once a day; a failed reading keeps the previous value.
+export async function tenantCountry(loc, token, now = Date.now(), fetchImpl = fetch) {
+  const out = { ...(loc || {}) };
+  if (out.cc && out.cat && now - Date.parse(out.cat) <= DAY) return out;
+  try { const cc = await readCountry(token, fetchImpl); if (cc) { out.cc = cc; out.cat = new Date(now).toISOString(); } } catch { /* the previous value stays */ }
+  return out;
+}
+
+// loc: { scope, sn, sb, data, da: [{ n, b }], at, cc, cat }. The region of a tenant does not change, so it is read once a day.
 export async function tenantLoc(tenant, prev = null, now = Date.now(), fetchImpl = fetch) {
   const out = { scope: prev?.scope || '', sn: '', sb: null, data: '', da: [], at: prev?.at || null };
   if (!out.scope || !out.at || now - Date.parse(out.at) > DAY) {
     try { out.scope = await readScope(tenant.tenantId, fetchImpl); out.at = new Date(now).toISOString(); } catch { /* the previous value stays */ }
   }
+  if (!out.scope) out.scope = code(tenant.regionScope);
+  const cc = prev?.cc || code(tenant.country, 2);
+  if (cc) { out.cc = cc; if (prev?.cc && prev?.cat) out.cat = prev.cat; }
   const s = SCOPES[out.scope];
   if (s) { out.sn = s.n; out.sb = s.b; }
   out.data = String(tenant.dataLocation || '').replace(/\s+/g, ' ').trim().slice(0, 80);
@@ -59,5 +87,5 @@ export const VERDICT = {
 };
 // One row per tenant for an incident: [{ label, v, text, c, where }].
 export function reach(issue, health) {
-  return (health || []).filter((h) => h && h.label && h.label !== 'konfiguracja').map((h) => { const v = verdict(issue, h.label, h.loc); return { label: h.label, v, text: VERDICT[v][0], c: VERDICT[v][1], where: locName(h.loc) }; });
+  return (health || []).filter((h) => h && h.label && h.label !== 'konfiguracja').map((h) => { const v = verdict(issue, h.label, h.loc); return { label: h.label, v, text: VERDICT[v][0], c: VERDICT[v][1], where: locName(h.loc), country: countryName(h.loc && h.loc.cc) }; });
 }

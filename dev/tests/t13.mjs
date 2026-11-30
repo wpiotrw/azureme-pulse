@@ -1,7 +1,7 @@
 // Lokalizacja tenantów i ocena zasięgu incydentu: region tożsamości, pole dataLocation, ocena dla każdego tenanta, tabela w wiadomości, regiony Azure.
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { tenantLoc, verdict, reach, locName, SCOPES } from '../../probes/tenantloc.mjs';
+import { tenantLoc, tenantCountry, countryName, verdict, reach, locName, SCOPES } from '../../probes/tenantloc.mjs';
 import { readTenantAzure, mergeAzure } from '../../probes/azurehealth.mjs';
 import * as N from '../../probes/notify.mjs';
 
@@ -47,4 +47,25 @@ const US = [{ k: 'us', n: 'Stany Zjednoczone', b: [-125, 24.5, -67, 49.5] }]; co
   assert.deepEqual([a.ok, a.subs, a.regions], [true, 1, ['westeurope', 'polandcentral']]);
   const b = await readTenantAzure({ label: 'B', tenantId: 't', clientId: 'c' }, 'as', mk((j) => j({}, 403))); assert.equal(b.ok, true); assert.equal(b.regions, undefined);
   const m = mergeAzure([a, b]); assert.deepEqual(m.tenants.map((t) => t.regions), [['westeurope', 'polandcentral'], undefined]); assert.ok(!JSON.stringify(m).includes('aaaaaaaa')); }
+// 6. Kraj rejestracji: odczyt z Microsoft Graph raz na dobę, błąd zachowuje poprzednią wartość, pola „country” i „regionScope” z konfiguracji jako zapas.
+{ const org = (cc, status = 200) => { const f = async (url, o) => { f.calls.push([url, o.headers.authorization]); return { status, json: async () => ({ value: [{ countryLetterCode: cc }] }) }; }; f.calls = []; return f; };
+  const base = await tenantLoc({ tenantId: 'x' }, null, T, oidc('EU')); assert.equal(base.cc, undefined);
+  const f = org('pl'); const a = await tenantCountry(base, 'tok', T, f); assert.deepEqual([a.cc, a.scope, a.sn], ['PL', 'EU', 'Europa']); assert.equal(a.cat, new Date(T).toISOString());
+  assert.equal(f.calls[0][0], 'https://graph.microsoft.com/v1.0/organization?$select=countryLetterCode'); assert.equal(f.calls[0][1], 'Bearer tok');
+  const g = org('DE'); const b = await tenantCountry(a, 'tok', T + 3600000, g); assert.equal(b.cc, 'PL'); assert.equal(g.calls.length, 0, 'w ciągu doby bez ponownego odczytu');
+  const c = await tenantCountry(a, 'tok', T + 25 * 3600000, g); assert.equal(c.cc, 'DE');
+  const d = await tenantCountry(a, 'tok', T + 25 * 3600000, org('', 403)); assert.deepEqual([d.cc, d.cat], ['PL', a.cat]);
+  const e = await tenantCountry(base, 'tok', T, org('Polska')); assert.equal(e.cc, undefined, 'wartość inna niż dwie litery jest odrzucana');
+  // następny przebieg: kraj i czas odczytu przechodzą przez tenantLoc
+  const n = await tenantLoc({ tenantId: 'x' }, a, T + 3600000, oidc('EU')); assert.deepEqual([n.cc, n.cat], ['PL', a.cat]);
+  // zapas z konfiguracji: używany, dopóki nie ma odczytu; odczyt z Graph go zastępuje
+  const k = await tenantLoc({ tenantId: 'x', country: 'pl', regionScope: 'eu' }, null, T, oidc('', 500)); assert.deepEqual([k.cc, k.scope, k.sn, k.cat], ['PL', 'EU', 'Europa', undefined]);
+  const k2 = await tenantCountry(k, 'tok', T, org('SE')); assert.equal(k2.cc, 'SE');
+  const k3 = await tenantLoc({ tenantId: 'x', country: 'Polska', regionScope: 'NA' }, null, T, oidc('EU')); assert.deepEqual([k3.cc, k3.scope], [undefined, 'EU'], 'odczyt ma pierwszeństwo przed konfiguracją');
+  assert.deepEqual([countryName('PL'), countryName('DE'), countryName(''), countryName('PL', 'en')], ['Polska', 'Niemcy', '', 'Poland']);
+  const r = reach({ id: 'MO1', tenants: ['A'], geo: [] }, [{ label: 'A', loc: a }, { label: 'B', loc: base }]); assert.deepEqual(r.map((x) => x.country), ['Polska', '']);
+  const live = JSON.parse(readFileSync(new URL('./data/live25.json', import.meta.url), 'utf8')); const now = Date.parse(live.generated) + 60000;
+  const prev = JSON.parse(JSON.stringify(live)); for (const h of prev.health) h.issues = h.issues.filter((i) => i.id !== 'MO1574146');
+  const ev = N.mailEvents(prev, live, {}, now).filter((x) => x.issue && x.issue.id === 'MO1574146'); const m = N.buildMail(live, ev, null, now).html;
+  assert.ok(m.includes('lokalizacja: Polska; kraj rejestracji: Polska') && m.includes('kraj rejestracji: Stany Zjednoczone')); }
 console.log('TENANT LOCATION TESTS PASSED');

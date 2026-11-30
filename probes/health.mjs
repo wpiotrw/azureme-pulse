@@ -6,7 +6,7 @@
 import { htmlToText } from './azure.mjs';
 import { slimPost, postServices, postRefs } from './mscloud.mjs';
 import { geoScope } from './geo.mjs';
-import { tenantLoc } from './tenantloc.mjs';
+import { tenantLoc, tenantCountry } from './tenantloc.mjs';
 
 const GRAPH = 'https://graph.microsoft.com/v1.0/admin/serviceAnnouncement';
 const AUDIENCE = 'api://AzureADTokenExchange';
@@ -229,6 +229,8 @@ async function readTenant(tenant, assertion, prev = null) {
   try { out.loc = await tenantLoc(tenant, prev?.loc || null); } catch { if (prev?.loc) out.loc = prev.loc; }
   try {
     const token = await graphToken(tenant, assertion);
+    // Country of registration needs the Graph token (Organization.Read.All); a failure leaves the rest of the reading intact.
+    try { out.loc = await tenantCountry(out.loc, token); } catch { /* the location stays as read above */ }
     out.checks = await runChecks(tenant, token);
     const ho = await graphGet(`${GRAPH}/healthOverviews`, token);
     if (ho.status !== 200) throw new Error(`healthOverviews: HTTP ${ho.status} ${ho.body?.error?.code || ''}`.trim());
