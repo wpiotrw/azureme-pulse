@@ -720,3 +720,10 @@ Incydent w lokalizacji:|Incident in the location:
 Widok listy tenantów|Tenant list view
 Tabela|Table
 Karty|Cards
+Fałszywy alarm (false positive)|False positive
+Możliwa kontynuacja:|Possible continuation:
+, trwający incydent tej samej usługi. To wniosek portalu, a nie informacja Microsoft.|, an ongoing incident of the same service. This is the portal's inference, not information from Microsoft.
+Możliwa kontynuacja zgłoszenia|Possible continuation of report
+, które Microsoft zamknął w tym samym czasie. To wniosek portalu, a nie informacja Microsoft.|, which Microsoft closed at the same time. This is the portal's inference, not information from Microsoft.
+Obszar: Microsoft nie wskazał|Area: not named by Microsoft
+może dotyczyć użytkowników w dowolnym regionie|may affect users in any region

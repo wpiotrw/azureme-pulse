@@ -46,7 +46,7 @@ try:
     # dane bez obszaru: karta bez etykiety, globus w kolorze stanu w całości
     pn=mk({"width":1280,"height":900},src=DATA+"/live18.json")
     r=pn.evaluate("(function(){return {chip:!!document.querySelector('.ic2 .gx'),mask:pulseGeo.regional?1:null,boxes:pulseGeo.boxes.length,key:!document.getElementById('k-geo').hidden}})()"); print('bez obszaru',r)
-    need(not r['chip'] and r['mask'] is None and r['boxes']==0 and not r['key'],'dane bez obszaru: pojawił się obszar'); need(pn.evaluate("document.getElementById('hl-geo').hidden"),'dane bez obszaru: wiersz pod nagłówkiem widoczny')
+    need(not r['chip'] and r['mask'] is None and r['boxes']==0 and not r['key'],'dane bez obszaru: pojawił się obszar'); need('Obszar: Microsoft nie wskazał' in pn.evaluate("(function(){var e=document.getElementById('hl-geo');return e.hidden?'':e.textContent})()"),'dane bez obszaru: pod nagłówkiem ma być ramka „Obszar: Microsoft nie wskazał”')
     pn.evaluate("document.querySelector('.ic2').open=true"); pn.wait_for_timeout(300)
     need(pn.evaluate("document.querySelector('.ic2').textContent.indexOf('Microsoft nie wskazał obszaru')>0"),'dane bez obszaru: brak informacji w ramce Zasięg')
     b.close()

@@ -70,7 +70,7 @@ export function diffEvents(prev, next) {
     const wasGone = new Set((prev.withdrawn || []).map((w) => w.id));
     for (const [id, i] of no) { const p = po.get(id); if (p && isIncident(p) !== isIncident(i)) ev.push({ sev: isIncident(i) ? 'crit' : 'ok', kind: 'Zmiana klasyfikacji', title: `${id}: ${i.title}`, text: isIncident(i) ? 'Microsoft zmienił klasyfikację zgłoszenia z porady na incydent.' : 'Microsoft zmienił klasyfikację zgłoszenia z incydentu na poradę.' }); }
     for (const [id, i] of no) if (!pa.has(id)) ev.push({ sev: statusClass(i.status) === 'crit' ? 'crit' : 'warn', kind: wasGone.has(id) ? 'Zgłoszenie przywrócone' : 'Nowe zgłoszenie', title: `${id}: ${i.title}`, text: `${i.service || ''}${i.current ? `. ${i.current}` : ''}` });
-    for (const [id, i] of po) if (na.has(id) && na.get(id).resolved) ev.push({ sev: 'ok', kind: 'Zgłoszenie zamknięte', title: `${id}: ${i.title}`, text: i.service || '' });
+    for (const [id, i] of po) if (na.has(id) && na.get(id).resolved) ev.push({ sev: 'ok', kind: 'Zgłoszenie zamknięte', title: `${id}: ${i.title}`, text: `${i.service || ''}${isFalse(na.get(id)) ? `${i.service ? '. ' : ''}Microsoft zamknął zgłoszenie jako fałszywy alarm.` : ''}` });
     if ((next.health || []).length && (next.health || []).every((h) => h.ok && !h.lastError)) for (const [id, i] of po) if (!na.has(id)) ev.push({ sev: 'ok', kind: 'Zgłoszenie wycofane', title: `${id}: ${i.title}`, text: 'Microsoft usunął zgłoszenie z Service health bez wpisu o zamknięciu.' });
     const chk = (st) => new Map((st.health || []).filter((h) => h.ok).flatMap((h) => (h.checks || []).map((c) => [`${h.label}|${c.id}`, { ...c, label: h.label }])));
     const ca = chk(prev);
@@ -141,7 +141,7 @@ export function metrics(st, now = Date.now()) {
 
 const COL = { ok: '#15803d', warn: '#b45309', crit: '#b91c1c', info: '#1d4ed8', mute: '#64748b' };
 const BG = { ok: '#ecfdf3', warn: '#fff7e6', crit: '#fef0f0', info: '#eef4ff' };
-const HST = { serviceOperational: 'W dobrej kondycji', investigating: 'Badanie', restoringService: 'Przywracanie usługi', verifyingService: 'Weryfikacja przywrócenia usługi', serviceRestored: 'Usługa została przywrócona', postIncidentReviewPublished: 'Opublikowany raport po zdarzeniu', serviceDegradation: 'Obniżenie wydajności usługi', serviceInterruption: 'Przerwa w świadczeniu usługi', extendedRecovery: 'Przedłużone odzyskiwanie usługi', falsePositive: 'Wynik fałszywie dodatni', investigationSuspended: 'Wstrzymano badanie problemu', resolved: 'Problem rozwiązany', mitigated: 'Skutki problemu ograniczone', resolvedExternal: 'Problem rozwiązany przez dostawcę zewnętrznego', mitigatedExternal: 'Skutki ograniczone przez dostawcę zewnętrznego', confirmed: 'Problem potwierdzony', reported: 'Problem zgłoszony' };
+const HST = { serviceOperational: 'W dobrej kondycji', investigating: 'Badanie', restoringService: 'Przywracanie usługi', verifyingService: 'Weryfikacja przywrócenia usługi', serviceRestored: 'Usługa została przywrócona', postIncidentReviewPublished: 'Opublikowany raport po zdarzeniu', serviceDegradation: 'Obniżenie wydajności usługi', serviceInterruption: 'Przerwa w świadczeniu usługi', extendedRecovery: 'Przedłużone odzyskiwanie usługi', falsePositive: 'Fałszywy alarm (false positive)', investigationSuspended: 'Wstrzymano badanie problemu', resolved: 'Problem rozwiązany', mitigated: 'Skutki problemu ograniczone', resolvedExternal: 'Problem rozwiązany przez dostawcę zewnętrznego', mitigatedExternal: 'Skutki ograniczone przez dostawcę zewnętrznego', confirmed: 'Problem potwierdzony', reported: 'Problem zgłoszony' };
 const LINK = {
   portal: SITE,
   issues: `${SITE}#/incydenty`,
@@ -253,6 +253,30 @@ const both = (iso) => (iso && !Number.isNaN(Date.parse(iso)) ? `${fdt(iso)} (${w
 const cut = (t, n) => { const x = String(t || '').replace(/\s+/g, ' ').trim(); return x.length > n ? `${x.slice(0, n - 1).trimEnd()}…` : x; };
 
 // Incidents that were withdrawn (prev.withdrawn) and are listed again as open incidents: kept while they stay open, at most `days`.
+// A closed incident and an open incident of the same service that overlapped in time: Microsoft often closes one report and continues
+// under another number without saying so. The link is the portal's own inference and is always worded as "possible".
+// Rule: same service, the open one started before the closed one ended, the closing is at most 24 h old, and either Microsoft closed
+// the first as a false positive or the open one was updated within 60 minutes of the closing. Kept for 7 days.
+export function trackLinks(prev, next, now = Date.now(), days = 7) {
+  const since = new Date(now - days * 86400000).toISOString();
+  const kept = (Array.isArray(prev.links) ? prev.links : []).filter((l) => l && l.from && l.to && String(l.at) > since);
+  if (!(next.health || []).some((h) => h.ok)) return kept;
+  const all = [...issuesById(next).values()];
+  const open = all.filter((i) => isIncident(i) && !i.resolved);
+  for (const a of all) {
+    if (!isIncident(a) || !a.resolved || kept.some((l) => l.from === a.id)) continue;
+    const end = Date.parse(a.end || a.updateAt || a.modified);
+    if (Number.isNaN(end) || now - end > 86400000 || end > now + 600000) continue;
+    const cand = open.filter((b) => b.id !== a.id && b.service && b.service === a.service && Date.parse(b.start) < end)
+      .map((b) => ({ b, gap: Math.min(...[b.updateAt, b.modified].map((t) => Math.abs(Date.parse(t) - end)).filter((x) => !Number.isNaN(x)), Infinity) }))
+      .filter((x) => a.status === 'falsePositive' || x.gap <= 3600000).sort((x, y) => x.gap - y.gap);
+    if (cand.length) kept.push({ from: a.id, to: cand[0].b.id, at: new Date(now).toISOString() });
+  }
+  return kept;
+}
+export const linkOf = (st, id) => { const l = (Array.isArray(st?.links) ? st.links : []); const f = l.find((x) => x.from === id); const t = l.find((x) => x.to === id); return f ? { dir: 'next', id: f.to } : t ? { dir: 'prev', id: t.from } : null; };
+const isFalse = (i) => i && i.status === 'falsePositive';
+
 export function trackRestored(prev, next, now = Date.now(), days = 7) {
   const since = new Date(now - days * 86400000).toISOString();
   const openInc = new Set((next.health || []).flatMap((h) => (h.issues || []).filter((i) => isIncident(i) && !i.resolved).map((i) => i.id)));
@@ -307,7 +331,8 @@ export function whyEvent(e) {
       out.items.push(['Ostatni wpis Microsoft', both(i.updateAt)]);
       out.items.push(['Znaczenie', 'Zgłoszenie nie jest już widoczne w żadnym tenancie testowym. Microsoft nie opublikował komunikatu końcowego.']);
     } else if (e.type === 'closed') {
-      out.lead = 'Microsoft zamknął incydent.';
+      out.lead = isFalse(i) ? 'Microsoft zamknął incydent jako fałszywy alarm (false positive).' : 'Microsoft zamknął incydent.';
+      if (isFalse(i)) out.items.push(['Znaczenie', 'Według Microsoft usługa działała poprawnie albo przyczyna leżała poza usługą.']);
       out.items.push(['Stan według Microsoft', hstWord(i.status)]);
       const a = Date.parse(i.start); const b = Date.parse(i.end || i.updateAt || i.modified);
       if (!Number.isNaN(a) && !Number.isNaN(b) && b > a) out.items.push(['Czas trwania', span(Math.round((b - a) / 60000))]);
@@ -347,7 +372,7 @@ const KIND = { new: 'Nowy incydent Microsoft', update: 'Aktualizacja Microsoft',
 
 function eventSubject(e) {
   if (e.issue) {
-    const what = e.type === 'new' ? (isIncident(e.issue) ? (e.reclass ? 'Porada Microsoft przeklasyfikowana na incydent' : e.reopened ? 'Incydent Microsoft otwarty ponownie' : 'Nowy incydent Microsoft') : 'Nowa porada Microsoft') : e.type === 'closed' ? 'Incydent zamknięty' : e.type === 'withdrawn' ? 'Incydent wycofany z Service health' : e.type === 'restored' ? 'Incydent przywrócony w Service health' : e.type === 'downgraded' ? 'Incydent przeklasyfikowany na poradę' : 'Aktualizacja Microsoft';
+    const what = e.type === 'new' ? (isIncident(e.issue) ? (e.reclass ? 'Porada Microsoft przeklasyfikowana na incydent' : e.reopened ? 'Incydent Microsoft otwarty ponownie' : 'Nowy incydent Microsoft') : 'Nowa porada Microsoft') : e.type === 'closed' ? (isFalse(e.issue) ? 'Incydent zamknięty jako fałszywy alarm' : 'Incydent zamknięty') : e.type === 'withdrawn' ? 'Incydent wycofany z Service health' : e.type === 'restored' ? 'Incydent przywrócony w Service health' : e.type === 'downgraded' ? 'Incydent przeklasyfikowany na poradę' : 'Aktualizacja Microsoft';
     const area = isIncident(e.issue) ? geoText(e.issue.geo) : '';
     return `${what} ${e.issue.id}${area ? ` [${area}]` : ''}: ${cut(`${e.issue.service ? `${e.issue.service} – ` : ''}${e.issue.title}`, 90)}`;
   }
@@ -406,7 +431,7 @@ export function buildMail(st, events, daily, now = Date.now()) {
   let h = `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(subject)}</title></head><body style="margin:0;padding:0;background:#f1f4f9;${F};color:#1f2937">`;
   h += `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(`${headline}. Porady: ${S.advisories.length}. Sondy portalu: ${S.probesAll - S.probesDown} z ${S.probesAll} odpowiada.`)}</div>`;
   h += `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f4f9"><tr><td align="center" style="padding:18px 10px"><table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;table-layout:fixed;background:#ffffff;border:1px solid #b4bfce;border-top:5px solid ${COL[worst]};border-radius:12px">`;
-  h += `<tr><td style="padding:20px 24px 4px"><div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:#0b63ce">AZUREME PULSE</div><div style="font-size:22px;font-weight:700;color:#0f1b2d;margin-top:4px;line-height:1.25">${esc(events.length ? KIND[events[0].type] : 'Raport dobowy')}</div><div style="font-size:13px;color:#64748b;margin-top:3px">${esc(both(nowIso))}</div></td></tr>`;
+  h += `<tr><td style="padding:20px 24px 4px"><div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:#0b63ce">AZUREME PULSE</div><div style="font-size:22px;font-weight:700;color:#0f1b2d;margin-top:4px;line-height:1.25">${esc(events.length ? (events[0].type === 'closed' && isFalse(events[0].issue) ? 'Incydent zamknięty przez Microsoft jako fałszywy alarm' : KIND[events[0].type]) : 'Raport dobowy')}</div><div style="font-size:13px;color:#64748b;margin-top:3px">${esc(both(nowIso))}</div></td></tr>`;
   let evNo = 0;
   // The area named by Microsoft is key information: one framed band, large text, colour of the state. Shown for every incident.
   // Reach of an incident, one row per tenant: where the tenant is located and how the area named by Microsoft relates to it.
@@ -428,6 +453,8 @@ export function buildMail(st, events, daily, now = Date.now()) {
     let w = '';
     for (const e of events.slice(0, 8)) {
       const y = whyEvent(e);
+      const lk = e.issue ? linkOf(st, e.issue.id) : null;
+      if (lk) y.items.push(['Możliwa kontynuacja', lk.dir === 'next' ? `${lk.id}, trwający incydent tej samej usługi. To wniosek portalu z czasu i usługi, a nie informacja Microsoft.` : `zgłoszenia ${lk.id}, które Microsoft zamknął w tym samym czasie. To wniosek portalu, a nie informacja Microsoft.`]);
       const who = e.issue ? `${e.issue.id}${e.issue.service ? `, ${e.issue.service}` : ''}` : e.az ? `Azure, region ${e.az.region}` : e.probe ? e.probe.name : e.name;
       w += `<div style="margin-top:10px"><div style="font-size:15px;font-weight:700;color:#0f1b2d;line-height:1.35">${esc(who)}: ${esc(y.lead)}</div>`
         + (e.issue ? areaBand(e.issue) : '')
@@ -479,7 +506,7 @@ export function buildMail(st, events, daily, now = Date.now()) {
     h += h2(events.length > 1 ? `Zgłoszenia, których dotyczy wiadomość (${events.length})` : 'Zgłoszenie, którego dotyczy wiadomość');
     for (const e of events.slice(0, 8)) {
       if (e.issue) {
-        const kind = e.type === 'new' ? (isIncident(e.issue) ? (e.reclass ? 'Porada przeklasyfikowana na incydent' : e.reopened ? 'Incydent otwarty ponownie' : 'Nowy incydent') : 'Nowa porada') : e.type === 'closed' ? 'Incydent zamknięty' : e.type === 'withdrawn' ? 'Incydent wycofany z Service health' : e.type === 'restored' ? 'Incydent przywrócony w Service health' : e.type === 'downgraded' ? 'Incydent przeklasyfikowany na poradę' : `Aktualizacja Microsoft${e.prevStatus ? `: ${hstWord(e.prevStatus)} → ${hstWord(e.issue.status)}` : ''}`;
+        const kind = e.type === 'new' ? (isIncident(e.issue) ? (e.reclass ? 'Porada przeklasyfikowana na incydent' : e.reopened ? 'Incydent otwarty ponownie' : 'Nowy incydent') : 'Nowa porada') : e.type === 'closed' ? (isFalse(e.issue) ? 'Incydent zamknięty jako fałszywy alarm' : 'Incydent zamknięty') : e.type === 'withdrawn' ? 'Incydent wycofany z Service health' : e.type === 'restored' ? 'Incydent przywrócony w Service health' : e.type === 'downgraded' ? 'Incydent przeklasyfikowany na poradę' : `Aktualizacja Microsoft${e.prevStatus ? `: ${hstWord(e.prevStatus)} → ${hstWord(e.issue.status)}` : ''}`;
         h += issueCard(e.issue, kind, e.sev, true, events.filter((x) => x.issue).length > 1 ? ++evNo : 0);
       } else if (e.az) {
         h += `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:4px solid ${COL[e.sev]};border-radius:12px"><tr><td style="padding:13px 16px"><div style="font-size:12.5px;font-weight:700;color:${COL[e.sev]}">Azure: odstępstwo według strony stanu</div><div style="font-size:19px;font-weight:700;color:#0f1b2d;line-height:1.3;margin-top:3px">${esc(e.az.region)}</div>${azTable(e.az.items)}</td></tr></table></td></tr>`;
