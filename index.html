@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QKUEKWMAjrrW/icTE3XR010IFFpUIXC3u+3DqgJqvoM=' 'sha256-wCr5+PUnv5BGPpBxrfazbjyVWsWST9KK1Dz5pJbuOv4=' 'sha256-gsFiN1kJAWWyYXYubVGkzQibJ57j2iMR1tqkMVV3Dro=' 'sha256-HPMh6KVpR677Qi5DrMv14qultpdQRBeh65phh1fIr7E=' 'sha256-Jwre9Q0a+pFSQs2m/jU4wx2OGDs7UEByAck4+86MSrU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QKUEKWMAjrrW/icTE3XR010IFFpUIXC3u+3DqgJqvoM=' 'sha256-wCr5+PUnv5BGPpBxrfazbjyVWsWST9KK1Dz5pJbuOv4=' 'sha256-gsFiN1kJAWWyYXYubVGkzQibJ57j2iMR1tqkMVV3Dro=' 'sha256-HPMh6KVpR677Qi5DrMv14qultpdQRBeh65phh1fIr7E=' 'sha256-+wcV1LcZgAAAFPliq47I05JB5fbXmATxuGQ3GAzO4Nk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.self!==window.top){document.documentElement.style.display="none";try{window.top.location.replace(window.self.location.href);}catch(e){}}</script>
 <meta name="author" content="Piotr Wiśniewski">
@@ -1565,6 +1565,14 @@ details.cur .cb{padding-top:14px}
 .aln svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .sfa .aln{margin:6px 0 0;display:flex;width:max-content}
 html[data-theme="light"] .aln{color:#0b63ce}
+/* Szerokie ekrany: treść wykorzystuje szerokość okna (wcześniej stałe 1180 px zostawiało puste pasy po bokach) */
+.wrap,.top .in,.dock .in,.demo{max-width:2200px}
+@media (min-width:1500px){.wrap{padding-left:24px;padding-right:24px}}
+/* Globus rośnie z oknem, ale razem z opisem i legendą mieści się w wysokości ekranu; mapa bierze całą szerokość kolumny */
+@media (min-width:861px){.hside>.globe{max-width:clamp(480px,calc(100vh - 500px),920px)}.hside>.globe.is-map{max-width:none}}
+/* Płótno mapy ma proporcje rysowanego wycinka świata (stała MAPR), więc nad mapą i pod nią nie zostaje pusty pas */
+.globe.is-map canvas{aspect-ratio:2.07/1}
+@media (max-width:720px){.globe.is-map canvas{aspect-ratio:1.81/1}}
 </style>
 <script>try{if(localStorage.getItem("pulse-lang")==="en"){document.documentElement.lang="en";document.documentElement.classList.add("i18n-wait");}}catch(e){}</script>
 </head>
@@ -2167,11 +2175,11 @@ var GLAB2={"Johannesburg":1,"Santiago":1,"Rio de Janeiro":1,"Dubaj":1,"Pune":1,"
 var WAW=5; // index of Warsaw in HUBS
 var lam=-38,phi=24,drag=null,LABELS={"San Antonio":1,"Chicago":1,"Wiedeń":1,"Gävle":1,"Tokio":1,"Sydney":1,"Pune":1,"Campinas":1,"Johannesburg":1};
 function drawGlobe(now,dt){
-  var x=ctxOf("globe"),W=size.globe.w,H=size.globe.h,cx=W/2,cy=H/2-6,Rr=Math.min(W,H)*.43*GZ;GL.length=0;
+  var x=ctxOf("globe"),W=size.globe.w,H=size.globe.h,cx=W/2,cy=H/2-6,Rr=Math.min(W,H)*.385*GZ;GL.length=0;
   if(!drag&&!reduce&&GZ<1.2)lam+=dt*2.6;
   var cl=Math.cos(lam*D2R),sl=Math.sin(lam*D2R),cp=Math.cos(phi*D2R),sp=Math.sin(phi*D2R);
   function proj(vx,vy,vz,out,o){var x1=vx*cl-vz*sl,z1=vz*cl+vx*sl,y2=vy*cp-z1*sp,z2=z1*cp+vy*sp;out[o]=cx+Rr*x1;out[o+1]=cy-Rr*y2;out[o+2]=(z2>0||x1*x1+y2*y2>1.0004)?z2+2:z2-2;}
-  var g=x.createRadialGradient(cx,cy,Rr*.92,cx,cy,Rr*1.32);var gc=lc(TONE&&!GEOM&&pos>=TOTAL&&!playing?COL[TONE]:COL.flow),gp=TONE&&!GEOM&&pos>=TOTAL&&!playing&&!reduce?.07*Math.sin(now*2.2):0;g.addColorStop(0,rgba(gc,(LIGHTM?.5:.3)+gp));g.addColorStop(.35,rgba(gc,(LIGHTM?.2:.11)+gp/2));g.addColorStop(1,rgba(gc,0));
+  var g=x.createRadialGradient(cx,cy,Rr*.92,cx,cy,Rr*1.28);var gc=lc(TONE&&!GEOM&&pos>=TOTAL&&!playing?COL[TONE]:COL.flow),gp=TONE&&!GEOM&&pos>=TOTAL&&!playing&&!reduce?.07*Math.sin(now*2.2):0;g.addColorStop(0,rgba(gc,(LIGHTM?.5:.3)+gp));g.addColorStop(.35,rgba(gc,(LIGHTM?.2:.11)+gp/2));g.addColorStop(1,rgba(gc,0));
   x.fillStyle=g;x.beginPath();x.arc(cx,cy,Rr*1.32,0,7);x.fill();
   g=x.createRadialGradient(cx-Rr*.35,cy-Rr*.4,Rr*.05,cx,cy,Rr);if(LIGHTM){g.addColorStop(0,"#d3e3f6");g.addColorStop(.6,"#bcd2ee");g.addColorStop(1,"#94b4dc");}else{g.addColorStop(0,"#10264a");g.addColorStop(.6,"#081327");g.addColorStop(1,"#050b18");}
   x.fillStyle=g;x.beginPath();x.arc(cx,cy,Rr,0,7);x.fill();
@@ -2223,12 +2231,14 @@ function drawGlobe(now,dt){
 
 /* ---------- 2D flow map (Miller projection, same model as the globe) ---------- */
 var MLON0=-135,MLON1=160,MLAT0=-56,MLAT1=78;
+/* Wycinek mapy: na telefonie węższy (większe szczegóły), na szerszym ekranie cały zamieszkany świat od Alaski po Nową Zelandię. Proporcje płótna w CSS (.globe.is-map canvas) muszą odpowiadać MAPR: 1.81 i 2.07. */
+function mapExt(){var nw=window.matchMedia&&window.matchMedia("(max-width:720px)").matches;MLON0=nw?-135:-170;MLON1=nw?160:180;MLAT0=nw?-56:-57;MLAT1=nw?78:80;MY0=mill(MLAT1);MY1=mill(MLAT0);MAPR=(MY0-MY1)/((MLON1-MLON0)*D2R);}
 function mill(lat){return 1.25*Math.log(Math.tan(Math.PI/4+.4*lat*D2R));}
 var MY0=mill(MLAT1),MY1=mill(MLAT0),MAPR=(MY0-MY1)/((MLON1-MLON0)*D2R);
 function mxy(lon,lat,W,H){var bw=Math.min(W,H/MAPR),bh=bw*MAPR;return [((lon-MLON0)/(MLON1-MLON0)-MCX)*bw*MZ+W/2,((MY0-mill(lat))/(MY0-MY1)-MCY)*bh*MZ+H/2];}
 var mapBg=null,mapArcs=[],mapBB=[],MK=26;
 function buildMap(){
-  var W=size.map.w,H=size.map.h;mapBg=document.createElement("canvas");mapBg.width=Math.round(W*dpr);mapBg.height=Math.round(H*dpr);
+  mapExt();var W=size.map.w,H=size.map.h;mapBg=document.createElement("canvas");mapBg.width=Math.round(W*dpr);mapBg.height=Math.round(H*dpr);
   var x=mapBg.getContext("2d");x.scale(dpr,dpr);
   var o0=mxy(MLON0,MLAT1,W,H),o1=mxy(MLON1,MLAT0,W,H),ox=Math.max(0,o0[0]),oy=Math.max(0,o0[1]),ow=Math.min(W,o1[0])-ox,oh=Math.min(H,o1[1])-oy,og=x.createLinearGradient(0,oy,0,oy+oh);
   if(LIGHTM){og.addColorStop(0,"#cfe0f5");og.addColorStop(1,"#b3cceb");}else{og.addColorStop(0,"#0c1c38");og.addColorStop(1,"#071225");}
@@ -2245,7 +2255,7 @@ function buildMap(){
 var MAPLAB={"San Antonio":1,"Chicago":1,"Wiedeń":1,"Gävle":1,"Tokio":1,"Sydney":1,"Pune":1,"Campinas":1,"Johannesburg":1,"Dubaj":1,"Santiago":1};
 function drawMap(now){
   var x=ctxOf("map"),W=size.map.w,H=size.map.h,narrow=W<560,k,ML=[];
-  if(mapBg)x.drawImage(mapBg,0,0,W,H);
+  if(!W||!H)return;if(mapBg&&mapBg.width&&mapBg.height)x.drawImage(mapBg,0,0,W,H);
   var inten=SITES.map(function(s){return siteI(s,pos);});
   x.lineCap="butt";
   mapBB.forEach(function(l){bbStyle(x,Math.min(inten[l.a],inten[l.b]),reduce?0:now);x.beginPath();for(k=0;k<=MK;k++)x.lineTo(l.pts[k*2],l.pts[k*2+1]);x.stroke();});
@@ -3164,7 +3174,7 @@ function probeDetail(id){
   tsMount($("ts-probe"),{help:["Niebieska linia to czas odpowiedzi tej jednej sondy; przerywana linia to jej mediana.","Czerwone zakreskowane pole oznacza nieudany pomiar. Pojedyncze wąskie pole to zakłócenie chwilowe, szerokie to trwałe.","Pasek pod osią czasu pokazuje stan każdego pomiaru, a trójkąty chwile wpisów Microsoft."],pts:DP,base:ms.length?tsQ(ms,.5):0,unit:"ms",title:"Czas odpowiedzi",label:"Wykres czasu odpowiedzi sondy",regions:tsRuns(DP),legend:[["l-line","czas odpowiedzi"],["l-base","mediana"],["l-crit","nieudany pomiar"]],
     tip:function(p){return '<b>'+tsDM(p.t)+" "+tsHM(p.t)+' UTC</b>'+(p.ok?p.v+" ms, kod "+esc(p.code):'<em class="crit">błąd, kod '+esc(p.code||"brak odpowiedzi")+'</em>');}});
 }
-var LASTD=null,TABC={},BUILD={t:"2026-11-30T21:23:15Z",v:"pm9i"},TF="24",FRREG=null;
+var LASTD=null,TABC={},BUILD={t:"2026-12-01T16:51:55Z",v:"52xa"},TF="24",FRREG=null;
 try{TF=localStorage.getItem("pulse-tf")==="12"?"12":"24";}catch(e){}
 function ftm(iso){var x=new Date(iso);if(isNaN(x))return "brak danych";try{var p={};new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(x).forEach(function(q){p[q.type]=q.value;});var h=+p.hour%24,sfx="";if(TF==="12"){sfx=h<12?" AM":" PM";h=h%12||12;}return p.day+"-"+p.month+"-"+p.year+" "+p2(h)+":"+p.minute+sfx;}catch(e){return fdt(iso);}}
 function ago(iso){var m=Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000));return isNaN(m)?"":m<1?"przed chwilą":m<120?m+" min temu":m<2880?Math.round(m/60)+" godz. temu":Math.round(m/1440)+" dni temu";}
