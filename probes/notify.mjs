@@ -249,6 +249,14 @@ export function mailEvents(prev, next, state = {}, now = Date.now(), cfg = {}) {
 function warsaw(iso) {
   try { return new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)); } catch { return ''; }
 }
+// Data i godzina czasu polskiego (dd-mm-rrrr gg:mm); w wiadomości jest wartością główną, UTC i odstęp od chwili wysyłki stoją pod nią.
+function warsawFull(iso) {
+  try { const o = {}; for (const x of new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(iso))) o[x.type] = x.value; return `${o.day}-${o.month}-${o.year} ${o.hour}:${o.minute}`; } catch { return ''; }
+}
+const okIso = (iso) => !!iso && !Number.isNaN(Date.parse(iso));
+// Pozycje ramki „Powód powiadomienia”: [etykieta, wartość] albo [etykieta, wartość, { t: czas ISO }] (wiersz czasu) lub [etykieta, wartość, { x: pełny tekst }] (treść Microsoft w osobnej ramce, w punktach).
+const tItem = (k, iso) => [k, both(iso), { t: iso }];
+const xItem = (k, text, n = 1200) => [k, cut(text, n), { x: cut(text, n) }];
 const both = (iso) => (iso && !Number.isNaN(Date.parse(iso)) ? `${fdt(iso)} (${warsaw(iso)} czasu polskiego)` : 'brak danych');
 const cut = (t, n) => { const x = String(t || '').replace(/\s+/g, ' ').trim(); return x.length > n ? `${x.slice(0, n - 1).trimEnd()}…` : x; };
 
@@ -314,13 +322,18 @@ export function whyEvent(e) {
     if (e.type === 'new') {
       out.lead = e.reclass ? 'Microsoft zmienił klasyfikację zgłoszenia z porady na incydent.' : e.reopened ? 'Microsoft ponownie otworzył zamknięty incydent.' : isIncident(i) ? 'Microsoft otworzył nowy incydent.' : 'Microsoft opublikował nową poradę.';
       out.items.push(['Stan według Microsoft', hstWord(i.status)]);
-      if (e.reclass && p && String(i.updateAt || '') > String(p.updateAt || '')) out.items.push(['Nowy wpis Microsoft', both(i.updateAt)]);
+      if (okIso(i.updateAt)) out.items.push(tItem(e.reclass && p && String(i.updateAt || '') > String(p.updateAt || '') ? 'Nowy wpis Microsoft' : 'Ostatni wpis Microsoft', i.updateAt));
+      if (okIso(i.start)) out.items.push(tItem('Początek według Microsoft', i.start));
+      if (okIso(i.next)) out.items.push(tItem('Następna aktualizacja', i.next));
+      if (i.impact) out.items.push(xItem('Wpływ na użytkowników', i.impact, 400));
+      if (i.current && !sameText(i.current, i.impact)) out.items.push(xItem('Treść wpisu Microsoft', i.current));
     } else if (e.type === 'restored') {
       out.lead = 'Microsoft przywrócił incydent w Service health. Zgłoszenie było wcześniej wycofane bez wpisu o zamknięciu.';
       out.items.push(['Stan według Microsoft', hstWord(i.status)]);
-      if (e.gone) out.items.push(['Niewidoczne w odczycie od', both(e.gone)]);
-      out.items.push(['Ostatni wpis Microsoft', both(i.updateAt)]);
-      if (i.current) out.items.push(['Treść ostatniego wpisu', cut(i.current, 600)]);
+      if (e.gone) out.items.push(tItem('Niewidoczne w odczycie od', e.gone));
+      out.items.push(tItem('Ostatni wpis Microsoft', i.updateAt));
+      if (okIso(i.next)) out.items.push(tItem('Następna aktualizacja', i.next));
+      if (i.current) out.items.push(xItem('Treść ostatniego wpisu', i.current));
     } else if (e.type === 'downgraded') {
       out.lead = 'Microsoft zmienił klasyfikację zgłoszenia z incydentu na poradę. Zgłoszenie pozostaje otwarte.';
       out.items.push(['Stan według Microsoft', hstWord(i.status)]);
@@ -328,7 +341,7 @@ export function whyEvent(e) {
     } else if (e.type === 'withdrawn') {
       out.lead = 'Microsoft usunął incydent z Service health tenantów bez wpisu o zamknięciu.';
       out.items.push(['Ostatni znany stan', hstWord(i.status)]);
-      out.items.push(['Ostatni wpis Microsoft', both(i.updateAt)]);
+      out.items.push(tItem('Ostatni wpis Microsoft', i.updateAt));
       out.items.push(['Znaczenie', 'Zgłoszenie nie jest już widoczne w żadnym tenancie testowym. Microsoft nie opublikował komunikatu końcowego.']);
     } else if (e.type === 'closed') {
       out.lead = isFalse(i) ? 'Microsoft zamknął incydent jako fałszywy alarm (false positive).' : 'Microsoft zamknął incydent.';
@@ -336,18 +349,20 @@ export function whyEvent(e) {
       out.items.push(['Stan według Microsoft', hstWord(i.status)]);
       const a = Date.parse(i.start); const b = Date.parse(i.end || i.updateAt || i.modified);
       if (!Number.isNaN(a) && !Number.isNaN(b) && b > a) out.items.push(['Czas trwania', span(Math.round((b - a) / 60000))]);
+      if (okIso(i.end || i.updateAt)) out.items.push(tItem('Zamknięcie według Microsoft', i.end || i.updateAt));
+      if (i.current) out.items.push(xItem('Treść ostatniego wpisu', i.current));
     } else {
       const newer = p && String(i.updateAt || '') > String(p.updateAt || '');
       const text = p && !sameText(i.current, p.current);
       out.lead = e.prevStatus && !newer ? 'Microsoft zmienił stan zgłoszenia.' : text || !p ? 'Microsoft opublikował nowy wpis w zgłoszeniu.' : 'Microsoft odświeżył zgłoszenie; treść ostatniego wpisu jest taka sama.';
       if (e.prevStatus) out.items.push(['Stan według Microsoft', `${hstWord(e.prevStatus)} → ${hstWord(i.status)}`]);
-      if (newer) out.items.push(['Czas wpisu', `${both(i.updateAt)}; poprzedni wpis: ${both(p.updateAt)}`]);
+      if (newer) { out.items.push(tItem('Czas wpisu', i.updateAt)); if (okIso(p.updateAt)) out.items.push(tItem('Poprzedni wpis', p.updateAt)); }
       if (p && !sameText(i.title, p.title)) out.items.push(['Nowy tytuł', cut(i.title, 160)]);
-      if (p && String(i.next || '') !== String(p.next || '') && i.next && !Number.isNaN(Date.parse(i.next))) out.items.push(['Następna aktualizacja', both(i.next)]);
-      if (p && !sameText(i.impact, p.impact) && i.impact) out.items.push(['Zmieniony opis wpływu', cut(i.impact, 300)]);
+      if (okIso(i.next)) out.items.push(tItem(p && String(i.next || '') !== String(p.next || '') ? 'Następna aktualizacja (nowy termin)' : 'Następna aktualizacja', i.next));
+      if (p && !sameText(i.impact, p.impact) && i.impact) out.items.push(xItem('Zmieniony opis wpływu', i.impact, 400));
       if (p && (i.tenants || []).length !== (p.tenants || []).length) out.items.push(['Widoczne w', `${(i.tenants || []).join(', ')} (poprzednio: ${(p.tenants || []).join(', ') || 'brak'})`]);
       if (p && geoText(i.geo) !== geoText(p.geo)) out.items.push(['Obszar wskazany przez Microsoft', `${geoText(i.geo) || 'nie wskazano'} (poprzednio: ${geoText(p.geo) || 'nie wskazano'})`]);
-      if (text && i.current) out.items.push(['Treść nowego wpisu', cut(i.current, 600)]);
+      if (text && i.current) out.items.push(xItem('Treść nowego wpisu', i.current));
     }
     if (e.lastMailMin !== undefined) out.items.push(['Poprzednia wiadomość o tym zgłoszeniu', `${span(e.lastMailMin)} temu`]);
     return out;
@@ -456,9 +471,18 @@ export function buildMail(st, events, daily, now = Date.now()) {
       const lk = e.issue ? linkOf(st, e.issue.id) : null;
       if (lk) y.items.push(['Możliwa kontynuacja', lk.dir === 'next' ? `${lk.id}, trwający incydent tej samej usługi. To wniosek portalu z czasu i usługi, a nie informacja Microsoft.` : `zgłoszenia ${lk.id}, które Microsoft zamknął w tym samym czasie. To wniosek portalu, a nie informacja Microsoft.`]);
       const who = e.issue ? `${e.issue.id}${e.issue.service ? `, ${e.issue.service}` : ''}` : e.az ? `Azure, region ${e.az.region}` : e.probe ? e.probe.name : e.name;
-      w += `<div style="margin-top:10px"><div style="font-size:15px;font-weight:700;color:#0f1b2d;line-height:1.35">${esc(who)}: ${esc(y.lead)}</div>`
+      // Układ: zgłoszenie i zdanie główne, obszar, fakty w wierszach (etykieta nad wartością), czasy z czasem polskim jako wartością główną, treść Microsoft w osobnych białych ramkach w punktach.
+      const rel = (iso) => { const m = Math.round((now - Date.parse(iso)) / 60000); return Math.abs(m) < 1 ? 'teraz' : m < 0 ? `za ${span(-m)}` : `${span(m)} temu`; };
+      const facts = y.items.filter((x) => !(x[2] && x[2].x));
+      const texts = y.items.filter((x) => x[2] && x[2].x);
+      const factRow = ([k, v, o], n) => `<tr><td style="padding:9px 0 8px;${n ? 'border-top:1px solid #d3def4;' : ''}"><div style="font-size:12.5px;color:#55657d;line-height:1.3">${esc(k)}</div>`
+        + (o && o.t ? `<div style="font-size:15.5px;font-weight:700;color:#0f1b2d;line-height:1.35;margin-top:2px">${esc(warsawFull(o.t))} <span style="font-weight:400;font-size:13px;color:#334155">czasu polskiego</span></div><div style="font-size:12.5px;color:#55657d;line-height:1.35;margin-top:1px">${esc(fdt(o.t))} · <b style="color:#334155">${esc(rel(o.t))}</b></div>`
+          : `<div style="font-size:15px;font-weight:700;color:#0f1b2d;line-height:1.4;margin-top:2px;overflow-wrap:anywhere;word-break:break-word">${esc(v)}</div>`) + `</td></tr>`;
+      const textBox = ([k, , o]) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;background:#ffffff;border:1px solid #b9cbee;border-radius:10px"><tr><td style="padding:11px 13px 8px"><div style="font-size:13px;font-weight:700;color:#1d4ed8;line-height:1.3;margin-bottom:7px">${esc(k)}</div>${points(o.x)}</td></tr></table>`;
+      w += `<div style="margin-top:${w ? 18 : 10}px${w ? ';padding-top:14px;border-top:2px solid #b9cbee' : ''}"><div style="font-size:13px;font-weight:700;color:#1d4ed8;line-height:1.3">${esc(who)}</div><div style="font-size:17px;font-weight:700;color:#0f1b2d;line-height:1.35;margin-top:3px">${esc(y.lead)}</div>`
         + (e.issue ? areaBand(e.issue) : '')
-        + y.items.map(([k, v]) => `<div style="font-size:13.5px;color:#334155;margin-top:5px;line-height:1.45;overflow-wrap:anywhere;word-break:break-word"><span style="color:#64748b">${esc(k)}:</span> ${esc(v)}</div>`).join('') + `</div>`;
+        + (facts.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">${facts.map(factRow).join('')}</table>` : '')
+        + texts.map(textBox).join('') + `</div>`;
     }
     whyBox = `<tr><td style="padding:14px 24px 2px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef4ff;border:1px solid #c7d7f5;border-radius:14px"><tr><td style="padding:14px 16px 16px"><div style="font-size:16px;font-weight:700;color:#1d4ed8">Powód powiadomienia${events.length > 1 ? ` (liczba zmian: ${events.length})` : ''}</div>${w}</td></tr></table></td></tr>`;
   }

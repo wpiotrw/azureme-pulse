@@ -76,3 +76,21 @@ if (process.env.MAIL_OUT) fs.writeFileSync(process.env.MAIL_OUT + '.daily.html',
 // Zamknięte incydenty jako karty, nie tekst ciągły.
 { const x = N.buildMail(live, ev, null, T).html; assert.ok(!x.includes('Ostatnio zamknięt')); if ((N.summary(live, T).closed || []).length) assert.ok(x.includes('Incydenty zamknięte przez Microsoft w ostatnich 7 dniach')); }
 console.log('WHY TESTS PASSED');
+
+// Układ ramki „Powód powiadomienia”: czas polski jako wartość główna z odstępem od wysyłki, treść Microsoft w osobnej ramce, nowe zgłoszenie z terminem następnej aktualizacji i treścią wpisu
+{
+  const L = JSON.parse(fs.readFileSync(new URL('./data/live28.json', import.meta.url), 'utf8')); const TT = Date.parse(L.generated);
+  const setI = (d, f) => { for (const h of d.health) for (const i of h.issues || []) if (i.id === 'IT1575659') f(i); return d; };
+  const cur = L.health[0].issues.find((i) => i.id === 'IT1575659');
+  let pv = setI(clone(L), (i) => { i.classification = 'advisory'; i.updateAt = '2026-12-01T18:10:00Z'; });
+  let e = N.mailEvents(pv, L, {}, TT); assert.equal(e[0].type, 'new'); let yy = N.whyEvent(e[0]); const keys = yy.items.map((x) => x[0]);
+  for (const k of ['Stan według Microsoft', 'Nowy wpis Microsoft', 'Następna aktualizacja', 'Treść wpisu Microsoft']) assert.ok(keys.includes(k), 'nowe zgłoszenie: brak pozycji ' + k);
+  let mm = N.buildMail(L, e, null, TT).html;
+  assert.ok(mm.includes('czasu polskiego</span></div>'), 'wiersz czasu z czasem polskim'); assert.ok(/za \d+ (min|godz)/.test(mm), 'następna aktualizacja z odstępem „za …”'); assert.ok(/\d+ min temu<\/b>/.test(mm), 'czas wpisu z odstępem „… temu”');
+  assert.ok(mm.includes('>Treść wpisu Microsoft</div>') && mm.includes(String(cur.current).slice(0, 40)), 'treść wpisu w osobnej ramce');
+  assert.ok(!mm.includes('Treść wpisu Microsoft:</span>'), 'stary układ „etykieta: wartość” usunięty');
+  pv = setI(clone(L), (i) => { i.updateAt = '2026-12-01T18:10:00Z'; i.current = 'Older text.'; });
+  e = N.mailEvents(pv, L, {}, TT); yy = N.whyEvent(e[0]); assert.ok(yy.items.some((x) => x[0] === 'Poprzedni wpis' && x[2] && x[2].t === '2026-12-01T18:10:00Z')); assert.ok(yy.items.some((x) => x[0] === 'Następna aktualizacja'));
+  mm = N.buildMail(L, e, null, TT).html; assert.ok(mm.includes('>Treść nowego wpisu</div>'));
+  console.log('WHY LAYOUT TESTS PASSED');
+}

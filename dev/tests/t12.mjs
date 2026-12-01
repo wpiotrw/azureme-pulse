@@ -56,7 +56,7 @@ const live = JSON.parse(readFileSync(new URL('./data/live21.json', import.meta.u
   const we = ev.filter((e) => e.az.region === 'West Europe'); const m = N.buildMail(n, we, null, T);
   assert.match(m.subject, /^\[AzureMe Pulse\] Azure \[West Europe\]: odstępstwo według strony stanu, usługi: 2$/);
   assert.ok(m.html.includes('Azure: odstępstwo według strony stanu') && m.html.includes('Strona stanu Azure pokazuje usługi w stanie innym niż „w normie”.'));
-  assert.ok(m.html.includes('Azure, region West Europe: Strona stanu Azure pokazuje'));
+  assert.ok(m.html.includes('Azure, region West Europe</div>') && m.html.includes('Strona stanu Azure pokazuje'));
   const src = m.html.slice(m.html.indexOf('Strona stanu Azure: usługi w regionach')); assert.ok(/Regiony z odstępstwem: 3/.test(src) && /Usługi z odstępstwem: 4/.test(src));
   const okMail = N.buildMail(p, [], '2026-11-30', T).html; assert.ok(/wszystkie usługi w normie \(usługi: 90, regiony: \d+\)/.test(okMail));
   const none = JSON.parse(JSON.stringify(live)); delete none.azstatus; const nm = N.buildMail(none, [], '2026-11-30', T).html; assert.ok(/Strona stanu Azure: usługi w regionach[\s\S]{0,700}brak odczytu/.test(nm));
