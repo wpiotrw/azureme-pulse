@@ -1569,7 +1569,7 @@ html[data-theme="light"] .aln{color:#0b63ce}
 .wrap,.top .in,.dock .in,.demo{max-width:2200px}
 @media (min-width:1500px){.wrap{padding-left:24px;padding-right:24px}}
 /* Globus rośnie z oknem, ale razem z opisem i legendą mieści się w wysokości ekranu; mapa bierze całą szerokość kolumny */
-@media (min-width:861px){.hside>.globe{max-width:clamp(480px,calc(100vh - 500px),920px)}.hside>.globe.is-map{max-width:none}}
+@media (min-width:861px){.hside>.globe{max-width:clamp(480px,calc(100vh - 350px),1000px)}.hside>.globe.is-map{max-width:none}}
 /* Płótno mapy ma proporcje rysowanego wycinka świata (stała MAPR), więc nad mapą i pod nią nie zostaje pusty pas */
 .globe.is-map canvas{aspect-ratio:2.07/1}
 @media (max-width:720px){.globe.is-map canvas{aspect-ratio:1.81/1}}
@@ -2105,9 +2105,9 @@ var GLAY={c:null,k:"",l:0,at:0};
 function globeLand(now,W,H,cx,cy,Rr,cl,sl,cp,sp){
   var key=[W,H,Rr.toFixed(1),phi.toFixed(1),LIGHTM?1:0,dpr].join("|");if(GLAY.c&&GLAY.k===key&&(GLAY.l===lam||(!drag&&now-GLAY.at<.06)))return GLAY.c;GLAY.l=lam;GLAY.at=now;
   // warstwa obejmuje tylko kwadrat opisany na tarczy globusa
-  var c=GLAY.c||(GLAY.c=document.createElement("canvas")),S=2*Rr+4,pw=Math.round(S*dpr),ox=cx-Rr-2,oy=cy-Rr-2;if(c.width!==pw){c.width=c.height=pw;}GLAY.k=key;GLAY.x=ox;GLAY.y=oy;GLAY.s=S;cx-=ox;cy-=oy;
+  var c=GLAY.c||(GLAY.c=document.createElement("canvas")),S=2*Rr+4,pw=Math.round(S*dpr),ox=cx-Rr-2,oy=cy-Rr-2;if(c.width!==pw||c.height!==pw){c.width=c.height=pw;}GLAY.k=key;GLAY.x=ox;GLAY.y=oy;GLAY.s=S;cx-=ox;cy-=oy;
   var x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,pw,pw);x.setTransform(dpr,0,0,dpr,0,0);
-  var N=Math.max(60,Math.min(300,Math.round(2*Rr))),t=GLAY.t||(GLAY.t=document.createElement("canvas"));if(t.width!==N){t.width=t.height=N;}
+  var N=Math.max(60,Math.min(300,Math.round(2*Rr))),t=GLAY.t||(GLAY.t=document.createElement("canvas"));/* nowe płótno ma 300 × 150 px, dlatego sprawdzana jest także wysokość (przy N = 300 tekstura zostawała spłaszczona i lądy rozjeżdżały się z konturami) */if(t.width!==N||t.height!==N){t.width=t.height=N;}
   var tx=t.getContext("2d"),im=tx.createImageData(N,N),u=new Uint32Array(im.data.buffer),m=landMask(),lc0=landCol(),f=lc0.f,f2=lc0.f2,i,j;
   for(j=0;j<N;j++){var Y=1-(j+.5)/N*2;for(i=0;i<N;i++){var X=(i+.5)/N*2-1,r2=X*X+Y*Y;if(r2>=1)continue;var Z=Math.sqrt(1-r2),vy=Y*cp+Z*sp,z1=Z*cp-Y*sp,vx=X*cl+z1*sl,vz=z1*cl-X*sl;
     var mx=((Math.atan2(vx,vz)/D2R+180)*4)|0,my=((90-Math.asin(vy<-1?-1:vy>1?1:vy)/D2R)*4)|0;if(mx>=LMW)mx=LMW-1;if(my>=LMH)my=LMH-1;if(!m[my*LMW+mx])continue;
@@ -2118,6 +2118,7 @@ function globeLand(now,W,H,cx,cy,Rr,cl,sl,cp,sp){
     if(z2<=.02||(s&&s[q]&&px)){pen=false;px=s?s[q]:0;continue;}px=s?s[q]:0;if(pen)x.lineTo(cx+Rr*x1,cy-Rr*y2);else{x.moveTo(cx+Rr*x1,cy-Rr*y2);pen=true;}}}
   x.lineJoin="round";x.strokeStyle=lc0.b;x.lineWidth=.7;x.beginPath();B3[lv].forEach(function(v){line(v,null);});x.stroke();
   x.strokeStyle=lc0.c;x.lineWidth=GZ>=1.7?1.1:.9;x.beginPath();L3[lv].forEach(function(o){line(o.v,o.s);});x.stroke();x.restore();return c;}
+window.pulseGlobe=function(){return {tw:GLAY.t?GLAY.t.width:0,th:GLAY.t?GLAY.t.height:0,cw:GLAY.c?GLAY.c.width:0,ch:GLAY.c?GLAY.c.height:0};};
 // Lądy na mapie płaskiej: f(lon,lat) zwraca punkt [x,y]
 function flatLand(x,f,lw){var lc0=landCol(),i,p;x.lineJoin="round";x.fillStyle="rgb("+(LIGHTM?lc0.f:[38,62,102]).join(",")+")";x.beginPath();
   LRING.forEach(function(r){for(i=0;i<r.length;i+=2){p=f(r[i],r[i+1]);if(i)x.lineTo(p[0],p[1]);else x.moveTo(p[0],p[1]);}x.closePath();});x.fill("evenodd");
@@ -2165,11 +2166,11 @@ var GLAB2={"Johannesburg":1,"Santiago":1,"Rio de Janeiro":1,"Dubaj":1,"Pune":1,"
 var WAW=5; // index of Warsaw in HUBS
 var lam=-38,phi=24,drag=null,LABELS={"San Antonio":1,"Chicago":1,"Wiedeń":1,"Gävle":1,"Tokio":1,"Sydney":1,"Pune":1,"Campinas":1,"Johannesburg":1};
 function drawGlobe(now,dt){
-  var x=ctxOf("globe"),W=size.globe.w,H=size.globe.h,cx=W/2,cy=H/2-6,Rr=Math.min(W,H)*.385*GZ;GL.length=0;
+  var x=ctxOf("globe"),W=size.globe.w,H=size.globe.h,cx=W/2,cy=H/2-6,Rr=Math.min(W,H)*.4*GZ;GL.length=0;
   if(!drag&&!reduce&&GZ<1.2)lam+=dt*2.6;
   var cl=Math.cos(lam*D2R),sl=Math.sin(lam*D2R),cp=Math.cos(phi*D2R),sp=Math.sin(phi*D2R);
   function proj(vx,vy,vz,out,o){var x1=vx*cl-vz*sl,z1=vz*cl+vx*sl,y2=vy*cp-z1*sp,z2=z1*cp+vy*sp;out[o]=cx+Rr*x1;out[o+1]=cy-Rr*y2;out[o+2]=(z2>0||x1*x1+y2*y2>1.0004)?z2+2:z2-2;}
-  var g=x.createRadialGradient(cx,cy,Rr*.92,cx,cy,Rr*1.28);var gc=lc(TONE&&!GEOM&&pos>=TOTAL&&!playing?COL[TONE]:COL.flow),gp=TONE&&!GEOM&&pos>=TOTAL&&!playing&&!reduce?.07*Math.sin(now*2.2):0;g.addColorStop(0,rgba(gc,(LIGHTM?.5:.3)+gp));g.addColorStop(.35,rgba(gc,(LIGHTM?.2:.11)+gp/2));g.addColorStop(1,rgba(gc,0));
+  var g=x.createRadialGradient(cx,cy,Rr*.92,cx,cy,Rr*1.24);var gc=lc(TONE&&!GEOM&&pos>=TOTAL&&!playing?COL[TONE]:COL.flow),gp=TONE&&!GEOM&&pos>=TOTAL&&!playing&&!reduce?.07*Math.sin(now*2.2):0;g.addColorStop(0,rgba(gc,(LIGHTM?.5:.3)+gp));g.addColorStop(.35,rgba(gc,(LIGHTM?.2:.11)+gp/2));g.addColorStop(1,rgba(gc,0));
   x.fillStyle=g;x.beginPath();x.arc(cx,cy,Rr*1.32,0,7);x.fill();
   g=x.createRadialGradient(cx-Rr*.35,cy-Rr*.4,Rr*.05,cx,cy,Rr);if(LIGHTM){g.addColorStop(0,"#d3e3f6");g.addColorStop(.6,"#bcd2ee");g.addColorStop(1,"#94b4dc");}else{g.addColorStop(0,"#10264a");g.addColorStop(.6,"#081327");g.addColorStop(1,"#050b18");}
   x.fillStyle=g;x.beginPath();x.arc(cx,cy,Rr,0,7);x.fill();

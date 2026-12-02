@@ -1,4 +1,4 @@
-# Szerokie ekrany: treść wypełnia okno (bez pustych pasów), globus z opisem mieści się w wysokości ekranu, płótno mapy ma proporcje rysowanego wycinka. Dane: live21.json.
+# Szerokie ekrany: treść wypełnia okno (bez pustych pasów), płótno globusa mieści się w wysokości ekranu, tekstura lądów jest kwadratem, płótno mapy ma proporcje rysowanego wycinka. Dane: live21.json.
 import os,subprocess,time,json
 ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA=ROOT+"/dev/tests/data"; OUT=os.environ.get("SHOTS","/tmp"); SRC=os.environ.get("LIVE",DATA+"/live21.json")
@@ -24,7 +24,9 @@ try:
         if lim is not None: need(left<=lim and right<=lim,f'{w}: puste pasy po bokach ({left} i {right} px)')
         need(abs(left-right)<=60 or lim is None,f'{w}: treść niewyśrodkowana ({left} i {right} px)')
         need(r['over']<=0,f'{w}: strona wychodzi poza ekran'); need(abs(r['cw']-r['ch'])<=2,f'{w}: płótno globusa nie jest kwadratem')
-        need(r['globe'][3]<=h+4,f'{w}: globus z legendą nie mieści się w wysokości ekranu (dół {r["globe"][3]}, ekran {h})')
+        cb=pg.evaluate("Math.round(document.querySelector('.globe canvas:not([hidden])').getBoundingClientRect().bottom)"); need(cb<=h,f'{w}: płótno globusa nie mieści się w wysokości ekranu (dół {cb}, ekran {h})')
+        need(r['cw']>=min(h-360,990),f'{w}: globus za mały ({r["cw"]} px przy ekranie {h} px)')
+        g=pg.evaluate("window.pulseGlobe()"); need(g['tw']==g['th'] and g['tw']>0 and g['cw']==g['ch'],f'{w}: tekstura lądów globusa nie jest kwadratem ({g}) – lądy rozjadą się z konturami')
         pg.screenshot(path=f"{OUT}/V26_g{w}.png")
         pg.evaluate("document.getElementById('v-map').click()"); pg.wait_for_timeout(900); r=pg.evaluate(JS); print(' mapa',r['cw'],r['ch'])
         need(abs(r['cw']/r['ch']-2.07)<0.03,f'{w}: płótno mapy ma proporcje {r["cw"]/r["ch"]:.2f} zamiast 2.07'); need(r['over']<=0,f'{w}: mapa wychodzi poza ekran')
