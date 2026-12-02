@@ -5,6 +5,9 @@
 // Configuration: env PULSE_NOTIFY = JSON { "to": ["address"], "tenant": "<label from PULSE_TENANTS>", "from": "<sender mailbox UPN>" }.
 // Sending: Microsoft Graph sendMail with the same federated application (application permission Mail.Send in the sender's tenant).
 // Addresses live only in the Actions secret; they are never written to the repository or to the public data file.
+import { createHmac } from 'node:crypto';
+import { snapRows, FIELD, fieldText } from './tenantcfg.mjs';
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 import { githubOidcToken, graphToken } from './health.mjs';
 import { geoText } from './geo.mjs';
 import { byRegion } from './azstatus.mjs';
@@ -181,6 +184,9 @@ export function issuesById(st) {
 // Events that justify an e-mail. `state` is the stored notify state (cooldown keys); it is updated in place.
 export function mailEvents(prev, next, state = {}, now = Date.now(), cfg = {}) {
   const ev = [];
+  // Zmiana listy tenantów: jedno zdarzenie na przebieg, w którym sonda wykryła zmianę, więc wiadomość wychodzi raz.
+  { const tc = (next.tenantLog || []).filter((c) => c && c.t === next.generated);
+    if (tc.length) ev.push({ type: 'tenants', sev: 'info', tc, before: (prev.health || []).filter((h) => h && h.label && h.label !== 'konfiguracja').map((h) => h.label), after: (next.health || []).filter((h) => h && h.label && h.label !== 'konfiguracja').map((h) => h.label) }); }
   const nowMin = Math.floor(now / 60000);
   const sent = state.sent && typeof state.sent === 'object' ? state.sent : {};
   for (const k of Object.keys(sent)) if (nowMin - sent[k] > 2880) delete sent[k];
@@ -373,6 +379,34 @@ export function whyEvent(e) {
     out.items.push(['Usługi z odstępstwem', e.az.items.slice(0, 8).map((i) => `${i.service} (${i.label})`).join(', ') + (e.az.items.length > 8 ? ` i ${e.az.items.length - 8} kolejnych` : '')]);
     return out;
   }
+  if (e.tc) {
+    // Wiadomość konfiguracyjna: wartość może być listą wierszy [etykieta, wartość].
+    const n = (k) => e.tc.filter((c) => c.kind === k).length;
+    const parts = [n('added') ? `dodano: ${n('added')}` : '', n('removed') ? `usunięto: ${n('removed')}` : '', n('changed') ? `zmieniono ustawienia: ${n('changed')}` : ''].filter(Boolean);
+    out.lead = `Zmiana listy monitorowanych tenantów (${parts.join(', ')}).`;
+    const list = (a) => [['Liczba tenantów', String(a.length)], ['Tenanty', a.join(', ') || 'brak']];
+    out.items.push(['Stan poprzedni', list(e.before)]);
+    out.items.push(['Stan obecny', list(e.after)]);
+    for (const c of e.tc.slice(0, 6)) {
+      if (c.kind === 'added') out.items.push(['Dodany tenant', [['Etykieta', c.label], ...snapRows(c.now)]]);
+      else if (c.kind === 'removed') out.items.push(['Usunięty tenant', [['Etykieta', c.label]]]);
+      else out.items.push(['Zmienione ustawienia tenanta', [['Etykieta', c.label], ...(c.diff || []).map((k) => [cap(FIELD[k]), `poprzednio: ${fieldText(k, c.was[k])}; obecnie: ${fieldText(k, c.now[k])}`])]]);
+    }
+    out.items.push(['Zakres danych w wiadomości', 'Wiadomość zawiera etykietę tenanta z pierwszymi czterema znakami identyfikatora. Nie zawiera pełnego identyfikatora tenanta, identyfikatora aplikacji ani adresu skrzynki.']);
+    out.items.push(['Odbiorcy wiadomości', 'Administratorzy portalu wskazani w polu admins.']);
+    return out;
+  }
+  if (e.type === 'recipients') {
+    const parts = [e.added.length ? `dodano: ${e.added.length}` : '', e.removed ? `usunięto: ${e.removed}` : ''].filter(Boolean);
+    out.lead = `Zmiana listy adresatów powiadomień (${parts.join(', ')}).`;
+    out.items.push(['Stan poprzedni', [['Liczba adresatów', String(e.before)]]]);
+    out.items.push(['Stan obecny', [['Liczba adresatów', String(e.after)]]]);
+    if (e.added.length) out.items.push(['Dodane adresy', [['Adresy w postaci skróconej', e.added.join(', ')], ['Wiadomość powitalna', 'wysłana na każdy nowy adres']]]);
+    if (e.removed) out.items.push(['Usunięte adresy', [['Liczba', String(e.removed)], ['Uwaga', 'portal nie przechowuje adresów, dlatego nie wskazuje, które usunięto']]]);
+    out.items.push(['Zakres danych w wiadomości', 'Adresy są skrócone do dwóch pierwszych znaków i domeny.']);
+    out.items.push(['Odbiorcy wiadomości', 'Administratorzy portalu wskazani w polu admins.']);
+    return out;
+  }
   if (e.probe) {
     out.lead = e.type === 'probe-down' ? 'Sonda portalu nie otrzymała odpowiedzi w dwóch kolejnych pomiarach.' : 'Sonda portalu ponownie otrzymuje odpowiedź.';
     out.items.push(['Sonda', `${e.probe.name}: ${e.probe.what}`]);
@@ -391,6 +425,8 @@ function eventSubject(e) {
     const area = isIncident(e.issue) ? geoText(e.issue.geo) : '';
     return `${what} ${e.issue.id}${area ? ` [${area}]` : ''}: ${cut(`${e.issue.service ? `${e.issue.service} – ` : ''}${e.issue.title}`, 90)}`;
   }
+  if (e.tc) { const c = e.tc[0]; return `Konfiguracja portalu: ${c.kind === 'added' ? 'dodano tenant' : c.kind === 'removed' ? 'usunięto tenant' : 'zmieniono ustawienia tenanta'} ${c.label}${e.tc.length > 1 ? ` i ${e.tc.length - 1} kolejnych zmian` : ''}`; }
+  if (e.type === 'recipients') return `Konfiguracja portalu: zmiana listy adresatów powiadomień (dodano: ${e.added.length}, usunięto: ${e.removed})`;
   if (e.az) return `Azure [${e.az.region}]: odstępstwo według strony stanu, usługi: ${e.az.items.length}`;
   if (e.probe) return e.type === 'probe-down' ? `Sonda portalu: ${e.probe.name} nie odpowiada` : `Sonda portalu: ${e.probe.name} odpowiada ponownie`;
   return `Sygnał zewnętrzny: ${e.name}, duże odchylenie`;
@@ -470,7 +506,7 @@ export function buildMail(st, events, daily, now = Date.now()) {
       const y = whyEvent(e);
       const lk = e.issue ? linkOf(st, e.issue.id) : null;
       if (lk) y.items.push(['Możliwa kontynuacja', lk.dir === 'next' ? `${lk.id}, trwający incydent tej samej usługi. To wniosek portalu z czasu i usługi, a nie informacja Microsoft.` : `zgłoszenia ${lk.id}, które Microsoft zamknął w tym samym czasie. To wniosek portalu, a nie informacja Microsoft.`]);
-      const who = e.issue ? `${e.issue.id}${e.issue.service ? `, ${e.issue.service}` : ''}` : e.az ? `Azure, region ${e.az.region}` : e.probe ? e.probe.name : e.name;
+      const who = e.type === 'recipients' ? 'Konfiguracja portalu, adresaci powiadomień' : e.tc ? 'Konfiguracja portalu, lista tenantów' : e.issue ? `${e.issue.id}${e.issue.service ? `, ${e.issue.service}` : ''}` : e.az ? `Azure, region ${e.az.region}` : e.probe ? e.probe.name : e.name;
       // Układ: zgłoszenie i zdanie główne, obszar, fakty w wierszach (etykieta nad wartością), czasy z czasem polskim jako wartością główną, treść Microsoft w osobnych białych ramkach w punktach.
       const rel = (iso) => { const m = Math.round((now - Date.parse(iso)) / 60000); return Math.abs(m) < 1 ? 'teraz' : m < 0 ? `za ${span(-m)}` : `${span(m)} temu`; };
       const facts = y.items.filter((x) => !(x[2] && x[2].x));
@@ -615,29 +651,95 @@ export function buildMail(st, events, daily, now = Date.now()) {
 }
 
 // Returns the notify state to store in the data file: the date of the last daily report and cooldown keys (no addresses).
+// Zdarzenia o konfiguracji portalu (lista tenantów, lista adresatów) trafiają tylko do administratorów z pola admins.
+const CONFIG_TYPES = new Set(['tenants', 'recipients']);
+const validAddr = (a) => typeof a === 'string' && /^[^@\s]+@[^@\s]+$/.test(a);
+// Adres w wiadomości dla administratora: dwa pierwsze znaki i domena. Pełny adres zna tylko właściciel pliku konfiguracji.
+export const maskAddr = (a) => { const [u, d] = String(a).split('@'); return `${u.slice(0, 2)}…@${d || ''}`; };
+// Skrót adresu do pliku danych: HMAC z kluczem z sekretu, więc adresu nie da się potwierdzić zgadywaniem.
+export const addrKey = (a, tenant) => createHmac('sha256', `${tenant?.tenantId || ''}|${tenant?.clientId || ''}`).update(String(a).trim().toLowerCase()).digest('hex').slice(0, 16);
+// Porównanie listy adresatów z poprzednim przebiegiem. Pierwszy przebieg tylko zapamiętuje listę.
+export function recipientChanges(state, to, tenant) {
+  const keys = to.map((a) => addrKey(a, tenant));
+  const had = Array.isArray(state.rcp) ? state.rcp : null;
+  const out = { keys, added: [], removed: 0, before: had ? had.length : keys.length, after: keys.length };
+  if (had) { out.added = to.filter((a, k) => !had.includes(keys[k])); out.removed = had.filter((k) => !keys.includes(k)).length; }
+  return out;
+}
+// Wiadomość o zmianie konfiguracji portalu: osobna, bez stanu usług i bez zgłoszeń Microsoft. Tylko dla administratorów.
+export function buildConfigMail(st, config, now = Date.now()) {
+  const F = 'font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif';
+  const e0 = config[0];
+  let h = `<div style="${F};font-size:15px;line-height:1.5;color:#0f172a;max-width:640px"><div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:#0b63ce">AZUREME PULSE · KONFIGURACJA</div>`
+    + `<div style="font-size:12.5px;color:#64748b;margin:2px 0 12px">${esc(warsawFull(new Date(now).toISOString()))}</div>`;
+  for (const e of config) {
+    const y = whyEvent(e);
+    h += `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4c7e7;border-radius:12px;background:#eef4ff;margin:0 0 12px"><tr><td style="padding:14px 16px">`
+      + `<div style="font-size:12px;font-weight:700;color:#1d4ed8">${esc(e.type === 'recipients' ? 'Adresaci powiadomień' : 'Lista monitorowanych tenantów')}</div>`
+      + `<div style="font-size:16px;font-weight:700;margin:4px 0 10px">${esc(y.lead)}</div>`
+      + y.items.map((x) => `<div style="border-top:1px solid #c9d7f0;padding:9px 0"><div style="font-size:14.5px;font-weight:700;color:#0f172a;margin:0 0 3px">${esc(x[0])}</div>${Array.isArray(x[1])
+        ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;color:#1e293b">${x[1].map((r) => `<tr><td valign="top" width="46%" style="padding:2px 12px 2px 0;color:#475569">${esc(r[0])}</td><td valign="top" style="padding:1px 0">${esc(r[1])}</td></tr>`).join('')}</table>`
+        : `<div style="font-size:14px;color:#1e293b">${esc(x[1])}</div>`}</div>`).join('')
+      + `</td></tr></table>`;
+  }
+  h += `<p style="margin:0 0 8px;font-size:13.5px;color:#475569">Wiadomość dotyczy konfiguracji portalu i nie jest alertem o stanie usług. Portal wysyła ją jeden raz, po wykryciu zmiany. Szczegóły: <a href="${SITE}#/tenanty" style="color:#0b63ce">zakładka „Tenanty” w portalu</a>.</p></div>`;
+  return { subject: `[AzureMe Pulse] ${eventSubject(e0)}${config.length > 1 ? ` (+${config.length - 1})` : ''}`, html: h };
+}
+
+export function buildWelcome(st, now = Date.now()) {
+  const F = 'font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif';
+  const li = (t) => `<li style="margin:0 0 6px">${t}</li>`;
+  const html = `<div style="${F};font-size:15px;line-height:1.55;color:#0f172a;max-width:640px"><div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:#0b63ce">AZUREME PULSE</div>`
+    + `<h1 style="font-size:20px;margin:6px 0 12px">Ten adres został dodany do powiadomień portalu AzureMe Pulse</h1>`
+    + `<p style="margin:0 0 10px">Portal ${`<a href="${SITE}" style="color:#0b63ce">${SITE.replace(/^https:\/\/|\/$/g, '')}</a>`} obserwuje stan usług Microsoft 365 i Azure. Od tej chwili na ten adres przychodzą:</p>`
+    + `<ul style="margin:0 0 12px;padding-left:20px">${li('wiadomość o nowym incydencie Microsoft, o jego aktualizacji i o zamknięciu,')}${li('wiadomość, gdy sonda portalu przestaje otrzymywać odpowiedź,')}${li('raport dobowy, raz dziennie.')}</ul>`
+    + `<p style="margin:0 0 10px">Każda wiadomość zaczyna się od ramki „Powód powiadomienia”, która mówi, co się zmieniło. Wiadomości nie zawierają identyfikatorów tenantów ani adresów skrzynek.</p>`
+    + `<p style="margin:0 0 10px">Wiadomość wysłano automatycznie, jeden raz. Usunięcie adresu z powiadomień wykonuje właściciel portalu.</p>`
+    + `<p style="margin:14px 0 0;font-size:12.5px;color:#64748b">Wysłano ${warsawFull(new Date(now).toISOString())}.</p></div>`;
+  return { subject: '[AzureMe Pulse] Adres dodany do powiadomień portalu', html };
+}
+
 export async function notify(prev, next, now = Date.now(), fetchImpl = fetch) {
   const state = { ...(prev.notify || {}) };
   let cfg;
   try { cfg = JSON.parse(process.env.PULSE_NOTIFY || 'null'); } catch { console.log('notify: PULSE_NOTIFY nie jest poprawnym JSON'); return state; }
-  const to = [].concat(cfg?.to || []).filter((a) => /^[^@\s]+@[^@\s]+$/.test(a));
+  const to = [].concat(cfg?.to || []).filter(validAddr);
+  const admins = [].concat(cfg?.admins || []).filter(validAddr);
   if (!cfg || !to.length || !cfg.from || !cfg.tenant) { console.log('notify: brak konfiguracji, pomijam'); return state; }
+  let tenant = null;
+  try { tenant = JSON.parse(process.env.PULSE_TENANTS || '[]').find((t) => t.label === cfg.tenant) || null; } catch { tenant = null; }
   const hasPrev = Array.isArray(prev.samples) && prev.samples.length > 0;
-  const events = hasPrev ? mailEvents(prev, next, state, now, cfg) : [];
+  const all = hasPrev ? mailEvents(prev, next, state, now, cfg) : [];
+  const events = all.filter((e) => !CONFIG_TYPES.has(e.type));
+  const config = all.filter((e) => CONFIG_TYPES.has(e.type));
+  const rc = tenant ? recipientChanges(state, to, tenant) : null;
+  if (rc && (rc.added.length || rc.removed)) config.push({ type: 'recipients', sev: 'info', added: rc.added.map(maskAddr), removed: rc.removed, before: rc.before, after: rc.after });
   const daily = dailyDue(prev, now);
-  if (!events.length && !daily) { console.log('notify: brak zmian wymagających wiadomości'); return state; }
+  if (!events.length && !daily && !config.length) { console.log('notify: brak zmian wymagających wiadomości'); if (rc) state.rcp = rc.keys; return state; }
   try {
-    const tenant = JSON.parse(process.env.PULSE_TENANTS || '[]').find((t) => t.label === cfg.tenant);
     if (!tenant) throw new Error('tenant nadawcy nie występuje w PULSE_TENANTS');
     const token = await graphToken(tenant, await githubOidcToken());
-    const mail = buildMail(next, events, daily, now);
-    const r = await fetchImpl(`https://graph.microsoft.com/v1.0/users/${encodeURIComponent(cfg.from)}/sendMail`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ message: { subject: mail.subject, body: { contentType: 'HTML', content: mail.html }, toRecipients: to.map((address) => ({ emailAddress: { address } })) }, saveToSentItems: false }),
-    });
-    if (r.status !== 202) throw new Error(`sendMail: HTTP ${r.status}`);
-    console.log(`notify: wysłano (${events.map((e) => e.type).join(', ') || 'bez zdarzeń'}${daily ? ', raport dobowy' : ''})`);
-    if (daily) state.lastDaily = daily;
+    const send = async (mail, list) => {
+      const r = await fetchImpl(`https://graph.microsoft.com/v1.0/users/${encodeURIComponent(cfg.from)}/sendMail`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ message: { subject: mail.subject, body: { contentType: 'HTML', content: mail.html }, toRecipients: list.map((address) => ({ emailAddress: { address } })) }, saveToSentItems: false }),
+      });
+      if (r.status !== 202) throw new Error(`sendMail: HTTP ${r.status}`);
+    };
+    if (events.length || daily) {
+      await send(buildMail(next, events, daily, now), to);
+      console.log(`notify: wysłano (${events.map((e) => e.type).join(', ') || 'bez zdarzeń'}${daily ? ', raport dobowy' : ''})`);
+      if (daily) state.lastDaily = daily;
+    }
+    // Zmiany konfiguracji: tylko administratorzy. Bez pola admins wiadomość nie wychodzi do nikogo.
+    if (config.length) {
+      if (admins.length) { await send(buildConfigMail(next, config, now), admins); console.log(`notify: wysłano administratorom (${config.map((e) => e.type).join(', ')}), adresaci: ${admins.length}`); }
+      else console.log(`notify: zmiana konfiguracji (${config.map((e) => e.type).join(', ')}) bez wiadomości: PULSE_NOTIFY nie ma pola admins`);
+    }
+    // Powitanie: jedna wiadomość do każdego nowego adresu, osobno, żeby adresaci nie widzieli się nawzajem.
+    for (const a of (rc ? rc.added : []).slice(0, 5)) { await send(buildWelcome(next, now), [a]); console.log('notify: wysłano powitanie do nowego adresata'); }
+    if (rc) state.rcp = rc.keys;
   } catch (e) {
     // The address must not reach the log, so only the message of the error is printed.
     console.log(`notify: błąd wysyłki: ${String(e.message || e).slice(0, 160)}`);

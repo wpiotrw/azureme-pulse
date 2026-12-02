@@ -7,6 +7,7 @@ import { notify, diffEvents, trackRestored, trackLinks } from './notify.mjs';
 import { probeRegions } from './regions.mjs';
 import { readPublicStatus } from './mscloud.mjs';
 import { readAzureHealth } from './azurehealth.mjs';
+import { trackTenants, readTenants } from './tenantcfg.mjs';
 import { updateCases, WITHDRAWN_DAYS } from './cases.mjs';
 import { readSignals, signalEvents } from './signals.mjs';
 import { readStatusTable } from './azstatus.mjs';
@@ -168,6 +169,12 @@ if (prevPath && outPath) {
     }
   }
   for (const h of next.health || []) for (const i of h.issues || []) delete i.log;
+  // Lista tenantów: znaczniki konfiguracji przy każdym tenancie i dziennik zmian (dodany, usunięty, zmieniony).
+  try {
+    const tc = trackTenants(prev, next, readTenants());
+    next.tenantLog = tc.log;
+    for (const c of tc.fresh) console.log(`OK   tenanty: ${c.kind === 'added' ? 'dodano' : c.kind === 'removed' ? 'usunięto' : 'zmieniono'} ${c.label}`);
+  } catch (e) { console.log(`FAIL tenanty ${String(e.message || e).slice(0, 120)}`); if (Array.isArray(prev.tenantLog)) next.tenantLog = prev.tenantLog; }
   next.restored = trackRestored(prev, next);
   next.links = trackLinks(prev, next);
   next.notify = await notify(prev, next);

@@ -732,3 +732,25 @@ Kraj wybrany przy zakładaniu tenanta. Microsoft przypisuje na jego podstawie ge
 Geografia, w której Microsoft przechowuje katalog Microsoft Entra tenanta, na przykład Europa. Jest szersza niż kraj: tenanty z Polski i z Niemiec mają ten sam region. Portal odczytuje go z publicznego dokumentu konfiguracji logowania.|The geography in which Microsoft stores the tenant's Microsoft Entra directory, for example Europe. It is wider than a country: tenants from Poland and from Germany share one region. The portal reads it from the public sign-in configuration document.
 Miejsce przechowywania poczty, plików i rozmów według karty „Data location” w centrum administracyjnym. Może być węższe niż region tożsamości, na przykład jeden kraj. Wpisuje je właściciel portalu.|Where mail, files and chats are stored according to the "Data location" card in the admin center. It can be narrower than the identity region, for example one country. The portal owner enters it.
 Zasięg w monitorowanych tenantach|Reach in monitored tenants
+Zmiana listy monitorowanych tenantów|Change in the list of monitored tenants
+Dodany tenant|Tenant added
+Usunięty tenant|Tenant removed
+Zmienione ustawienia tenanta|Tenant settings changed
+Szczegóły w zakładce „Tenanty”|Details on the "Tenants" tab
+Zmiany listy tenantów z ostatnich 30 dni|Changes to the tenant list in the last 30 days
+Konfiguracja w portalu|Configuration in the portal
+Sprawdzenie Exchange Online|Exchange Online check
+Odczyt ograniczony do jednej skrzynki|Reading limited to one mailbox
+W portalu od|In the portal since
+kraj rejestracji:|country of registration:
+region tożsamości:|identity region:
+sprawdzenie Exchange Online:|Exchange Online check:
+odczyt ograniczony do jednej skrzynki:|reading limited to one mailbox:
+sprawdzenie Exchange Online|Exchange Online check
+odczyt ograniczony do jednej skrzynki|reading limited to one mailbox
+lokalizacja danych Microsoft 365|Microsoft 365 data location
+Portal podaje etykietę tenanta z pierwszymi czterema znakami identyfikatora. Pełnego identyfikatora, identyfikatora aplikacji ani adresu skrzynki nie publikuje.|The portal shows the tenant label with the first four characters of the identifier. It does not publish the full identifier, the application identifier or the mailbox address.
+tak|yes
+nie|no
+Microsoft, wstępny raport po zdarzeniu (kopia: next.ink)|Microsoft, preliminary post-incident report (copy: next.ink)
+Wstępny raport po zdarzeniu Microsoft (kopia: next.ink)|Microsoft preliminary post-incident report (copy: next.ink)
