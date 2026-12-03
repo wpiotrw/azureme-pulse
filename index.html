@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QKUEKWMAjrrW/icTE3XR010IFFpUIXC3u+3DqgJqvoM=' 'sha256-wCr5+PUnv5BGPpBxrfazbjyVWsWST9KK1Dz5pJbuOv4=' 'sha256-gsFiN1kJAWWyYXYubVGkzQibJ57j2iMR1tqkMVV3Dro=' 'sha256-oFe1wSciX7r7TncEAR+vyDtzjRhv4yZjYE3DB/FfR9o=' 'sha256-WoNcgGtG3d8yif/uk/pCvLKR8KqNJbOuTHGHFBv1hUE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QKUEKWMAjrrW/icTE3XR010IFFpUIXC3u+3DqgJqvoM=' 'sha256-wCr5+PUnv5BGPpBxrfazbjyVWsWST9KK1Dz5pJbuOv4=' 'sha256-gsFiN1kJAWWyYXYubVGkzQibJ57j2iMR1tqkMVV3Dro=' 'sha256-oFe1wSciX7r7TncEAR+vyDtzjRhv4yZjYE3DB/FfR9o=' 'sha256-nEvD091bPiNxyGCwOKlyC/KYWtzPIOhPLcMGmj8qtZk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.self!==window.top){document.documentElement.style.display="none";try{window.top.location.replace(window.self.location.href);}catch(e){}}</script>
 <meta name="author" content="Piotr Wiśniewski">
@@ -2074,7 +2074,9 @@ function siteI(s,t){
 }
 var BUCK=30,NB=TOTAL/BUCK;
 SITES.forEach(function(s){s.h=[];for(var j=0;j<NB;j++){var t=j*BUCK+BUCK/2,v=siteI(s,t);s.h.push(v>.7&&(t<T.inc||t>1500)?v*(.72+R()*.28):v);}});
-var HUBS=[[-74,40.7],[-118.2,34.05],[-99.1,19.4],[-46.6,-23.5],[-58.4,-34.6],[21,52.2],[3.4,6.5],[29,41],[31.2,30],[72.9,19.1],[103.8,1.35],[127,37.6]];
+var HUBS=[[-74,40.7],[-118.2,34.05],[-99.1,19.4],[-46.6,-23.5],[-58.4,-34.6],[21,52.2],[3.4,6.5],[29,41],[31.2,30],[72.9,19.1],[103.8,1.35],[127,37.6],
+ /* Europa: Berlin, Mediolan, Barcelona, Manchester, Sztokholm */
+ [13.4,52.5],[9.2,45.5],[2.2,41.4],[-2.2,53.5],[18.1,59.3]];
 
 /* ---------- events ---------- */
 var S={on:"https://www.on-sitetechnology.com/microsoft-365-outage-november-2026/",st:"https://statusstack.com/blog/microsoft-365-exchange-online-outage-november-12-2026",az:"https://azureblog.co.uk/posts/microsoft-365-outage-12-november-2026/",hd:"https://helpdeskgeek.com/microsoft-outage-november-12-2026/",kt:"https://x.com/DougMadory"};
@@ -2154,7 +2156,9 @@ var hubV=HUBS.map(function(h){return vec(h[0],h[1]);});
 var K=36,ARCS=[];
 function ang(a,b){return Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])));}
 SITES.forEach(function(s,si){
-  var near=hubV.map(function(h,hi){return [ang(h,s.p),hi];}).sort(function(a,b){return a[0]-b[0];}).slice(0,s.g===1?3:2);
+  /* Łuki do centrum danych: Warszawa (HUBS[5]), gdy leży bliżej niż 0,5 rad (około 3200 km), oraz najbliższe inne skupiska użytkowników. */
+  var all=hubV.map(function(h,hi){return [ang(h,s.p),hi];}).sort(function(a,b){return a[0]-b[0];}),cnt=s.g===1?3:2;
+  var near=all.filter(function(q){return q[1]===5&&q[0]<.5;}).concat(all.filter(function(q){return q[1]!==5;})).slice(0,cnt);
   near.forEach(function(nr){var om=nr[0];if(om<.04)return;var a=hubV[nr[1]],b=s.p,so=Math.sin(om),pts=new Float32Array((K+1)*3),lift=.06+.42*om/Math.PI;
     for(var k=0;k<=K;k++){var u=k/K,wa=Math.sin((1-u)*om)/so,wb=Math.sin(u*om)/so,r=1+lift*Math.sin(Math.PI*u);pts[k*3]=(a[0]*wa+b[0]*wb)*r;pts[k*3+1]=(a[1]*wa+b[1]*wb)*r;pts[k*3+2]=(a[2]*wa+b[2]*wb)*r;}
     ARCS.push({s:si,h:nr[1],pts:pts,ph:R(),sp:.16+R()*.1,scr:new Float32Array((K+1)*3)});});
@@ -2215,12 +2219,14 @@ function drawGlobe(now,dt){
     for(k=0;k<=K;k++){if(sc[k*3+2]<0){pen=false;continue;}if(pen)x.lineTo(sc[k*3],sc[k*3+1]);else{x.moveTo(sc[k*3],sc[k*3+1]);pen=true;}}
     x.stroke();a.c=c;a.I=I;});
   x.globalCompositeOperation=LIGHTM?"source-over":"lighter";
-  ARCS.forEach(function(a){var sc=a.scr,I=a.I,dead=I<.25,n=dead?1:I>=.95?3:2,TAIL=8;
+  ARCS.forEach(function(a){var sc=a.scr,I=a.I,dead=I<.25,n=dead?1:I>=.95?3:2,TAIL=5;
     for(var q=0;q<n;q++){var p=((now*(dead?a.sp*.55:a.sp*(.6+I*.6))+a.ph+q/n)%1),fade=1;
       if(dead){if(p>.62)continue;fade=1-p/.62;}
       var head=p*(K+TAIL)-0,from=Math.max(0,Math.floor(head-TAIL)),to=Math.min(K-1,Math.floor(head));
-      for(var k=from;k<=to;k++){if(sc[k*3+2]<0||sc[k*3+5]<0)continue;var al=(k-(head-TAIL))/TAIL;al=al<0?0:al>1?1:al;al=al*al*fade*(dead?.75:.35+I*.6);
-        x.beginPath();x.moveTo(sc[k*3],sc[k*3+1]);x.lineTo(sc[k*3+3],sc[k*3+4]);if(LIGHTM){x.strokeStyle=rgba(a.c,al*.2);x.lineWidth=9;x.stroke();x.strokeStyle=rgba(a.c,al*.5);x.lineWidth=4.6;x.stroke();x.strokeStyle=rgba(a.c,Math.min(1,al*1.3));x.lineWidth=2;x.stroke();}else{x.strokeStyle=rgba(a.c,al*.45);x.lineWidth=4.5;x.stroke();
+      /* impuls symetryczny (bez jasnej głowy i ogona); co drugi impuls biegnie od centrum danych do użytkowników */
+      var rev=!dead&&q%2===1;
+      for(var j=from;j<=to;j++){var k=rev?K-1-j:j;if(sc[k*3+2]<0||sc[k*3+5]<0)continue;var al=1-Math.abs(j+.5-(head-TAIL/2))/(TAIL/2);al=al<0?0:al;al=al*al*(3-2*al)*fade*(dead?.75:.35+I*.6);
+        x.beginPath();x.moveTo(sc[k*3],sc[k*3+1]);x.lineTo(sc[k*3+3],sc[k*3+4]);if(LIGHTM){x.strokeStyle=rgba(a.c,al*.2);x.lineWidth=9;x.stroke();x.strokeStyle=rgba(a.c,al*.5);x.lineWidth=4.6;x.stroke();x.strokeStyle=rgba(a.c,Math.min(1,al*1.3));x.lineWidth=2;x.stroke();}else{x.strokeStyle=rgba(a.c,al*.4);x.lineWidth=3.2;x.stroke();
         x.strokeStyle=rgba(dead?a.c:[215,243,255],al);x.lineWidth=1.3;x.stroke();}}
     }});
   x.globalCompositeOperation="source-over";
@@ -2279,11 +2285,12 @@ function drawMap(now){
   x.lineCap="round";
   mapArcs.forEach(function(a){var I=inten[a.s],c=siteCol(I,a.s),p=a.pts;a.c=c;a.I=I;x.strokeStyle=rgba(c,LIGHTM?.45:I>=.25?.2:.24);x.lineWidth=1;x.beginPath();for(k=0;k<=MK;k++)x.lineTo(p[k*2],p[k*2+1]);x.stroke();});
   x.globalCompositeOperation=LIGHTM?"source-over":"lighter";
-  mapArcs.forEach(function(a){var p=a.pts,I=a.I,dead=I<.25,n=dead?1:2,TAIL=7;
+  mapArcs.forEach(function(a){var p=a.pts,I=a.I,dead=I<.25,n=dead?1:2,TAIL=4;
     for(var q=0;q<n;q++){var ph=(((reduce?0:now)*(dead?a.sp*.55:a.sp*(.6+I*.6))+a.ph+q/n)%1),fade=1;if(dead){if(ph>.62)continue;fade=1-ph/.62;}
       var head=ph*(MK+TAIL),from=Math.max(0,Math.floor(head-TAIL)),to=Math.min(MK-1,Math.floor(head));
-      for(k=from;k<=to;k++){var al=(k-(head-TAIL))/TAIL;al=al<0?0:al>1?1:al;al=al*al*fade*(dead?.75:.35+I*.6);
-        x.beginPath();x.moveTo(p[k*2],p[k*2+1]);x.lineTo(p[k*2+2],p[k*2+3]);if(LIGHTM){x.strokeStyle=rgba(a.c,al*.2);x.lineWidth=8;x.stroke();x.strokeStyle=rgba(a.c,al*.5);x.lineWidth=4;x.stroke();x.strokeStyle=rgba(a.c,Math.min(1,al*1.3));x.lineWidth=1.8;x.stroke();}else{x.strokeStyle=rgba(a.c,al*.45);x.lineWidth=3.6;x.stroke();x.strokeStyle=rgba(dead?a.c:[215,243,255],al);x.lineWidth=1.1;x.stroke();}}}});
+      var rev=!dead&&q%2===1;
+      for(var j=from;j<=to;j++){k=rev?MK-1-j:j;var al=1-Math.abs(j+.5-(head-TAIL/2))/(TAIL/2);al=al<0?0:al;al=al*al*(3-2*al)*fade*(dead?.75:.35+I*.6);
+        x.beginPath();x.moveTo(p[k*2],p[k*2+1]);x.lineTo(p[k*2+2],p[k*2+3]);if(LIGHTM){x.strokeStyle=rgba(a.c,al*.2);x.lineWidth=8;x.stroke();x.strokeStyle=rgba(a.c,al*.5);x.lineWidth=4;x.stroke();x.strokeStyle=rgba(a.c,Math.min(1,al*1.3));x.lineWidth=1.8;x.stroke();}else{x.strokeStyle=rgba(a.c,al*.4);x.lineWidth=2.8;x.stroke();x.strokeStyle=rgba(dead?a.c:[215,243,255],al);x.lineWidth=1.1;x.stroke();}}}});
   x.globalCompositeOperation="source-over";
   if(REG&&pos>=TOTAL&&!playing)REG.forEach(function(r){var p=mxy(r.lon,r.lat,W,H);if(p[0]<0||p[0]>W||p[1]<0||p[1]>H)return;var q=r.ok?"ok":r.fails>=2?"crit":"warn",d=narrow?2.6:3.2;
     x.beginPath();x.moveTo(p[0],p[1]-d);x.lineTo(p[0]+d,p[1]);x.lineTo(p[0],p[1]+d);x.lineTo(p[0]-d,p[1]);x.closePath();x.fillStyle=HEX[q];x.fill();x.strokeStyle=LIGHTM?"#ffffff":"rgba(5,10,19,.9)";x.lineWidth=1;x.stroke();
@@ -3209,7 +3216,7 @@ function probeDetail(id){
   tsMount($("ts-probe"),{help:["Niebieska linia to czas odpowiedzi tej jednej sondy; przerywana linia to jej mediana.","Czerwone zakreskowane pole oznacza nieudany pomiar. Pojedyncze wąskie pole to zakłócenie chwilowe, szerokie to trwałe.","Pasek pod osią czasu pokazuje stan każdego pomiaru, a trójkąty chwile wpisów Microsoft."],pts:DP,base:ms.length?tsQ(ms,.5):0,unit:"ms",title:"Czas odpowiedzi",label:"Wykres czasu odpowiedzi sondy",regions:tsRuns(DP),legend:[["l-line","czas odpowiedzi"],["l-base","mediana"],["l-crit","nieudany pomiar"]],
     tip:function(p){return '<b>'+tsDM(p.t)+" "+tsHM(p.t)+' UTC</b>'+(p.ok?p.v+" ms, kod "+esc(p.code):'<em class="crit">błąd, kod '+esc(p.code||"brak odpowiedzi")+'</em>');}});
 }
-var LASTD=null,TABC={},BUILD={t:"2026-12-02T13:01:10Z",v:"1exk"},TF="24",FRREG=null;
+var LASTD=null,TABC={},BUILD={t:"2026-12-03T15:57:46Z",v:"aa76"},TF="24",FRREG=null;
 try{TF=localStorage.getItem("pulse-tf")==="12"?"12":"24";}catch(e){}
 function ftm(iso){var x=new Date(iso);if(isNaN(x))return "brak danych";try{var p={};new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(x).forEach(function(q){p[q.type]=q.value;});var h=+p.hour%24,sfx="";if(TF==="12"){sfx=h<12?" AM":" PM";h=h%12||12;}return p.day+"-"+p.month+"-"+p.year+" "+p2(h)+":"+p.minute+sfx;}catch(e){return fdt(iso);}}
 function ago(iso){var m=Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000));return isNaN(m)?"":m<1?"przed chwilą":m<120?m+" min temu":m<2880?Math.round(m/60)+" godz. temu":Math.round(m/1440)+" dni temu";}
