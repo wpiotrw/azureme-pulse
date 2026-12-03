@@ -699,6 +699,11 @@ export function buildWelcome(st, now = Date.now()) {
   return { subject: '[AzureMe Pulse] Adres dodany do powiadomień portalu', html };
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Odstęp między wiadomościami przy liście dłuższej niż 25 adresów i jednostka oczekiwania po odpowiedzi 429 (zmienne dla testów).
+const sendPauseMs = () => Number(process.env.PULSE_SEND_PAUSE_MS ?? 2100);
+const retryUnitMs = () => Number(process.env.PULSE_RETRY_UNIT_MS ?? 1000);
+
 export async function notify(prev, next, now = Date.now(), fetchImpl = fetch) {
   const state = { ...(prev.notify || {}) };
   let cfg;
@@ -719,22 +724,40 @@ export async function notify(prev, next, now = Date.now(), fetchImpl = fetch) {
   try {
     if (!tenant) throw new Error('tenant nadawcy nie występuje w PULSE_TENANTS');
     const token = await graphToken(tenant, await githubOidcToken());
+    // Każdy adresat dostaje osobną wiadomość ze swoim adresem w polu „Do”, więc adresaci nie widzą się nawzajem.
+    // Limit Exchange Online to 30 wiadomości na minutę ze skrzynki: przy dłuższej liście wysyłka zwalnia.
+    const post = (mail, address) => fetchImpl(`https://graph.microsoft.com/v1.0/users/${encodeURIComponent(cfg.from)}/sendMail`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ message: { subject: mail.subject, body: { contentType: 'HTML', content: mail.html }, toRecipients: [{ emailAddress: { address } }] }, saveToSentItems: false }),
+    });
     const send = async (mail, list) => {
-      const r = await fetchImpl(`https://graph.microsoft.com/v1.0/users/${encodeURIComponent(cfg.from)}/sendMail`, {
-        method: 'POST',
-        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ message: { subject: mail.subject, body: { contentType: 'HTML', content: mail.html }, toRecipients: list.map((address) => ({ emailAddress: { address } })) }, saveToSentItems: false }),
-      });
-      if (r.status !== 202) throw new Error(`sendMail: HTTP ${r.status}`);
+      const seen = new Set();
+      const uniq = list.filter((x) => { const k = String(x).trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+      const errors = [];
+      let ok = 0;
+      for (const [i, address] of uniq.entries()) {
+        if (i && uniq.length > 25) await sleep(sendPauseMs());
+        try {
+          let r = await post(mail, address);
+          if (r.status === 429) { await sleep(Math.min(30, Number(r.headers?.get?.('retry-after')) || 5) * retryUnitMs()); r = await post(mail, address); }
+          if (r.status !== 202) throw new Error(`sendMail: HTTP ${r.status}`);
+          ok++;
+        } catch (e) { errors.push(String(e.message || e).slice(0, 60)); }
+      }
+      // Żaden adres nie trafia do dziennika: tylko liczby i kody błędów.
+      if (!ok) throw new Error(errors[0] || 'sendMail: brak adresatów');
+      if (errors.length) console.log(`notify: część wiadomości nie wyszła: ${errors.length} z ${uniq.length} (${[...new Set(errors)].join('; ')})`);
+      return { ok, total: uniq.length };
     };
     if (events.length || daily) {
-      await send(buildMail(next, events, daily, now), to);
-      console.log(`notify: wysłano (${events.map((e) => e.type).join(', ') || 'bez zdarzeń'}${daily ? ', raport dobowy' : ''})`);
+      const res = await send(buildMail(next, events, daily, now), to);
+      console.log(`notify: wysłano (${events.map((e) => e.type).join(', ') || 'bez zdarzeń'}${daily ? ', raport dobowy' : ''}), osobnych wiadomości: ${res.ok} z ${res.total}`);
       if (daily) state.lastDaily = daily;
     }
     // Zmiany konfiguracji: tylko administratorzy. Bez pola admins wiadomość nie wychodzi do nikogo.
     if (config.length) {
-      if (admins.length) { await send(buildConfigMail(next, config, now), admins); console.log(`notify: wysłano administratorom (${config.map((e) => e.type).join(', ')}), adresaci: ${admins.length}`); }
+      if (admins.length) { const res = await send(buildConfigMail(next, config, now), admins); console.log(`notify: wysłano administratorom (${config.map((e) => e.type).join(', ')}), osobnych wiadomości: ${res.ok} z ${res.total}`); }
       else console.log(`notify: zmiana konfiguracji (${config.map((e) => e.type).join(', ')}) bez wiadomości: PULSE_NOTIFY nie ma pola admins`);
     }
     // Powitanie: jedna wiadomość do każdego nowego adresu, osobno, żeby adresaci nie widzieli się nawzajem.

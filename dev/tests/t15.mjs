@@ -72,6 +72,33 @@ const r = trackTenants(prev, next, [...base, third], T); next.tenantLog = r.log;
   sent.length = 0; const L2 = clone(later); L2.notify = s2; const l3 = clone(later); l3.generated = new Date(T + 600000).toISOString(); await N.notify(L2, l3, T + 600000, f); assert.equal(sent.length, 0, 'bez powtórki');
   // usunięty adresat
   cfg(['a@x.example'], ['a@x.example']); await N.notify(L2, l3, T + 600000, f); assert.ok(sent.length === 1 && /dodano: 0, usunięto: 2/.test(sent[0].subject));
+  // 9. Jedna wiadomość na adresata: nikt nie widzi cudzych adresów; powtórzony adres dostaje jedną wiadomość.
+  { process.env.PULSE_SEND_PAUSE_MS = '0'; process.env.PULSE_RETRY_UNIT_MS = '0';
+    const day = new Date(T).toISOString().slice(0, 10); const noon = Date.parse(day + 'T12:00:00Z');
+    const D = () => { const d = clone(l3); d.notify = { lastDaily: '2000-01-01' }; return d; };
+    const list = ['a@x.example', 'b@x.example', 'B@x.example', 'c@z.example'];
+    sent.length = 0; cfg(list); const logs = []; const cl = console.log; console.log = (...a) => logs.push(a.join(' '));
+    let st = await N.notify(D(), clone(l3), noon, f);
+    assert.equal(sent.length, 3, 'trzy osobne wiadomości'); assert.ok(sent.every((m) => m.to.length === 1), 'jeden adres w polu Do');
+    assert.deepEqual(sent.map((m) => m.to[0]).sort(), ['a@x.example', 'b@x.example', 'c@z.example']);
+    assert.equal(new Set(sent.map((m) => m.subject)).size, 1, 'ten sam temat'); assert.equal(st.lastDaily, day);
+    assert.ok(logs.some((l) => /osobnych wiadomości: 3 z 3/.test(l)) && !logs.join(' ').includes('.example'), 'dziennik bez adresów');
+    // żądanie nie zawiera pól DW ani UDW
+    let raw = null; const fr = async (url, o) => { if (String(url).includes('sendMail')) raw = JSON.parse(o.body); return f(url, o); }; globalThis.fetch = fr;
+    await N.notify(D(), clone(l3), noon, fr); assert.ok(raw && !raw.message.ccRecipients && !raw.message.bccRecipients && raw.message.toRecipients.length === 1);
+    // błąd dla jednego adresata nie zatrzymuje pozostałych; raport dobowy uznany za wysłany
+    sent.length = 0; logs.length = 0; const f500 = async (url, o) => { if (String(url).includes('sendMail') && o.body.includes('b@x.example')) return { status: 500 }; return f(url, o); }; globalThis.fetch = f500;
+    st = await N.notify(D(), clone(l3), noon, f500); assert.equal(sent.length, 2); assert.equal(st.lastDaily, day);
+    assert.ok(logs.some((l) => /część wiadomości nie wyszła: 1 z 3 \(sendMail: HTTP 500\)/.test(l)) && logs.some((l) => /osobnych wiadomości: 2 z 3/.test(l)));
+    // odpowiedź 429: jedno ponowienie
+    sent.length = 0; let n429 = 0; const f429 = async (url, o) => { if (String(url).includes('sendMail') && o.body.includes('c@z.example') && !n429++) return { status: 429, headers: { get: () => '1' } }; return f(url, o); }; globalThis.fetch = f429;
+    await N.notify(D(), clone(l3), noon, f429); assert.equal(sent.length, 3, 'ponowienie po 429'); assert.equal(n429, 2);
+    // wszystkie wysyłki nieudane: błąd w dzienniku, raport nie jest oznaczony jako wysłany
+    sent.length = 0; logs.length = 0; const f403 = async (url, o) => (String(url).includes('sendMail') ? { status: 403 } : f(url, o)); globalThis.fetch = f403;
+    st = await N.notify(D(), clone(l3), noon, f403); assert.equal(st.lastDaily, '2000-01-01'); assert.ok(logs.some((l) => /błąd wysyłki: sendMail: HTTP 403/.test(l)));
+    // długa lista: 40 adresów, 40 wiadomości
+    sent.length = 0; globalThis.fetch = f; cfg(Array.from({ length: 40 }, (_, i) => `u${i}@x.example`)); await N.notify(D(), clone(l3), noon, f); assert.equal(sent.length, 40);
+    console.log = cl; delete process.env.PULSE_SEND_PAUSE_MS; delete process.env.PULSE_RETRY_UNIT_MS; }
   for (const [k, v] of [['PULSE_NOTIFY', saved.n], ['PULSE_TENANTS', saved.t], ['ACTIONS_ID_TOKEN_REQUEST_URL', saved.u], ['ACTIONS_ID_TOKEN_REQUEST_TOKEN', saved.k]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
   globalThis.fetch = saved.gf; }
 assert.ok(snapRows({ cc: '', scope: '', data: '', mb: false, sc: null }).some((r) => r[1] === 'nie podano'));
