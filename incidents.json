@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-04T20:10:00Z",
+ "updated": "2026-12-05T03:10:00Z",
  "incidents": [
   {
    "ids": [
@@ -14,8 +14,8 @@
    "services": [
     "Microsoft Teams (Teams Components)"
    ],
-   "summary": "Microsoft prowadzi incydent (incident) TM1578723: część użytkowników może sporadycznie nie móc dołączyć do spotkań Microsoft Teams. Stan: „Obniżenie wydajności usługi”. Według Microsoft przyczyną jest błąd w kodzie wprowadzony przez niedawną aktualizację klienta Microsoft Teams. 04-12-2026 o 05:48 UTC Microsoft przyspieszył wdrożenie poprawki i wskazał, że skutki mogą ustąpić do następnej aktualizacji. 04-12-2026 o 19:15 UTC Microsoft podał, że wdrożył zweryfikowaną poprawkę w dotkniętym środowisku i monitoruje jej rozprzestrzenianie; termin pełnego ustąpienia skutków nie został podany. Użytkownicy mogą musieć rozpocząć nowe spotkanie. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling incident TM1578723: some users may be intermittently unable to join Microsoft Teams meetings. State: “Service degradation”. According to Microsoft the cause is a code issue introduced by a recent Microsoft Teams client update. On 04-12-2026 at 05:48 UTC Microsoft expedited the release of the fix and indicated that impact may be remediated by the next update. On 04-12-2026 at 19:15 UTC Microsoft stated that it had deployed the validated fix to the affected environment and was monitoring its saturation; the timeline for full remediation was not provided. Users may need to start a new meeting. Number of affected people: not stated in the sources.",
+   "summary": "Microsoft prowadzi incydent (incident) TM1578723: część użytkowników może sporadycznie nie móc dołączyć do spotkań Microsoft Teams. Stan: „Obniżenie wydajności usługi”. Według Microsoft przyczyną jest błąd w kodzie wprowadzony przez niedawną aktualizację klienta Microsoft Teams. 04-12-2026 o 05:48 UTC Microsoft przyspieszył wdrożenie poprawki i wskazał, że skutki mogą ustąpić do następnej aktualizacji. 04-12-2026 o 19:15 UTC Microsoft podał, że wdrożył zweryfikowaną poprawkę w dotkniętym środowisku i monitoruje jej rozprzestrzenianie; termin pełnego ustąpienia skutków nie został podany. 05-12-2026 o 02:05 UTC Microsoft podał, że poprawka objęła 80% dotkniętego środowiska, a większość użytkowników nie powinna już odczuwać problemu; zakończenie wdrożenia przewiduje przed następną planowaną aktualizacją. Użytkownicy mogą musieć rozpocząć nowe spotkanie. Liczba dotkniętych osób: nie podano w źródłach.",
+   "summary_en": "Microsoft is handling incident TM1578723: some users may be intermittently unable to join Microsoft Teams meetings. State: “Service degradation”. According to Microsoft the cause is a code issue introduced by a recent Microsoft Teams client update. On 04-12-2026 at 05:48 UTC Microsoft expedited the release of the fix and indicated that impact may be remediated by the next update. On 04-12-2026 at 19:15 UTC Microsoft stated that it had deployed the validated fix to the affected environment and was monitoring its saturation; the timeline for full remediation was not provided. On 05-12-2026 at 02:05 UTC Microsoft stated that the fix had saturated 80% of the affected environment and that most users should no longer experience the issue; it expects the deployment to complete before the next scheduled update. Users may need to start a new meeting. Number of affected people: not stated in the sources.",
    "sources": [
     {
      "name": "Microsoft Service Health (odczyt portalu)",
