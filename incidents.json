@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-10T16:10:00Z",
+ "updated": "2026-12-10T17:10:00Z",
  "incidents": [
   {
    "ids": [
@@ -14,8 +14,8 @@
    "services": [
     "Exchange Online"
    ],
-   "summary": "Microsoft prowadzi poradę (advisory) EX1586904: część użytkowników może mieć problemy z dostępem do Outlook oraz z wysyłaniem i odbieraniem poczty. Stan: „Badanie”. 10-12-2026 o 15:50 UTC Microsoft podał, że analizuje dane telemetryczne monitorowania usługi, aby ustalić przyczynę i potwierdzić zakres. Według Microsoft problem może dotyczyć części użytkowników w regionie Ameryki Północnej. Kolejna aktualizacja jest zapowiedziana na 10-12-2026 o 18:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling advisory EX1586904: some users may have issues accessing Outlook and sending and receiving email. State: “Investigating”. On 10-12-2026 at 15:50 UTC Microsoft stated that it is reviewing service monitoring telemetry to isolate the root cause and validate the scope. According to Microsoft the issue may affect some users in the North America region. The next update is scheduled for 10-12-2026 at 18:00 UTC. Number of affected people: not stated in the sources.",
+   "summary": "Microsoft prowadzi poradę (advisory) EX1586904: część użytkowników może mieć problemy z dostępem do Outlook oraz z wysyłaniem i odbieraniem poczty. Stan: „Badanie”. 10-12-2026 o 16:36 UTC Microsoft podał, że wstępna analiza danych telemetrycznych (uwierzytelnianie, przepływ poczty, protokoły dostępu) nie wykazała dotąd problemów. Microsoft wskazał, że zewnętrzna organizacja hostingowa Exchange otrzymuje zgłoszenia o usterce, a Microsoft ustala, czy ma to wpływ na zakres. Według Microsoft większość zgłoszeń pochodzi z regionu Ameryki Północnej. Kolejna aktualizacja jest zapowiedziana na 10-12-2026 o 19:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+   "summary_en": "Microsoft is handling advisory EX1586904: some users may have issues accessing Outlook and sending and receiving email. State: “Investigating”. On 10-12-2026 at 16:36 UTC Microsoft stated that the initial analysis of telemetry (authentication, mail flow, access protocols) has not highlighted any issues so far. Microsoft indicated that a third-party Exchange hosting organization is receiving reports of an issue, and Microsoft is confirming whether this contributes to the impact. According to Microsoft most reports come from the North America region. The next update is scheduled for 10-12-2026 at 19:00 UTC. Number of affected people: not stated in the sources.",
    "sources": [
     "https://pulse.azureme.pl/#pomiary"
    ],
