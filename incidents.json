@@ -1,26 +1,27 @@
 {
  "schema": 1,
- "updated": "2026-12-10T17:10:00Z",
+ "updated": "2026-12-10T18:10:00Z",
  "incidents": [
   {
    "ids": [
     "EX1586904"
    ],
-   "title": "Exchange Online: problemy z dostępem do Outlook oraz wysyłaniem i odbieraniem poczty w regionie Ameryki Północnej, stan „Badanie”",
-   "title_en": "Exchange Online: issues accessing Outlook and sending and receiving email in the North America region, state “Investigating”",
+   "title": "Exchange Online: problemy z dostępem do Outlook oraz wysyłaniem i odbieraniem poczty w regionie Ameryki Północnej, stan „Badanie” (zamknięte bez potwierdzenia incydentu)",
+   "title_en": "Exchange Online: issues accessing Outlook and sending and receiving email in the North America region, state “Investigating” (closed without a confirmed incident)",
    "start": "2026-12-10T15:47:00Z",
-   "duration": "Trwa (od 10-12-2026 15:47 UTC)",
-   "duration_en": "Ongoing (since 10-12-2026 at 15:47 UTC)",
+   "duration": "2 godziny 16 minut (10-12-2026 15:47 UTC do 10-12-2026 18:03 UTC)",
+   "duration_en": "2 hours 16 minutes (10-12-2026 at 15:47 UTC to 10-12-2026 at 18:03 UTC)",
    "services": [
     "Exchange Online"
    ],
-   "summary": "Microsoft prowadzi poradę (advisory) EX1586904: część użytkowników może mieć problemy z dostępem do Outlook oraz z wysyłaniem i odbieraniem poczty. Stan: „Badanie”. 10-12-2026 o 16:36 UTC Microsoft podał, że wstępna analiza danych telemetrycznych (uwierzytelnianie, przepływ poczty, protokoły dostępu) nie wykazała dotąd problemów. Microsoft wskazał, że zewnętrzna organizacja hostingowa Exchange otrzymuje zgłoszenia o usterce, a Microsoft ustala, czy ma to wpływ na zakres. Według Microsoft większość zgłoszeń pochodzi z regionu Ameryki Północnej. Kolejna aktualizacja jest zapowiedziana na 10-12-2026 o 19:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling advisory EX1586904: some users may have issues accessing Outlook and sending and receiving email. State: “Investigating”. On 10-12-2026 at 16:36 UTC Microsoft stated that the initial analysis of telemetry (authentication, mail flow, access protocols) has not highlighted any issues so far. Microsoft indicated that a third-party Exchange hosting organization is receiving reports of an issue, and Microsoft is confirming whether this contributes to the impact. According to Microsoft most reports come from the North America region. The next update is scheduled for 10-12-2026 at 19:00 UTC. Number of affected people: not stated in the sources.",
+   "summary": "Microsoft prowadził zgłoszenie EX1586904: część użytkowników mogła mieć problemy z dostępem do Outlook oraz z wysyłaniem i odbieraniem poczty. Większość zgłoszeń pochodziła z regionu Ameryki Północnej. 10-12-2026 o 18:03 UTC Microsoft zamknął zgłoszenie po pełnej analizie danych telemetrycznych (uwierzytelnianie, przepływ poczty, ochrona antyspamowa, protokoły dostępu). Środowisko zarządzane przez Microsoft pozostawało sprawne, a incydent usługi nie wystąpił. Microsoft wskazał możliwą usterkę u zewnętrznego dostawcy hostingu Exchange, poza usługą Microsoft 365. Liczba dotkniętych osób: nie podano w źródłach.",
+   "summary_en": "Microsoft handled report EX1586904: some users might have had issues accessing Outlook and sending and receiving email. Most reports came from the North America region. On 10-12-2026 at 18:03 UTC Microsoft closed the report after a full analysis of telemetry (authentication, mail flow, anti-spam protection, access protocols). The Microsoft-managed environment remained healthy and a service incident did not occur. Microsoft indicated a possible issue at a third-party Exchange hosting provider, outside the Microsoft 365 service. Number of affected people: not stated in the sources.",
    "sources": [
     "https://pulse.azureme.pl/#pomiary"
    ],
    "own_probes": "Własne pomiary nie wykazały odchyleń.",
-   "own_probes_en": "Own measurements showed no deviations."
+   "own_probes_en": "Own measurements showed no deviations.",
+   "end": "2026-12-10T18:03:00Z"
   },
   {
    "ids": [
