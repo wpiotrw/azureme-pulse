@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-11T19:10:00Z",
+ "updated": "2026-12-11T22:10:00Z",
  "incidents": [
   {
    "ids": [
@@ -26,22 +26,23 @@
    "ids": [
     "MO1587500"
    ],
-   "title": "Microsoft 365 suite: brak możliwości logowania przez Windows Hello po instalacji grudniowej aktualizacji Windows, stan „Obniżenie wydajności usługi”",
-   "title_en": "Microsoft 365 suite: unable to sign in using Windows Hello after installing a December Windows update, state “Service degradation”",
+   "title": "Microsoft 365 suite: brak możliwości logowania przez Windows Hello po instalacji grudniowej aktualizacji Windows, stan „Usługa została przywrócona”",
+   "title_en": "Microsoft 365 suite: unable to sign in using Windows Hello after installing a December Windows update, state “Service restored”",
    "start": "2026-11-19T18:00:00Z",
    "services": [
     "Microsoft 365 suite",
     "Microsoft Intune"
    ],
-   "summary": "Microsoft prowadzi zgłoszenie MO1587500, sklasyfikowane 11-12-2026 jako incydent (incident). Aktualizacja wymagań Windows Enhanced Sign-in Security (ESS) sprawiła, że część wcześniej obsługiwanych urządzeń nie pozwala na logowanie rozpoznawaniem twarzy, odciskiem palca ani kodem PIN. Zakres: użytkownicy urządzeń z Windows 11 zarządzanych przez Microsoft Intune, z aktualizacją zabezpieczeń KB5135566 i zasadą „EnableESSwithSupportedPeripherals”. Microsoft opracowuje poprawkę i sprawdza obejście na części dotkniętych użytkowników. Następna aktualizacja zapowiedziana na 11-12-2026 o 21:30 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report MO1587500, classified on 11-12-2026 as an incident. An update to the Windows Enhanced Sign-in Security (ESS) requirements caused some previously supported devices to block sign-in using facial recognition, fingerprint or a PIN code. Scope: users of Windows 11 devices managed by Microsoft Intune, with security update KB5135566 and the policy “EnableESSwithSupportedPeripherals”. Microsoft is preparing a fix and is validating a workaround with a portion of impacted users. The next update is announced for 11-12-2026 at 21:30 UTC. Number of affected people: not stated in the sources.",
-   "duration": "trwa",
-   "duration_en": "ongoing",
+   "summary": "Microsoft prowadzi zgłoszenie MO1587500, sklasyfikowane 11-12-2026 jako incydent (incident). Aktualizacja wymagań Windows Enhanced Sign-in Security (ESS) sprawiła, że część wcześniej obsługiwanych urządzeń nie pozwalała na logowanie rozpoznawaniem twarzy, odciskiem palca ani kodem PIN. Zakres: użytkownicy urządzeń z Windows 11 zarządzanych przez Microsoft Intune, z aktualizacją zabezpieczeń KB5135566 i zasadą „EnableESSwithSupportedPeripherals”. Microsoft udostępnił poprawkę w postaci Known Issue Rollback (KIR), wdrażanej przed instalacją grudniowej aktualizacji zabezpieczeń; szczegóły w zgłoszeniu WI1588583 na stronie Windows release health. Stan: „Usługa została przywrócona”, koniec 11-12-2026 o 15:30 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+   "summary_en": "Microsoft is handling report MO1587500, classified on 11-12-2026 as an incident. An update to the Windows Enhanced Sign-in Security (ESS) requirements caused some previously supported devices to block sign-in using facial recognition, fingerprint or a PIN code. Scope: users of Windows 11 devices managed by Microsoft Intune, with security update KB5135566 and the policy “EnableESSwithSupportedPeripherals”. Microsoft provided a fix in the form of a Known Issue Rollback (KIR), deployed before installing the December security update; details are in report WI1588583 on the Windows release health page. State: “Service restored”, ended 11-12-2026 at 15:30 UTC. Number of affected people: not stated in the sources.",
+   "duration": "22 dni 21 godzin 30 minut (19-11-2026 18:00 UTC do 11-12-2026 15:30 UTC)",
+   "duration_en": "22 days 21 hours 30 minutes (19-11-2026 18:00 UTC to 11-12-2026 15:30 UTC)",
    "sources": [
     "https://pulse.azureme.pl/#pomiary"
    ],
    "own_probes": "Własne pomiary nie wykazały odchyleń.",
-   "own_probes_en": "Own measurements showed no deviations."
+   "own_probes_en": "Own measurements showed no deviations.",
+   "end": "2026-12-11T15:30:00Z"
   },
   {
    "ids": [
