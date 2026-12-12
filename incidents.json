@@ -1,7 +1,27 @@
 {
  "schema": 1,
- "updated": "2026-12-12T13:10:00Z",
+ "updated": "2026-12-12T15:10:00Z",
  "incidents": [
+  {
+   "ids": [
+    "OP1589375"
+   ],
+   "title": "Microsoft 365 apps: powtarzające się monity o logowanie bez widocznej strony logowania, stan „Obniżenie wydajności usługi”",
+   "title_en": "Microsoft 365 apps: repeated sign-in prompts without a visible sign-in page, state “Service degradation”",
+   "start": "2026-12-12T11:57:00Z",
+   "duration": "trwa",
+   "duration_en": "ongoing",
+   "services": [
+    "Microsoft 365 apps"
+   ],
+   "summary": "Microsoft prowadzi zgłoszenie OP1589375, sklasyfikowane jako incydent (incident). Użytkownicy próbujący zalogować się do aplikacji Microsoft 365 mogą wielokrotnie otrzymywać monity o logowanie, bez możliwości wyświetlenia strony logowania z powodu błędów skryptu. Microsoft ustalił przyczynę i sprawdza działania naprawcze w kolejnych etapach walidacji. Następna aktualizacja zapowiedziana na 12-12-2026 o 16:30 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+   "summary_en": "Microsoft is handling report OP1589375, classified as an incident. Users attempting to sign in to Microsoft 365 apps may repeatedly receive sign-in prompts, without being able to view the sign-in page because of script errors. Microsoft identified the cause and is validating remediation actions in successive phases. The next update is announced for 12-12-2026 at 16:30 UTC. Number of affected people: not stated in the sources.",
+   "sources": [
+    "https://pulse.azureme.pl/#pomiary"
+   ],
+   "own_probes": "Własne pomiary nie wykazały odchyleń.",
+   "own_probes_en": "Own measurements showed no deviations."
+  },
   {
    "ids": [
     "PL1589395"
