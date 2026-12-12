@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-12T07:10:00Z",
+ "updated": "2026-12-12T08:15:00Z",
  "incidents": [
   {
    "ids": [
@@ -14,8 +14,8 @@
    "services": [
     "Exchange Online"
    ],
-   "summary": "Microsoft prowadzi zgłoszenie EX1588968, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie mieć dostępu do skrzynek pocztowych Exchange Online przez różne metody połączenia. Przyczyną jest niedawna aktualizacja części infrastruktury usługi skrzynek, po której żądania kończą się błędem. Dotknięta część infrastruktury skrzynek stopniowo wraca do działania, a Microsoft monitoruje ten proces. Następna aktualizacja zapowiedziana na 12-12-2026 o 10:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report EX1588968, classified as an advisory. Users may be unable to access Exchange Online mailboxes through multiple connection methods. The cause is a recent update to part of the mailbox service infrastructure, after which requests fail. The affected part of the mailbox infrastructure is steadily recovering, and Microsoft is monitoring the process. The next update is announced for 12-12-2026 at 10:00 UTC. Number of affected people: not stated in the sources.",
+   "summary": "Microsoft prowadzi zgłoszenie EX1588968, sklasyfikowane jako incydent (incident). Użytkownicy mogą nie mieć dostępu do skrzynek pocztowych Exchange Online przez różne metody połączenia. Przyczyną jest niedawna aktualizacja części infrastruktury usługi skrzynek, po której żądania kończą się błędem. Dotknięta część infrastruktury skrzynek stopniowo wraca do działania, a Microsoft monitoruje ten proces. Następna aktualizacja zapowiedziana na 12-12-2026 o 10:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+   "summary_en": "Microsoft is handling report EX1588968, classified as an incident. Users may be unable to access Exchange Online mailboxes through multiple connection methods. The cause is a recent update to part of the mailbox service infrastructure, after which requests fail. The affected part of the mailbox infrastructure is steadily recovering, and Microsoft is monitoring the process. The next update is announced for 12-12-2026 at 10:00 UTC. Number of affected people: not stated in the sources.",
    "sources": [
     "https://pulse.azureme.pl/#pomiary"
    ],
