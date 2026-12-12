@@ -1,26 +1,27 @@
 {
  "schema": 1,
- "updated": "2026-12-12T09:15:00Z",
+ "updated": "2026-12-12T10:12:00Z",
  "incidents": [
   {
    "ids": [
     "EX1588968"
    ],
-   "title": "Exchange Online: brak dostępu do skrzynek pocztowych przez różne metody połączenia, stan „Obniżenie wydajności usługi”",
-   "title_en": "Exchange Online: unable to access mailboxes through multiple connection methods, state “Service degradation”",
+   "title": "Exchange Online: brak dostępu do skrzynek pocztowych przez różne metody połączenia, stan „Usługa została przywrócona”",
+   "title_en": "Exchange Online: unable to access mailboxes through multiple connection methods, state “Service restored”",
    "start": "2026-12-12T02:52:00Z",
-   "duration": "trwa",
-   "duration_en": "ongoing",
+   "duration": "7 godzin 4 minuty (12-12-2026 02:52 UTC do 12-12-2026 09:56 UTC)",
+   "duration_en": "7 hours 4 minutes (12-12-2026 02:52 UTC to 12-12-2026 09:56 UTC)",
    "services": [
     "Exchange Online"
    ],
-   "summary": "Microsoft prowadzi zgłoszenie EX1588968, sklasyfikowane jako incydent (incident). Użytkownicy mogą nie mieć dostępu do skrzynek pocztowych Exchange Online przez różne metody połączenia. Przyczyną jest niedawna aktualizacja części infrastruktury usługi skrzynek, po której żądania kończą się błędem. Dotknięta część infrastruktury skrzynek stopniowo wraca do działania, a Microsoft monitoruje ten proces. Następna aktualizacja zapowiedziana na 12-12-2026 o 10:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report EX1588968, classified as an incident. Users may be unable to access Exchange Online mailboxes through multiple connection methods. The cause is a recent update to part of the mailbox service infrastructure, after which requests fail. The affected part of the mailbox infrastructure is steadily recovering, and Microsoft is monitoring the process. The next update is announced for 12-12-2026 at 10:00 UTC. Number of affected people: not stated in the sources.",
+   "summary": "Microsoft prowadzi zgłoszenie EX1588968, sklasyfikowane jako incydent (incident). Użytkownicy mogli nie mieć dostępu do skrzynek pocztowych Exchange Online przez różne metody połączenia. Przyczyną była niedawna aktualizacja części infrastruktury usługi skrzynek, po której żądania kończyły się błędem. Po okresie monitorowania telemetrii Microsoft potwierdził powrót dotkniętej części infrastruktury skrzynek do działania. Stan: „Usługa została przywrócona”, koniec 12-12-2026 o 09:56 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+   "summary_en": "Microsoft is handling report EX1588968, classified as an incident. Users may have been unable to access Exchange Online mailboxes through multiple connection methods. The cause was a recent update to part of the mailbox service infrastructure, after which requests failed. After a period of monitoring telemetry, Microsoft confirmed that the affected part of the mailbox infrastructure had recovered. State: “Service restored”, ended 12-12-2026 at 09:56 UTC. Number of affected people: not stated in the sources.",
    "sources": [
     "https://pulse.azureme.pl/#pomiary"
    ],
    "own_probes": "Własne pomiary nie wykazały odchyleń.",
-   "own_probes_en": "Own measurements showed no deviations."
+   "own_probes_en": "Own measurements showed no deviations.",
+   "end": "2026-12-12T09:56:00Z"
   },
   {
    "ids": [
