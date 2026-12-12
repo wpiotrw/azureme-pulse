@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-11T22:10:00Z",
+ "updated": "2026-12-12T01:10:00Z",
  "incidents": [
   {
    "ids": [
@@ -14,8 +14,8 @@
    "services": [
     "Microsoft Teams"
    ],
-   "summary": "Microsoft prowadzi zgłoszenie TM1587951, sklasyfikowane jako incydent (incident). Część użytkowników w Europie, Ameryce Północnej oraz regionie Azja i Pacyfik może sporadycznie nie móc pobrać informacji o obecności przez interfejsy Microsoft Graph. Przyczyną są błędy uwierzytelniania po wdrożeniu konfiguracji. Microsoft cofnął konfigurację, co znacząco zmniejszyło liczbę błędów, i obserwuje trendy, aby objąć działaniami pozostałych użytkowników. Następna aktualizacja zapowiedziana na 14-12-2026 o 20:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report TM1587951, classified as an incident. Some users in Europe, North America and the Asia Pacific region may intermittently be unable to retrieve presence information through Microsoft Graph APIs. The cause is authentication failures after a configuration deployment. Microsoft reverted the configuration, which significantly reduced the number of errors, and is monitoring error trends to ensure the remaining users are mitigated. The next update is announced for 14-12-2026 at 20:00 UTC. Number of affected people: not stated in the sources.",
+   "summary": "Microsoft prowadzi zgłoszenie TM1587951, sklasyfikowane jako porada (advisory). Część użytkowników w Europie, Ameryce Północnej oraz regionie Azja i Pacyfik może sporadycznie nie móc pobrać informacji o obecności przez interfejsy Microsoft Graph. Przyczyną są błędy uwierzytelniania po wdrożeniu konfiguracji. Microsoft cofnął konfigurację, co znacząco zmniejszyło liczbę błędów, i obserwuje trendy, aby objąć działaniami pozostałych użytkowników. Następna aktualizacja zapowiedziana na 14-12-2026 o 20:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+   "summary_en": "Microsoft is handling report TM1587951, classified as an advisory. Some users in Europe, North America and the Asia Pacific region may intermittently be unable to retrieve presence information through Microsoft Graph APIs. The cause is authentication failures after a configuration deployment. Microsoft reverted the configuration, which significantly reduced the number of errors, and is monitoring error trends to ensure the remaining users are mitigated. The next update is announced for 14-12-2026 at 20:00 UTC. Number of affected people: not stated in the sources.",
    "sources": [
     "https://pulse.azureme.pl/#pomiary"
    ],
