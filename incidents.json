@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-12T15:10:00Z",
+ "updated": "2026-12-12T16:10:00Z",
  "incidents": [
   {
    "ids": [
@@ -14,8 +14,8 @@
    "services": [
     "Microsoft 365 apps"
    ],
-   "summary": "Microsoft prowadzi zgłoszenie OP1589375, sklasyfikowane jako incydent (incident). Użytkownicy próbujący zalogować się do aplikacji Microsoft 365 mogą wielokrotnie otrzymywać monity o logowanie, bez możliwości wyświetlenia strony logowania z powodu błędów skryptu. Microsoft ustalił przyczynę i sprawdza działania naprawcze w kolejnych etapach walidacji. Następna aktualizacja zapowiedziana na 12-12-2026 o 16:30 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report OP1589375, classified as an incident. Users attempting to sign in to Microsoft 365 apps may repeatedly receive sign-in prompts, without being able to view the sign-in page because of script errors. Microsoft identified the cause and is validating remediation actions in successive phases. The next update is announced for 12-12-2026 at 16:30 UTC. Number of affected people: not stated in the sources.",
+   "summary": "Microsoft prowadzi zgłoszenie OP1589375, sklasyfikowane jako incydent (incident). Użytkownicy próbujący zalogować się do aplikacji Microsoft 365 mogą wielokrotnie otrzymywać monity o logowanie, bez możliwości wyświetlenia strony logowania z powodu błędów skryptu. Microsoft ustalił przyczynę i sprawdza działania naprawcze w kolejnych etapach walidacji. Następna aktualizacja zapowiedziana na 12-12-2026 o 18:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+   "summary_en": "Microsoft is handling report OP1589375, classified as an incident. Users attempting to sign in to Microsoft 365 apps may repeatedly receive sign-in prompts, without being able to view the sign-in page because of script errors. Microsoft identified the cause and is validating remediation actions in successive phases. The next update is announced for 12-12-2026 at 18:00 UTC. Number of affected people: not stated in the sources.",
    "sources": [
     "https://pulse.azureme.pl/#pomiary"
    ],
