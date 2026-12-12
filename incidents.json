@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-12T08:15:00Z",
+ "updated": "2026-12-12T09:15:00Z",
  "incidents": [
   {
    "ids": [
@@ -26,21 +26,22 @@
    "ids": [
     "WP1588978"
    ],
-   "title": "Windows 365: nieoczekiwane rozłączenia sesji Cloud PC i Azure Virtual Desktop, stan „Badanie”",
-   "title_en": "Windows 365: unexpected disconnections of Cloud PC and Azure Virtual Desktop sessions, state “Investigating”",
+   "title": "Windows 365: nieoczekiwane rozłączenia sesji Cloud PC, stan „Usługa została przywrócona”",
+   "title_en": "Windows 365: unexpected disconnections of Cloud PC sessions, state “Service restored”",
    "start": "2026-12-12T02:11:00Z",
-   "duration": "trwa",
-   "duration_en": "ongoing",
+   "duration": "6 godzin 30 minut (12-12-2026 02:11 UTC do 12-12-2026 08:41 UTC)",
+   "duration_en": "6 hours 30 minutes (12-12-2026 02:11 UTC to 12-12-2026 08:41 UTC)",
    "services": [
     "Windows 365"
    ],
-   "summary": "Microsoft prowadzi zgłoszenie WP1588978, sklasyfikowane jako porada (advisory). Część użytkowników sesji Azure Virtual Desktop (AVD) w usłudze Windows 365 może doświadczać nieoczekiwanych rozłączeń. Przyczyną jest trwająca operacja konserwacyjna, wykonywana w celu usunięcia innego problemu. Microsoft monitoruje jej przebieg i zapowiada podanie terminu zakończenia. Następna aktualizacja zapowiedziana na 12-12-2026 o 07:30 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report WP1588978, classified as an advisory. Some users of Azure Virtual Desktop (AVD) sessions in Windows 365 may experience unexpected disconnections. The cause is an ongoing maintenance operation performed to address an unrelated issue. Microsoft is monitoring its progress and plans to confirm a completion timeline. The next update is announced for 12-12-2026 at 07:30 UTC. Number of affected people: not stated in the sources.",
+   "summary": "Microsoft prowadzi zgłoszenie WP1588978, sklasyfikowane jako porada (advisory). Użytkownicy próbujący korzystać z Cloud PC w usłudze Windows 365 mogli doświadczać nieoczekiwanych rozłączeń. Po okresie monitorowania działania konserwacyjnego Microsoft potwierdził usunięcie skutków. Stan: „Usługa została przywrócona”, koniec 12-12-2026 o 08:41 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+   "summary_en": "Microsoft is handling report WP1588978, classified as an advisory. Users attempting to use Cloud PCs in Windows 365 may have experienced unexpected disconnections. After a period of monitoring the maintenance action, Microsoft confirmed that the impact was remediated. State: “Service restored”, ended 12-12-2026 at 08:41 UTC. Number of affected people: not stated in the sources.",
    "sources": [
     "https://pulse.azureme.pl/#pomiary"
    ],
    "own_probes": "Własne pomiary nie wykazały odchyleń.",
-   "own_probes_en": "Own measurements showed no deviations."
+   "own_probes_en": "Own measurements showed no deviations.",
+   "end": "2026-12-12T08:41:00Z"
   },
   {
    "ids": [
