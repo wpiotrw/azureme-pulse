@@ -1,7 +1,27 @@
 {
  "schema": 1,
- "updated": "2026-12-12T01:10:00Z",
+ "updated": "2026-12-12T04:10:00Z",
  "incidents": [
+  {
+   "ids": [
+    "WP1588978"
+   ],
+   "title": "Windows 365: nieoczekiwane rozłączenia sesji Cloud PC i Azure Virtual Desktop, stan „Badanie”",
+   "title_en": "Windows 365: unexpected disconnections of Cloud PC and Azure Virtual Desktop sessions, state “Investigating”",
+   "start": "2026-12-12T02:11:00Z",
+   "duration": "trwa",
+   "duration_en": "ongoing",
+   "services": [
+    "Windows 365"
+   ],
+   "summary": "Microsoft prowadzi zgłoszenie WP1588978, sklasyfikowane jako porada (advisory). Część użytkowników sesji Azure Virtual Desktop (AVD) w usłudze Windows 365 może doświadczać nieoczekiwanych rozłączeń. Przyczyną jest trwająca operacja konserwacyjna, wykonywana w celu usunięcia innego problemu. Microsoft monitoruje jej przebieg i zapowiada podanie terminu zakończenia. Następna aktualizacja zapowiedziana na 12-12-2026 o 07:30 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+   "summary_en": "Microsoft is handling report WP1588978, classified as an advisory. Some users of Azure Virtual Desktop (AVD) sessions in Windows 365 may experience unexpected disconnections. The cause is an ongoing maintenance operation performed to address an unrelated issue. Microsoft is monitoring its progress and plans to confirm a completion timeline. The next update is announced for 12-12-2026 at 07:30 UTC. Number of affected people: not stated in the sources.",
+   "sources": [
+    "https://pulse.azureme.pl/#pomiary"
+   ],
+   "own_probes": "Własne pomiary nie wykazały odchyleń.",
+   "own_probes_en": "Own measurements showed no deviations."
+  },
   {
    "ids": [
     "TM1587951"
