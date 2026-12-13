@@ -13,9 +13,18 @@ const WORD = { info: 'Informacja', warn: 'Ostrzeżenie', crit: 'Awaria' };
 const ID = new Map(REGIONS.map((r) => [r[1].toLowerCase(), r[0]]));
 const text = (h) => String(h || '').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&nbsp;|&#160;/g, ' ').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 
-// Returns { ok, error, services, regions, cells, items: [{ zone, region, id, service, cat, level, label }], cn: [region names], banner }.
+// Returns { ok, error, services, regions, cells, total, items: [{ zone, region, id, service, cat, level, label }], cn: [region names], banner, incidents: [{ id, title, text }] }.
+// A service with a deviation is listed twice in each geography table (once at the top, once in its category): it is kept once.
+export const MAX_ITEMS = 1200;
 export function parseStatus(html) {
-  const out = { ok: false, error: '', services: 0, regions: 0, cells: 0, items: [], cn: [], banner: '' };
+  const out = { ok: false, error: '', services: 0, regions: 0, cells: 0, total: 0, items: [], cn: [], banner: '', incidents: [] };
+  const seenItem = new Map();
+  // Active incidents above the tables: tracking ID, title and Microsoft's statement.
+  for (const b of html.matchAll(/<meta name="Tracking ID" content="([^"]*)"\s*\/?>\s*<p class="incident-semibold">([\s\S]*?)<\/p>([\s\S]*?)(?=<meta name="Tracking ID"|<div class="row incidents |<table|$)/g)) {
+    const title = text(b[2]).slice(0, 200); if (!title || out.incidents.some((x) => x.id === b[1] && x.title === title)) continue;
+    out.incidents.push({ id: text(b[1]).slice(0, 20), title, text: text(b[3]).slice(0, 700) });
+    if (out.incidents.length >= 5) break;
+  }
   const seenRegion = new Set(); const seenService = new Set(); let tables = 0;
   const re = /<table[^>]*data-zone-name="([a-z-]+)"[^>]*>([\s\S]*?)<\/table>/g; let m;
   while ((m = re.exec(html))) {
@@ -23,7 +32,7 @@ export function parseStatus(html) {
     if (m[1] === 'current-impact') { const b = text((m[2].match(/<tr class="current-incident">([\s\S]*?)<\/tr>/) || [])[1]); if (b && !/no active events/i.test(b)) out.banner = b.slice(0, 300); continue; }
     if (!zone) continue;
     const head = (m[2].match(/<thead[\s\S]*?<\/thead>/) || [''])[0];
-    const cols = [...head.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((x) => text(x[1]).replace(/^\*/, '').trim()).slice(1);
+    const cols = [...head.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((x) => text(x[1]).replace(/^[*†‡§]\s*/, '').trim()).slice(1);
     if (!cols.length) continue;
     tables += 1;
     if (zone === 'cn') out.cn = cols.filter((c) => !/non-regional/i.test(c));
@@ -43,13 +52,19 @@ export function parseStatus(html) {
         if (icon === 'svg-check' || icon === 'svg-health-unknown' || /^(good|not available)$/i.test(label) || (!label && !icon)) return;
         const level = ICON[icon] || (/critical|error|outage/i.test(label) ? 'crit' : /warn|degrad/i.test(label) ? 'warn' : 'info');
         const region = cols[k] || '';
-        if (out.items.length < 200) out.items.push({ zone, region: /non-regional/i.test(region) ? 'Non-Regional' : region, id: ID.get(region.toLowerCase()) || '', service, cat, level, label: WORD[level], raw: label.slice(0, 60) });
+        const reg = /non-regional/i.test(region) ? 'Non-Regional' : region; const key = `${zone}|${reg}|${service}`; const had = seenItem.get(key);
+        if (had) { if (!had.cat && cat) had.cat = cat; return; }
+        out.total += 1;
+        const item = { zone, region: reg, id: ID.get(region.toLowerCase()) || '', service, cat, level, label: WORD[level], raw: label.slice(0, 60) };
+        seenItem.set(key, item);
+        if (out.items.length < MAX_ITEMS) out.items.push(item);
       });
     }
   }
   out.services = seenService.size; out.regions = seenRegion.size;
   // The known layout has four public geography tables with thousands of cells; anything much smaller means the page changed or was not delivered whole.
   if (tables < 4 || out.cells < 3000 || out.regions < 30) { out.error = `nieznany układ strony (tabele: ${tables}, komórki: ${out.cells}, regiony: ${out.regions})`; out.items = []; return out; }
+  if (!out.banner && out.incidents.length) out.banner = out.incidents[0].title;
   out.ok = true;
   return out;
 }
@@ -75,4 +90,11 @@ export function byRegion(st) {
   const g = new Map(); const rank = { crit: 0, warn: 1, info: 2 };
   for (const i of st?.items || []) { const k = `${i.zone}|${i.region}`; if (!g.has(k)) g.set(k, { region: i.region, id: i.id, zone: i.zone, worst: i.level, items: [] }); const o = g.get(k); o.items.push(i); if (rank[i.level] < rank[o.worst]) o.worst = i.level; }
   return [...g.values()].sort((a, b) => rank[a.worst] - rank[b.worst] || a.region.localeCompare(b.region));
+}
+
+// Deviations grouped by service: [{ service, worst, regions }], most regions first. "Non-Regional" counts as one region.
+export function byService(st, only = null) {
+  const g = new Map(); const rank = { crit: 0, warn: 1, info: 2 };
+  for (const i of st?.items || []) { if (only && !only.has(`${i.zone}|${i.region}`)) continue; if (!g.has(i.service)) g.set(i.service, { service: i.service, worst: i.level, regions: 0 }); const o = g.get(i.service); o.regions += 1; if (rank[i.level] < rank[o.worst]) o.worst = i.level; }
+  return [...g.values()].sort((a, b) => b.regions - a.regions || a.service.localeCompare(b.service));
 }

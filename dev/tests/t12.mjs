@@ -2,7 +2,7 @@
 // Uwaga: Microsoft nie pokazywał odstępstwa w dniu pisania testu, więc komórka z ostrzeżeniem jest zbudowana według wzoru komórek „Good” i legendy strony.
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { parseStatus, readStatusTable, byRegion, MIN_INTERVAL_MIN } from '../../probes/azstatus.mjs';
+import { parseStatus, readStatusTable, byRegion, byService, MIN_INTERVAL_MIN } from '../../probes/azstatus.mjs';
 import { REGIONS, META, HIST, probeRegions } from '../../probes/regions.mjs';
 import * as N from '../../probes/notify.mjs';
 
@@ -57,7 +57,7 @@ const live = JSON.parse(readFileSync(new URL('./data/live21.json', import.meta.u
   assert.match(m.subject, /^\[AzureMe Pulse\] Azure \[West Europe\]: odstępstwo według strony stanu, usługi: 2$/);
   assert.ok(m.html.includes('Azure: odstępstwo według strony stanu') && m.html.includes('Strona stanu Azure pokazuje usługi w stanie innym niż „w normie”.'));
   assert.ok(m.html.includes('Azure, region West Europe</div>') && m.html.includes('Strona stanu Azure pokazuje'));
-  const src = m.html.slice(m.html.indexOf('Strona stanu Azure: usługi w regionach')); assert.ok(/Regiony z odstępstwem: 3/.test(src) && /Usługi z odstępstwem: 4/.test(src));
+  const src = m.html.slice(m.html.indexOf('Strona stanu Azure: usługi w regionach')); assert.ok(/Regiony z odstępstwem: 3/.test(src) && /Usługi z odstępstwem: 2/.test(src));
   const okMail = N.buildMail(p, [], '2026-11-30', T).html; assert.ok(/wszystkie usługi w normie \(usługi: 90, regiony: \d+\)/.test(okMail));
   const none = JSON.parse(JSON.stringify(live)); delete none.azstatus; const nm = N.buildMail(none, [], '2026-11-30', T).html; assert.ok(/Strona stanu Azure: usługi w regionach[\s\S]{0,700}brak odczytu/.test(nm));
   if (process.env.MAIL_OUT) writeFileSync(process.env.MAIL_OUT, m.html); }
@@ -67,4 +67,36 @@ const live = JSON.parse(readFileSync(new URL('./data/live21.json', import.meta.u
   const we = st.list.find((r) => r.id === 'westeurope'); const pl = st.list.find((r) => r.id === 'polandcentral');
   assert.equal(we.h.length, HIST); assert.equal(we.h[HIST - 1], 0); assert.equal(pl.h.length, HIST); assert.ok(pl.h.every((v) => v >= 40));
   assert.deepEqual([we.az, we.pair, pl.az, pl.pair], [3, 'North Europe', 3, '']); }
+// 10. Szeroki incydent (układ strony z 13-12-2026): usługa powtórzona na górze tabeli liczy się raz, znak ‡ przed nazwą regionu jest pomijany,
+//     komunikat Microsoft jest odczytany; wiele regionów naraz to jedno zdarzenie i jedna wiadomość, a kolejne regiony nie wysyłają następnych.
+{ const T = Date.parse(live.generated) + 60000; const regs = REGIONS.filter((r) => r[5] === 'eu').map((r) => r[1]).slice(0, 9).concat(REGIONS.filter((r) => r[5] === 'am').map((r) => r[1]).slice(0, 5));
+  const mk = (list) => { const b = {}; list.forEach((r, k) => { b[`${r}|Storage Accounts`] = ['Warning', 'svg-health-warning']; if (k % 2 === 0) b[`${r}|Virtual Machines`] = ['Warning', 'svg-health-warning']; }); return b; };
+  const wide = (list) => { let h = page(mk(list));
+    // powtórzenie wiersza usługi przed pierwszą kategorią oraz znak ‡ w nagłówku jednego regionu
+    h = h.replace(/(<table data-zone-name="europe"[\s\S]*?<tbody[^>]*>)([\s\S]*?)(<\/tbody>)/, (all, a, rows, c) => { const dup = (rows.match(/<tr><td> Storage Accounts <\/td>[\s\S]*?<\/tr>/) || [''])[0]; return a + dup.replace('<tr>', '<tr class="">') + rows + c; });
+    h = h.replace(`<th><span>${list[0]}</span></th>`, `<th><span><span class="superscript">‡</span> ${list[0]}</span></th>`);
+    return '<div class="row incidents incidents-alignment bg-yellow"><meta name="Tracking ID" content="AB1C-DE2" /> <p class="incident-semibold"> Azure Storage experiencing issues across multiple regions </p><p><p><strong>Impact Statement</strong>: Starting at 18:00 UTC, multiple Azure services are experiencing issues.</p></p></div>' + h; };
+  const w = parseStatus(wide(regs));
+  assert.equal(w.ok, true); assert.deepEqual(w.incidents.map((x) => [x.id, x.title]), [['AB1C-DE2', 'Azure Storage experiencing issues across multiple regions']]); assert.ok(/^Impact Statement ?: Starting at 18:00 UTC/.test(w.incidents[0].text)); assert.equal(w.banner, w.incidents[0].title);
+  assert.equal(w.items.filter((i) => i.service === 'Storage Accounts').length, regs.length, 'usługa liczona raz na region'); assert.equal(w.total, w.items.length);
+  assert.ok(w.items.some((i) => i.region === regs[0] && i.id), 'region ze znakiem ‡ rozpoznany'); assert.ok(!w.items.some((i) => /‡/.test(i.region)));
+  assert.deepEqual(byService(w).map((x) => [x.service, x.regions]), [['Storage Accounts', 14], ['Virtual Machines', 7]]);
+  const p = JSON.parse(JSON.stringify(live)); p.azstatus = { ...parseStatus(page()), fetched: live.generated };
+  const n = JSON.parse(JSON.stringify(live)); n.azstatus = { ...w, fetched: live.generated };
+  const de = N.diffEvents(p, n).filter((e) => e.kind === 'Strona stanu Azure'); assert.equal(de.length, 1, 'jeden wpis w dzienniku zmian'); assert.ok(/^Odstępstwo w wielu regionach: 14 – Azure Storage/.test(de[0].title) && /Storage Accounts \(regiony: 14\)/.test(de[0].text));
+  const back = N.diffEvents(n, p).filter((e) => e.kind === 'Strona stanu Azure'); assert.deepEqual(back.map((e) => e.title), ['Usługi ponownie w normie, regiony: 14']);
+  const state = {}; const ev = N.mailEvents(p, n, state, T).filter((e) => e.type === 'az-status');
+  assert.equal(ev.length, 1, 'jedna wiadomość dla wielu regionów'); assert.equal(ev[0].azw.regions.length, 14); assert.equal(ev[0].azw.incident.id, 'AB1C-DE2');
+  const mail = N.buildMail(n, ev, null, T);
+  assert.equal(mail.subject, '[AzureMe Pulse] Azure: odstępstwo w 14 regionach według strony stanu – Azure Storage experiencing issues across multiple regions');
+  assert.ok(/Powód powiadomienia<\/|Powód powiadomienia/.test(mail.html) && !/liczba zmian/.test(mail.html), 'jedna zmiana w ramce');
+  assert.ok(/Storage Accounts<\/td><td[^>]*>regiony: 14/.test(mail.html) && /Identyfikator Microsoft:<\/span> AB1C-DE2/.test(mail.html) && /Storage Accounts: regiony 14/.test(mail.html));
+  // kolejne regiony w czasie karencji: bez wiadomości; po karencji pojedynczy nowy region wysyła zwykłą wiadomość
+  const more = REGIONS.filter((r) => r[5] === 'ap').map((r) => r[1]).slice(0, 6); const n2 = JSON.parse(JSON.stringify(live)); n2.azstatus = { ...parseStatus(wide(regs.concat(more))), fetched: live.generated };
+  assert.equal(N.mailEvents(n, n2, state, T + 20 * 60000).filter((e) => e.type === 'az-status').length, 0, 'kolejne regiony bez wiadomości');
+  const one = JSON.parse(JSON.stringify(live)); one.azstatus = { ...parseStatus(wide(regs.concat(more, ['South Africa North']))), fetched: live.generated };
+  assert.equal(N.mailEvents(n2, one, state, T + 40 * 60000).filter((e) => e.type === 'az-status').length, 0, 'pojedynczy region w czasie karencji');
+  const two = JSON.parse(JSON.stringify(live)); two.azstatus = { ...parseStatus(wide(regs.concat(more, ['South Africa North', 'UAE North']))), fetched: live.generated };
+  const late = N.mailEvents(one, two, state, T + 200 * 60000).filter((e) => e.type === 'az-status'); assert.equal(late.length, 1); assert.equal(late[0].az.region, 'UAE North');
+  if (process.env.MAIL_OUT) writeFileSync(process.env.MAIL_OUT.replace(/\.html$/, '') + '-wide.html', mail.html); }
 console.log('AZURE STATUS TABLE TESTS PASSED');
