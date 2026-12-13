@@ -1887,7 +1887,7 @@ html[data-theme="light"] .aln{color:#0b63ce}
     </div>
   </section>
 
-  <footer><span>Autor: Piotr Wiśniewski</span><a class="aln" href="https://www.linkedin.com/in/wpiotrw" target="_blank" rel="noopener me" title="Profil autora w LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="12" cy="10" r="2.6"/><path d="M7.2 17.2c.9-2.3 2.6-3.4 4.8-3.4s3.9 1.1 4.8 3.4"/></svg>LinkedIn</a><span>Niezależny projekt. Nie jest powiązany z Microsoft. Nazwy usług należą do ich właścicieli.</span></footer>
+  <footer><span>Autor: Piotr Wiśniewski</span><a class="aln" href="https://www.linkedin.com/in/wpiotrw" target="_blank" rel="noopener me" title="Profil autora w LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="12" cy="10" r="2.6"/><path d="M7.2 17.2c.9-2.3 2.6-3.4 4.8-3.4s3.9 1.1 4.8 3.4"/></svg>LinkedIn</a><span>Niezależny projekt. Nie jest powiązany z Microsoft. Nazwy usług należą do ich właścicieli.</span> <span>Portal zlicza odwiedziny bez plików cookie (GoatCounter).</span></footer>
 </div>
 
 <div class="dock"><div class="in">
@@ -3419,5 +3419,6 @@ function renderReg(d){
 fetch("incidents.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);var lm=r.headers.get("last-modified");if(lm&&!isNaN(Date.parse(lm))){FRREG=new Date(lm).toISOString();renderFresh();}return r.json();}).then(renderReg).catch(function(){if($("reg-empty"))$("reg-empty").textContent="Rejestr incydentów jest dostępny w wersji opublikowanej pod adresem pulse.azureme.pl.";});
 })();
 </script>
+<!--COUNTER-->
 </body>
 </html>

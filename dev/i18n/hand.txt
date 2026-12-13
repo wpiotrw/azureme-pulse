@@ -761,3 +761,4 @@ Azure Service Health: aktywne zdarzenia:|Azure Service Health: active events:
 Przepływ i poświata w kolorze pomarańczowym.|Flow and glow shown in orange.
 Przepływ i poświata w kolorze czerwonym.|Flow and glow shown in red.
 Przepływ w kolorze niebieskim.|Flow shown in blue.
+Portal zlicza odwiedziny bez plików cookie (GoatCounter).|The portal counts visits without cookies (GoatCounter).

@@ -29,8 +29,14 @@ import base64
 scripts = re.findall(r'<script>(.*?)</script>', out, re.S)
 assert len(scripts) == 5 and not re.search(r'<script[^>]+>|\son[a-z]+\s*=\s*["\']', out), 'inline handlers or new script tags need a CSP review'
 H = ' '.join("'sha256-%s'" % base64.b64encode(hashlib.sha256(x.encode('utf-8')).digest()).decode() for x in scripts)
-CSP = ("default-src 'none'; script-src %s; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
-       "img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'") % H
+# Visit counter (GoatCounter, no cookies): the only external script. It is pinned to one released file by path in the policy and by
+# subresource integrity in the tag, so a changed file does not run. The tag is inserted here, after the check above, not written in src.html.
+GC_SRC = 'https://gc.zgo.at/count.v5.js'; GC_SRI = 'sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ'
+GC_COUNT = 'https://azuremepulse.goatcounter.com/count'
+assert out.count('<!--COUNTER-->') == 1
+out = out.replace('<!--COUNTER-->', '<script data-goatcounter="%s" async src="%s" crossorigin="anonymous" integrity="%s"></script>' % (GC_COUNT, GC_SRC, GC_SRI))
+CSP = ("default-src 'none'; script-src %s %s; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+       "img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com %s; base-uri 'none'; form-action 'none'") % (H, GC_SRC, GC_COUNT)
 assert out.count('<!--CSP-->') == 1
 out = out.replace('<!--CSP-->', '<meta http-equiv="Content-Security-Policy" content="%s">' % CSP)
 # security.txt (RFC 9116): rewritten only when missing or when it expires in less than 200 days, so that builds do not churn the file.

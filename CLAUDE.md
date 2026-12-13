@@ -35,7 +35,7 @@ Ten plik zawiera wyłącznie informacje potrzebne do budowania i testowania port
 5. Zatwierdzenie: `git pull -q --rebase --autostash origin main`, opis po polsku, na końcu wiersze `Co-Authored-By` i `Claude-Session`, potem `git -c push.negotiate=true push -q origin main`.
 6. Zmiana w `probes/**` uruchamia przebieg „Probes”; sprawdzić log: `gh run list --workflow Probes`, `gh run view <id> --log`.
 
-Polityka CSP: `dev/build.py` wylicza skróty skryptów i wstawia znacznik `<meta>` w miejsce `<!--CSP-->`. Nowy adres zewnętrzny (skrypt, czcionka, dane) trzeba dopisać do polityki w `dev/build.py`; obsługi zdarzeń nie wpisywać w atrybutach HTML (`onclick=`), bo budowanie się zatrzyma. `build.py` odnawia też `.well-known/security.txt`, gdy do daty `Expires` zostaje mniej niż 200 dni.
+Polityka CSP: `dev/build.py` wylicza skróty skryptów i wstawia znacznik `<meta>` w miejsce `<!--CSP-->`. Nowy adres zewnętrzny (skrypt, czcionka, dane) trzeba dopisać do polityki w `dev/build.py`; obsługi zdarzeń nie wpisywać w atrybutach HTML (`onclick=`), bo budowanie się zatrzyma. Licznik odwiedzin (GoatCounter, bez plików cookie): jedyny skrypt zewnętrzny; znacznik wstawia `build.py` w miejsce `<!--COUNTER-->` (stałe `GC_SRC`, `GC_SRI`, `GC_COUNT`), plik jest przypięty ścieżką w polityce i sumą kontrolną w znaczniku; na `localhost` i z pliku licznik nie liczy. `build.py` odnawia też `.well-known/security.txt`, gdy do daty `Expires` zostaje mniej niż 200 dni.
 
 Pułapki tłumaczeń: klucz kończący się literą nie dopasuje się przed cyfrą (potrzebna reguła `PRE` w `runtime.js`); reguła `(\d+) godzin…` przepisuje „24 godziny”, więc zdania z liczbą godzin wymagają własnej, wcześniejszej reguły albo innego sformułowania; teksty z `::before/::after` nie są tłumaczone.
 
