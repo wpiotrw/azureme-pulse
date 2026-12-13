@@ -42,6 +42,7 @@ jobs:
           PULSE_TENANTS: ${{ secrets.PULSE_TENANTS }}
           PULSE_NOTIFY: ${{ secrets.PULSE_NOTIFY }}
           PULSE_CF_TOKEN: ${{ secrets.PULSE_CLOUDFLARE_TOKEN }}
+          PULSE_GOATCOUNTER: ${{ secrets.PULSE_GOATCOUNTER }}
         run: |
           node --version
           node probes/probe.mjs out/prev.json out/status.json out/prev-cases.json out/cases.json

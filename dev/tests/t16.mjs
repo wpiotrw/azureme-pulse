@@ -34,6 +34,9 @@ assert.deepEqual(runGuard({}, base(), T), { at: new Date(T).toISOString(), items
   d = base(); d.health.forEach((t) => { t.ok = false; }); assert.ok(!ids(d, base()).includes('tenanty-brak-odczytu')); assert.ok(ids(d, d).includes('tenanty-brak-odczytu'));
   d = base(); d.notify = { ...(d.notify || {}), sendError: 'HTTP 403' }; assert.ok(ids(d).includes('poczta-blad'));
   d = base(); d.notify = { ...(d.notify || {}), guard: [{ id: 'poczta-temat', sev: 'warn', text: 'x' }] }; assert.ok(ids(d).includes('poczta-temat'));
+  d = base(); d.visits = { at: new Date(T - 1500 * 60000).toISOString(), days: [], countries: [], err: 'HTTP 401', tried: new Date(T).toISOString() }; assert.ok(ids(d).includes('odwiedziny-brak-odczytu'));
+  d = base(); d.visits = { at: new Date(T - 90 * 60000).toISOString(), days: [], countries: [], err: 'HTTP 500' }; assert.ok(!ids(d).includes('odwiedziny-brak-odczytu'));
+  d = base(); d.visits = { at: new Date(T - 30 * 60000).toISOString(), days: [['2026-12-13', 5]], total: 5, countries: [{ cc: 'PL', name: 'Poland', n: 5, w: 5, p: 0 }], countriesAll: 1, rest: 0 }; assert.deepEqual(ids(d), ids(base()));
   d = base(); d.samples = null; const r = runGuard({}, d, T); assert.ok(r.items.length >= 1); }
 
 // 5. Wiadomość: raport z danych testowych przechodzi; wiadomość z 13-12-2026 nie.

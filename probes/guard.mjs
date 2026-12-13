@@ -47,6 +47,9 @@ export function checkData(prev, next, now = Date.now()) {
   for (const [name, o] of [['publiczne strony stanu', next?.public], ['kanał Azure Status', next?.azure], ['Azure Service Health', next?.azureHealth], ['regiony', next?.regions], ['BGP', next?.signals?.bgp], ['RIPE Atlas', next?.signals?.atlas]]) {
     if (o && o.fetched && ageMin(o.fetched, now) > LIMITS.staleSourceMin) stale.push(name);
   }
+  // Licznik odwiedzin: błąd odczytu utrzymujący się ponad dobę (na przykład wygasły klucz).
+  const vis = next.visits;
+  if (vis && vis.err && (!vis.at || ageMin(vis.at, now) > 1440)) out.push(item('odwiedziny-brak-odczytu', 'warn', `licznik odwiedzin: brak poprawnego odczytu od ponad doby (${String(vis.err).slice(0, 20)})`));
   if (stale.length) out.push(item('zrodla-nieczytane', 'warn', `źródła bez odczytu od ponad ${LIMITS.staleSourceMin / 60} godzin: ${stale.join(', ')}`));
   const health = Array.isArray(next?.health) ? next.health : [];
   if (health.length && health.every((t) => t && t.ok === false) && Array.isArray(prev?.health) && prev.health.length && prev.health.every((t) => t && t.ok === false)) out.push(item('tenanty-brak-odczytu', 'crit', `żaden tenant nie zwrócił danych w dwóch kolejnych przebiegach (tenanty: ${health.length})`));
