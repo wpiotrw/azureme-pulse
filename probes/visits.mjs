@@ -2,6 +2,7 @@
 // odwiedziny na dzień i na kraj. Klucz odczytu jest w zmiennej PULSE_GOATCOUNTER i nie pojawia się w dzienniku.
 const BASE = 'https://azuremepulse.goatcounter.com/api/v0';
 export const VISITS_EVERY_MIN = 60;   // odczyt najwyżej raz na godzinę
+export const VISITS_RETRY_MIN = 15;  // po błędzie ponowienie po kwadransie
 export const VISITS_DAYS = 30;        // zakres linii trendu
 export const VISITS_TOP = 25;         // najwyżej tyle krajów w danych
 const PAUSE_MS = () => Number(process.env.PULSE_VISITS_PAUSE_MS ?? 400);   // limit usługi: 4 żądania na sekundę
@@ -14,7 +15,12 @@ const int = (v) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.round(Nu
 async function get(fetchImpl, token, path, start, end, extra = '') {
   const r = await fetchImpl(`${BASE}${path}?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}${extra}`,
     { headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' } });
-  if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.code = r.status; throw e; }
+  if (!r.ok) {
+    const e = new Error(`HTTP ${r.status}`); e.code = r.status; e.step = path.endsWith('/total') ? 'dni' : 'kraje';
+    // Opis błędu z usługi trafia tylko do dziennika przebiegu (bez wartości z żądania).
+    try { const b = await r.json(); e.note = String(b?.error ?? '').replace(/[^\p{L}\p{N} .,:'\-]/gu, '').slice(0, 80); } catch { e.note = ''; }
+    throw e;
+  }
   return r.json();
 }
 
@@ -35,7 +41,7 @@ export async function readVisits(prev, now = Date.now(), fetchImpl = fetch) {
   const token = (process.env.PULSE_GOATCOUNTER || '').trim();
   if (!token) return prev || null;
   if (prev?.at && now - Date.parse(prev.at) < VISITS_EVERY_MIN * 60000 && !prev.err) return prev;
-  if (prev?.tried && now - Date.parse(prev.tried) < VISITS_EVERY_MIN * 60000) return prev;
+  if (prev?.errSince && prev?.tried && now - Date.parse(prev.tried) < VISITS_RETRY_MIN * 60000) return prev;
   const end = hour(now + 3600000), d0 = dayStart(now);
   try {
     const total = await get(fetchImpl, token, '/stats/total', hour(d0 - (VISITS_DAYS - 1) * 86400000), end);
@@ -59,15 +65,17 @@ export async function readVisits(prev, now = Date.now(), fetchImpl = fetch) {
     };
   } catch (e) {
     // Błąd: zostają poprzednie liczby; do danych trafia tylko kod odpowiedzi.
-    const err = e.code ? `HTTP ${e.code}` : 'brak odpowiedzi';
-    return { ...(prev || { days: [], total: 0, countries: [], countriesAll: 0, rest: 0 }), err, tried: new Date(now).toISOString() };
+    const err = e.code ? `HTTP ${e.code}${e.step ? ` (${e.step})` : ''}` : 'brak odpowiedzi';
+    const out = { ...(prev || { days: [], total: 0, countries: [], countriesAll: 0, rest: 0 }), err, tried: new Date(now).toISOString(), errSince: prev?.errSince || new Date(now).toISOString() };
+    Object.defineProperty(out, 'note', { value: e.note || '', enumerable: false });
+    return out;
   }
 }
 
 // Wiersz dziennika przebiegu: bez liczby odwiedzin, tylko stan odczytu.
 export function visitsLine(v, prev) {
   if (!v) return null;
-  if (v.err) return `FAIL odwiedziny: ${v.err}`;
+  if (v.err) return prev && prev.tried === v.tried ? null : `FAIL odwiedziny: ${v.err}${v.note ? ` – ${v.note}` : ''}`;
   if (prev && prev.at === v.at) return null;
   return `OK   odwiedziny: dni ${v.days.length}, kraje ${v.countriesAll}, z kodem kraju ${v.countries.filter((c) => c.cc).length}`;
 }

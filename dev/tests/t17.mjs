@@ -40,9 +40,13 @@ const v2 = await V.readVisits(v, T + 61 * 60000, mk()); assert.equal(calls.lengt
 
 // 4. Błąd: poprzednie liczby zostają, zapisany tylko kod; ponowienie dopiero po godzinie; po naprawie błąd znika.
 calls.length = 0; const e1 = await V.readVisits(v, T + 61 * 60000, mk({ status: 401 }));
-assert.equal(e1.err, 'HTTP 401'); assert.equal(e1.at, v.at); assert.deepEqual(e1.days, v.days); assert.equal(calls.length, 1); assert.match(V.visitsLine(e1, v), /^FAIL odwiedziny: HTTP 401$/);
-calls.length = 0; assert.equal(await V.readVisits(e1, T + 80 * 60000, mk()), e1); assert.equal(calls.length, 0);
-const e2 = await V.readVisits(e1, T + 125 * 60000, mk()); assert.ok(!e2.err && !e2.tried && e2.total === 12);
+assert.equal(e1.err, 'HTTP 401 (dni)'); assert.equal(e1.at, v.at); assert.deepEqual(e1.days, v.days); assert.equal(calls.length, 1); assert.match(V.visitsLine(e1, v), /^FAIL odwiedziny: HTTP 401 \(dni\)$/);
+assert.equal(e1.errSince, e1.tried); assert.ok(!('note' in JSON.parse(JSON.stringify(e1))), 'opis błędu nie trafia do danych');
+calls.length = 0; assert.equal(await V.readVisits(e1, T + 70 * 60000, mk()), e1); assert.equal(calls.length, 0); assert.equal(V.visitsLine(e1, e1), null);
+const e1b = await V.readVisits(e1, T + 80 * 60000, mk({ status: 500 })); assert.equal(e1b.errSince, e1.errSince, 'początek błędu zostaje'); assert.notEqual(e1b.tried, e1.tried);
+// zapis sprzed pola errSince: ponowienie od razu
+calls.length = 0; await V.readVisits({ days: [], countries: [], err: 'HTTP 404', tried: new Date(T).toISOString() }, T + 60000, mk()); assert.equal(calls.length, 4);
+const e2 = await V.readVisits(e1, T + 125 * 60000, mk()); assert.ok(!e2.err && !e2.tried && !e2.errSince && e2.total === 12);
 const e3 = await V.readVisits(null, T, mk({ throw: true })); assert.equal(e3.err, 'brak odpowiedzi'); assert.deepEqual(e3.days, []);
 
 // 5. Więcej krajów niż limit: reszta zsumowana.

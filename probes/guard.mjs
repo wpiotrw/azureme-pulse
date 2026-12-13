@@ -49,7 +49,7 @@ export function checkData(prev, next, now = Date.now()) {
   }
   // Licznik odwiedzin: błąd odczytu utrzymujący się ponad dobę (na przykład wygasły klucz).
   const vis = next.visits;
-  if (vis && vis.err && (!vis.at || ageMin(vis.at, now) > 1440)) out.push(item('odwiedziny-brak-odczytu', 'warn', `licznik odwiedzin: brak poprawnego odczytu od ponad doby (${String(vis.err).slice(0, 20)})`));
+  if (vis && vis.err && vis.errSince && ageMin(vis.errSince, now) > 1440) out.push(item('odwiedziny-brak-odczytu', 'warn', `licznik odwiedzin: brak poprawnego odczytu od ponad doby (${String(vis.err).slice(0, 20)})`));
   if (stale.length) out.push(item('zrodla-nieczytane', 'warn', `źródła bez odczytu od ponad ${LIMITS.staleSourceMin / 60} godzin: ${stale.join(', ')}`));
   const health = Array.isArray(next?.health) ? next.health : [];
   if (health.length && health.every((t) => t && t.ok === false) && Array.isArray(prev?.health) && prev.health.length && prev.health.every((t) => t && t.ok === false)) out.push(item('tenanty-brak-odczytu', 'crit', `żaden tenant nie zwrócił danych w dwóch kolejnych przebiegach (tenanty: ${health.length})`));
