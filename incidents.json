@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-13T12:10:00Z",
+  "updated": "2026-12-13T14:10:00Z",
   "incidents": [
     {
       "ids": [
@@ -14,8 +14,8 @@
       "services": [
         "Exchange Online"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie EX1589662, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie mieć dostępu do skrzynek pocztowych w Exchange Online przez różne metody połączenia. Ponowne uruchomienie części infrastruktury nie usunie problemu, dlatego Microsoft analizuje inne sposoby naprawy i przyczynę zdarzenia. Następna aktualizacja: 13-12-2026 o 22:00 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 08:18 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report EX1589662, classified as an advisory. Users may be unable to access Exchange Online mailboxes through multiple connection methods. Restarting parts of the infrastructure will not resolve the issue, so Microsoft is analyzing other remediation options and the underlying cause. Next update: 13-12-2026 at 22:00 UTC. End time: not stated in the sources. Last update of the report: 13-12-2026 at 08:18 UTC. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie EX1589662, sklasyfikowane jako incydent (incident). Użytkownicy mogą nie mieć dostępu do skrzynek pocztowych w Exchange Online przez różne metody połączenia. Ponowne uruchomienie części infrastruktury nie usunie problemu, dlatego Microsoft analizuje inne sposoby naprawy i przyczynę zdarzenia. Następna aktualizacja: 13-12-2026 o 22:00 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 10:43 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report EX1589662, classified as an incident. Users may be unable to access Exchange Online mailboxes through multiple connection methods. Restarting parts of the infrastructure will not resolve the issue, so Microsoft is analyzing other remediation options and the underlying cause. Next update: 13-12-2026 at 22:00 UTC. End time: not stated in the sources. Last update of the report: 13-12-2026 at 10:43 UTC. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
@@ -75,8 +75,8 @@
       "services": [
         "Microsoft 365 suite"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie MO1589093, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie móc korzystać z niektórych funkcji edukacyjnych w Teams i OneNote, na przykład z zadań (Assignments) i notesów zajęć (Class Notebooks). Microsoft potwierdził zakończenie wdrażania działań naprawczych w dotkniętym środowisku i rozpoczął monitorowanie, aby upewnić się, że funkcjonalność usługi została w pełni przywrócona. Czas zakończenia: nie podano w źródłach. Następna aktualizacja: 13-12-2026 o 13:30 UTC. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 10:50 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report MO1589093, classified as an advisory. Users may be unable to use some education features in Teams and OneNote, such as Assignments and Class Notebooks. Microsoft confirmed that deployment of remediation actions in the affected environment is complete and started monitoring to ensure service functionality is fully restored. Completion time: not stated in the sources. Next update: 13-12-2026 at 13:30 UTC. Last update of the report: 13-12-2026 at 10:50 UTC. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie MO1589093, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie móc korzystać z niektórych funkcji edukacyjnych w Teams i OneNote. Według Microsoft osoby dotknięte wcześniej nie powinny już mieć problemów z zadaniami (Assignments). Microsoft stosuje dodatkowe działania łagodzące wobec pozostałych skutków w notesach zajęć (Class Notebooks). Czas zakończenia: nie podano w źródłach. Następna aktualizacja: 13-12-2026 o 15:30 UTC. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 13:25 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report MO1589093, classified as an advisory. Users may be unable to use some education features in Teams and OneNote. According to Microsoft, previously impacted users should no longer have problems with Assignments. Microsoft is applying additional mitigation actions for the remaining impact in Class Notebooks. Completion time: not stated in the sources. Next update: 13-12-2026 at 15:30 UTC. Last update of the report: 13-12-2026 at 13:25 UTC. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
