@@ -791,3 +791,7 @@ Licznik nie rozpoznał jeszcze żadnego kraju.|The counter has not identified an
 Ostatni odczyt licznika nie powiódł się. Widoczne są wcześniejsze liczby.|The last counter read failed. Earlier numbers are shown.
 Ostatni odczyt:|Last read:
 Licznik działa od:|Counter running since:
+Liczba zmian na liście|Changes on the list
+Okres|Period
+Numery zmian|Change numbers
+Lista zawiera tylko najnowsze zmiany, starsze są z niej usuwane.|The list holds only the most recent changes; older ones are removed.
