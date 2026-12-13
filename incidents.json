@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-13T15:10:00Z",
+  "updated": "2026-12-13T17:10:00Z",
   "incidents": [
     {
       "ids": [
@@ -47,21 +47,22 @@
       "ids": [
         "PL1589395"
       ],
-      "title": "Planner: problemy z dostępem do funkcji w wielu usługach Microsoft 365, stan „Obniżenie wydajności usługi”",
-      "title_en": "Planner: issues accessing features across multiple Microsoft 365 services, state “Service degradation”",
+      "title": "Planner: problemy z dostępem do funkcji w wielu usługach Microsoft 365, stan „Usługa została przywrócona”",
+      "title_en": "Planner: issues accessing features across multiple Microsoft 365 services, state “Service restored”",
       "start": "2026-12-12T12:47:00Z",
-      "duration": "trwa",
-      "duration_en": "ongoing",
+      "duration": "około 26 godzin 13 minut (12-12-2026 12:47 UTC do 13-12-2026 15:00 UTC)",
+      "duration_en": "about 26 hours 13 minutes (12-12-2026 12:47 UTC to 13-12-2026 15:00 UTC)",
       "services": [
         "Planner"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie PL1589395, sklasyfikowane jako porada (advisory). Funkcje Microsoft Planner mogły być częściowo lub całkowicie niedostępne w przeglądarce, Microsoft Teams, Outlook, Microsoft 365 Copilot i aplikacjach mobilnych. Żądania przez interfejsy Microsoft Graph mogły kończyć się błędem. Microsoft zakończył wdrażanie działań naprawczych i według komunikatu zdecydowana większość klientów nie odczuwa już skutków. Łagodzenie jest nadal wdrażane w niewielkiej części środowiska, która pozostaje dotknięta. Następna aktualizacja: 13-12-2026 o 16:30 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 14:28 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report PL1589395, classified as an advisory. Microsoft Planner features may have been partially or completely unavailable in the web, Microsoft Teams, Outlook, Microsoft 365 Copilot and mobile apps. Requests through Microsoft Graph APIs may have failed. Microsoft completed deploying remediation actions and, according to the message, the vast majority of customers are no longer impacted. Mitigation is still being deployed to a small part of the environment that remains impacted. Next update: 13-12-2026 at 16:30 UTC. End time: not stated in the sources. Last update of the report: 13-12-2026 at 14:28 UTC. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft zakończył zgłoszenie PL1589395, sklasyfikowane jako porada (advisory). Funkcje Microsoft Planner mogły być częściowo lub całkowicie niedostępne w przeglądarce, Microsoft Teams, Outlook, Microsoft 365 Copilot i aplikacjach mobilnych. Żądania przez interfejsy Microsoft Graph mogły kończyć się błędem. Po zakończeniu dodatkowego wdrażania działań naprawczych i okresie obserwacji Microsoft uznał problem za rozwiązany. Czas zakończenia: 13-12-2026 o 15:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft closed report PL1589395, classified as an advisory. Microsoft Planner features may have been partially or completely unavailable in the web, Microsoft Teams, Outlook, Microsoft 365 Copilot and mobile apps. Requests through Microsoft Graph APIs may have failed. After completing the additional deployment of remediation actions and a period of monitoring, Microsoft determined the issue was resolved. End time: 13-12-2026 at 15:00 UTC. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
       "own_probes": "Własne pomiary nie wykazały odchyleń.",
-      "own_probes_en": "Own measurements showed no deviations."
+      "own_probes_en": "Own measurements showed no deviations.",
+      "end": "2026-12-13T15:00:00Z"
     },
     {
       "ids": [
