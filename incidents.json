@@ -1,7 +1,27 @@
 {
   "schema": 1,
-  "updated": "2026-12-13T21:10:00Z",
+  "updated": "2026-12-13T22:10:00Z",
   "incidents": [
+    {
+      "ids": [
+        "MO1590653"
+      ],
+      "title": "Microsoft 365 suite: błędy w funkcjach wielu usług Microsoft 365, stan „Obniżenie wydajności usługi”",
+      "title_en": "Microsoft 365 suite: failures in features of multiple Microsoft 365 services, state “Service degradation”",
+      "start": "2026-12-13T18:30:00Z",
+      "duration": "trwa",
+      "duration_en": "ongoing",
+      "services": [
+        "Microsoft 365 suite"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie MO1590653, sklasyfikowane jako porada (advisory). Użytkownicy mogą doświadczać błędów w funkcjach wielu usług Microsoft 365. Microsoft analizuje wycinek infrastruktury usług Azure, aby wskazać źródło problemu i ustalić dalsze kroki naprawcze. Następna aktualizacja: 13-12-2026 o 23:00 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 21:56 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report MO1590653, classified as an advisory. Users may experience failures in features of multiple Microsoft 365 services. Microsoft is analyzing a subset of Azure service infrastructure to identify the source of the problem and determine further remediation steps. Next update: 13-12-2026 at 23:00 UTC. End time: not stated in the sources. Last update of the report: 13-12-2026 at 21:56 UTC. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów w 748 od 13-12-2026 18:30 UTC do 13-12-2026 22:08 UTC).",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 748 from 13-12-2026 18:30 UTC to 13-12-2026 22:08 UTC)."
+    },
     {
       "ids": [
         "EX1589662"
