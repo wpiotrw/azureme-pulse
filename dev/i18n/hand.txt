@@ -762,3 +762,32 @@ Przepływ i poświata w kolorze pomarańczowym.|Flow and glow shown in orange.
 Przepływ i poświata w kolorze czerwonym.|Flow and glow shown in red.
 Przepływ w kolorze niebieskim.|Flow shown in blue.
 Portal zlicza odwiedziny bez plików cookie (GoatCounter).|The portal counts visits without cookies (GoatCounter).
+Odwiedziny|Visits
+Odwiedziny portalu|Portal visits
+Liczba odwiedzin tej strony w ostatnich 30 dniach oraz kraje, z których przychodzą odwiedzający. Licznik nie używa plików cookie.|Number of visits to this site in the last 30 days and the countries visitors come from. The counter does not use cookies.
+Licznik nie przekazał jeszcze danych o odwiedzinach.|The counter has not returned any visit data yet.
+Odwiedziny dziennie|Visits per day
+odwiedziny dziennie|visits per day
+linia trendu|trend line
+Linia trendu pojawi się po 3 dniach zbierania danych.|The trend line appears after 3 days of data collection.
+Kraje odwiedzających|Visitor countries
+Kraj|Country
+Odwiedziny z 30 dni|Visits, 30 days
+Udział|Share
+Ostatnie 7 dni|Last 7 days
+Poprzednie 7 dni|Previous 7 days
+Trend|Trend
+Licznik nie zlicza wejść automatów ani przeglądarek, które blokują skrypty statystyk, więc rzeczywista liczba odwiedzin jest wyższa. Ta sama osoba jest liczona jeden raz w ciągu 8 godzin. Portal odczytuje sumy raz na godzinę.|The counter does not count bots or browsers that block statistics scripts, so the real number of visits is higher. The same person is counted once within 8 hours. The portal reads the totals once an hour.
+odwiedzin w ostatnich 30 dniach|visits in the last 30 days
+w ostatnich 7 dniach|in the last 7 days
+w poprzednich 7 dniach|in the previous 7 days
+liczba krajów|number of countries
+wzrost|increase
+spadek|decrease
+bez zmian|no change
+kraj nieustalony|country not determined
+Pozostałe kraje|Other countries
+Licznik nie rozpoznał jeszcze żadnego kraju.|The counter has not identified any country yet.
+Ostatni odczyt licznika nie powiódł się. Widoczne są wcześniejsze liczby.|The last counter read failed. Earlier numbers are shown.
+Ostatni odczyt:|Last read:
+Licznik działa od:|Counter running since:

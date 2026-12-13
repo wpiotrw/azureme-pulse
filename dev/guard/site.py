@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else "https://pulse.azureme.pl/"
 LIVE = os.environ.get("LIVE", "")
 CHROME = os.environ.get("CHROME", "/usr/bin/google-chrome")
-VIEWS = ["", "incydenty", "sygnaly", "uslugi", "regiony", "tenanty", "pomiary", "telemetria", "microsoft", "model", "slownik"]
+VIEWS = ["", "incydenty", "sygnaly", "uslugi", "regiony", "tenanty", "pomiary", "telemetria", "odwiedziny", "microsoft", "model", "slownik"]
 JUNK = re.compile(r"\bundefined\b|\bNaN\b|\[object Object\]|Invalid Date")
 # Wpis słownika tłumaczeń widoczny w tekście strony: „polski tekst|English text”.
 LEAK = re.compile(r"[a-ząćęłńóśźż]\|[A-Za-z]")
