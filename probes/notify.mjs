@@ -717,17 +717,20 @@ export function buildConfigMail(st, config, now = Date.now()) {
   return { subject: `[AzureMe Pulse] ${eventSubject(e0)}${config.length > 1 ? ` (+${config.length - 1})` : ''}`, html: h };
 }
 
+// Powitanie nowego adresata: bez odnośników i bez adresu portalu (pierwsza wiadomość od nieznanego nadawcy jest oceniana przez filtry najsurowiej).
 export function buildWelcome(st, now = Date.now()) {
   const F = 'font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif';
   const li = (t) => `<li style="margin:0 0 6px">${t}</li>`;
   const html = `<div style="${F};font-size:15px;line-height:1.55;color:#0f172a;max-width:640px"><div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:#0b63ce">AZUREME PULSE</div>`
-    + `<h1 style="font-size:20px;margin:6px 0 12px">Ten adres został dodany do powiadomień portalu AzureMe Pulse</h1>`
-    + `<p style="margin:0 0 10px">Portal ${`<a href="${SITE}" style="color:#0b63ce">${SITE.replace(/^https:\/\/|\/$/g, '')}</a>`} obserwuje stan usług Microsoft 365 i Azure. Od tej chwili na ten adres przychodzą:</p>`
+    + `<h1 style="font-size:20px;margin:6px 0 12px">Powiadomienia o stanie usług Microsoft 365 i Azure</h1>`
+    + `<p style="margin:0 0 10px">Administrator portalu AzureMe Pulse dopisał Cię do listy odbiorców powiadomień. Portal obserwuje stan usług Microsoft 365 i Azure.</p>`
+    + `<p style="margin:0 0 6px">Będziesz otrzymywać:</p>`
     + `<ul style="margin:0 0 12px;padding-left:20px">${li('wiadomość o nowym incydencie Microsoft, o jego aktualizacji i o zamknięciu,')}${li('wiadomość, gdy sonda portalu przestaje otrzymywać odpowiedź,')}${li('raport dobowy, raz dziennie.')}</ul>`
     + `<p style="margin:0 0 10px">Każda wiadomość zaczyna się od ramki „Powód powiadomienia”, która mówi, co się zmieniło. Wiadomości nie zawierają identyfikatorów tenantów ani adresów skrzynek.</p>`
-    + `<p style="margin:0 0 10px">Wiadomość wysłano automatycznie, jeden raz. Usunięcie adresu z powiadomień wykonuje właściciel portalu.</p>`
+    + `<p style="margin:0 0 10px">Ta wiadomość nie wymaga żadnego działania. Nie zawiera odnośników ani załączników.</p>`
+    + `<p style="margin:0 0 10px">Rezygnacja: napisz do osoby, która Cię dopisała.</p>`
     + `<p style="margin:14px 0 0;font-size:12.5px;color:#64748b">Wysłano ${warsawFull(new Date(now).toISOString())}.</p></div>`;
-  return { subject: '[AzureMe Pulse] Adres dodany do powiadomień portalu', html };
+  return { subject: '[AzureMe Pulse] Powiadomienia o stanie usług Microsoft: pierwsza wiadomość', html };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

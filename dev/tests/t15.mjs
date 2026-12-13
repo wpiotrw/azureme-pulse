@@ -67,7 +67,8 @@ const r = trackTenants(prev, next, [...base, third], T); next.tenantLog = r.log;
   const s2 = await N.notify(N1, later, T + 300000, f);
   assert.equal(sent.length, 2); const adm = sent.find((m) => m.to[0] === 'a@x.example'); const wel = sent.find((m) => m.to[0] === 'nowy@y.example');
   assert.ok(adm && /zmiana listy adresatów powiadomień \(dodano: 1, usunięto: 0\)/.test(adm.subject) && adm.html.includes('no…@y.example') && !adm.html.includes('nowy@y.example'));
-  assert.ok(wel && wel.to.length === 1 && /Adres dodany do powiadomień/.test(wel.subject));
+  assert.ok(wel && wel.to.length === 1 && /pierwsza wiadomość/.test(wel.subject));
+  assert.ok(!/href=|https?:|www\.|azureme\.pl|<a[\s>]|<img/i.test(wel.html), 'powitanie bez odnośników, obrazów i adresu portalu'); assert.ok(wel.html.includes('dopisał Cię') && wel.html.includes('Będziesz otrzymywać'));
   if (process.env.MAIL_OUT) { writeFileSync(process.env.MAIL_OUT.replace('.html', '_adresaci.html'), adm.html); writeFileSync(process.env.MAIL_OUT.replace('.html', '_powitanie.html'), wel.html); }
   sent.length = 0; const L2 = clone(later); L2.notify = s2; const l3 = clone(later); l3.generated = new Date(T + 600000).toISOString(); await N.notify(L2, l3, T + 600000, f); assert.equal(sent.length, 0, 'bez powtórki');
   // usunięty adresat
