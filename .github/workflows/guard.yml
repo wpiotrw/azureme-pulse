@@ -64,6 +64,8 @@ jobs:
           echo "nieudane przebiegi Probes w ostatnich 12: ${failed}"
           if [ "${failed:-0}" -ge 4 ]; then printf 'przebiegi-nieudane\tcrit\tnieudane przebiegi Probes: %s z ostatnich 12\n' "$failed" >> anomalies.tsv; fi
       - name: Site in a browser
+        env:
+          VERBOSE: "1"
         run: |
           pip install --quiet playwright
           python3 dev/guard/site.py https://pulse.azureme.pl/ >> anomalies.tsv || printf 'straznik-strony\twarn\tkontrola strony w przeglądarce zakończyła się błędem\n' >> anomalies.tsv

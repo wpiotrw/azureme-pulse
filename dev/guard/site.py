@@ -70,7 +70,7 @@ with sync_playwright() as p:
         if pg.evaluate("window.__csp") > 0:
             add("strona-csp", "warn", "naruszenia polityki CSP (%s): %d" % (lang, pg.evaluate("window.__csp")))
         if os.environ.get("VERBOSE"):
-            sys.stderr.write("%s: klatki %.0f, globus %s, błędy %s, konsola %s\n" % (lang, fps, filled, errs[:2], cons[:3]))
+            sys.stderr.write("%s: klatki %.0f, globus %s, błędy %s, konsola %s\n" % (lang, fps, filled, [e[:160] for e in errs[:2]], [c[:160] for c in cons[:3]]))
         pg.close()
     b.close()
 for o in out:
