@@ -1,0 +1,77 @@
+"""AzureMe Pulse: strażnik strony. Otwiera portal w przeglądarce i szuka błędów widocznych dla użytkownika.
+
+Użycie: python3 dev/guard/site.py [adres]   (domyślnie https://pulse.azureme.pl/)
+Zmienna LIVE wskazuje plik danych podstawiany zamiast danych z sieci (test lokalny).
+Wynik: wiersze „id<TAB>poziom<TAB>opis”; brak wierszy oznacza brak uwag. Opis zawiera tylko nazwę widoku i liczby.
+"""
+import os, re, sys
+from playwright.sync_api import sync_playwright
+
+URL = sys.argv[1] if len(sys.argv) > 1 else "https://pulse.azureme.pl/"
+LIVE = os.environ.get("LIVE", "")
+CHROME = os.environ.get("CHROME", "/usr/bin/google-chrome")
+VIEWS = ["", "incydenty", "sygnaly", "uslugi", "regiony", "tenanty", "pomiary", "telemetria", "microsoft", "model", "slownik"]
+JUNK = re.compile(r"\bundefined\b|\bNaN\b|\[object Object\]|Invalid Date")
+# Wpis słownika tłumaczeń widoczny w tekście strony: „polski tekst|English text”.
+LEAK = re.compile(r"[a-ząćęłńóśźż]\|[A-Za-z]")
+out = []
+
+
+def add(i, sev, text):
+    if not any(o[0] == i for o in out):
+        out.append((i, sev, text))
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
+    for lang in ("pl", "en"):
+        errs, cons = [], []
+        pg = b.new_page(viewport={"width": 1366, "height": 850})
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.on("console", lambda m: cons.append(m.text) if m.type == "error" else None)
+        if LIVE:
+            body = open(LIVE, encoding="utf-8").read()
+            pg.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(status=200, content_type="text/plain", body=body if "status.json" in r.request.url else '{"schema":1,"cases":[]}', headers={"access-control-allow-origin": "*"}))
+        pg.add_init_script("try{localStorage.setItem('pulse-lang','%s')}catch(e){};window.__csp=0;document.addEventListener('securitypolicyviolation',function(){window.__csp++});window.__f=0;(function l(){window.__f++;requestAnimationFrame(l)})();" % lang)
+        try:
+            pg.goto(URL, wait_until="load", timeout=45000)
+        except Exception:
+            add("strona-nie-otwiera-sie", "crit", "portal nie otworzył się w 45 sekund")
+            pg.close()
+            continue
+        pg.wait_for_timeout(5000)
+        f0 = pg.evaluate("window.__f")
+        pg.wait_for_timeout(2000)
+        fps = (pg.evaluate("window.__f") - f0) / 2
+        if fps < 8:
+            add("strona-wolna", "warn", "strona główna rysuje mniej niż 8 klatek na sekundę (%.0f) w przeglądarce testowej" % fps)
+        filled = pg.evaluate("(()=>{const c=document.getElementById('globe');if(!c||!c.width)return -1;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=40)if(d[i])n++;return n})()")
+        if filled == -1 or filled < 500:
+            add("strona-globus", "warn", "płótno globusa jest puste albo go nie ma")
+        if not pg.evaluate("!!(document.body.innerText||'').match(/\\d{1,2}:\\d{2}/)"):
+            add("strona-bez-danych", "crit", "strona główna nie pokazuje żadnej godziny: dane prawdopodobnie się nie wczytały")
+        for v in VIEWS:
+            pg.evaluate("h=>{location.hash='#/'+h}", v)
+            pg.wait_for_timeout(700)
+            t = pg.evaluate("document.body.innerText||''")
+            name = v or "przeglad"
+            if len(t) < 300:
+                add("strona-pusty-widok", "crit", "widok „%s” (%s) jest prawie pusty" % (name, lang))
+            n = len(JUNK.findall(t))
+            if n:
+                add("strona-tekst", "warn", "widok „%s” (%s) pokazuje „undefined”, „NaN” albo podobne wartości: %d" % (name, lang, n))
+            n = len(LEAK.findall(t))
+            if n:
+                add("strona-slownik", "warn", "widok „%s” (%s) pokazuje surowy wpis słownika tłumaczeń: %d" % (name, lang, n))
+        if errs:
+            add("strona-blad-skryptu", "crit", "błędy skryptu na stronie (%s): %d" % (lang, len(errs)))
+        if len(cons) > 0:
+            add("strona-konsola", "warn", "błędy w konsoli przeglądarki (%s): %d" % (lang, len(cons)))
+        if pg.evaluate("window.__csp") > 0:
+            add("strona-csp", "warn", "naruszenia polityki CSP (%s): %d" % (lang, pg.evaluate("window.__csp")))
+        if os.environ.get("VERBOSE"):
+            sys.stderr.write("%s: klatki %.0f, globus %s, błędy %s, konsola %s\n" % (lang, fps, filled, errs[:2], cons[:3]))
+        pg.close()
+    b.close()
+for o in out:
+    print("\t".join(o))

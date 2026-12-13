@@ -1,6 +1,7 @@
 // AzureMe Pulse: unauthenticated HTTP reachability probes for public Microsoft endpoints.
 // Usage: node probes/probe.mjs <previous status.json> <output status.json>
 import { readFileSync, writeFileSync } from 'node:fs';
+import { runGuard } from './guard.mjs';
 import { readServiceHealth, configSummary, configLine } from './health.mjs';
 import { readAzureStatus } from './azure.mjs';
 import { notify, diffEvents, trackRestored, trackLinks } from './notify.mjs';
@@ -178,5 +179,9 @@ if (prevPath && outPath) {
   next.restored = trackRestored(prev, next);
   next.links = trackLinks(prev, next);
   next.notify = await notify(prev, next);
+  // Strażnik: reguły wykrywające błędy portalu w danych i w wiadomości. Wynik czyta krok „Strażnik” w probes.yml.
+  next.guard = runGuard(prev, next);
+  for (const g of next.guard.items) console.log(`GUARD ${g.sev} ${g.id}: ${g.text}`);
+  if (!next.guard.items.length) console.log('OK   strażnik: bez uwag');
   writeFileSync(outPath, JSON.stringify(next));
 }

@@ -11,6 +11,7 @@ const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 import { githubOidcToken, graphToken } from './health.mjs';
 import { geoText } from './geo.mjs';
 import { byRegion, byService } from './azstatus.mjs';
+import { lintMail } from './guard.mjs';
 import { reach as tenantReach } from './tenantloc.mjs';
 
 const SITE = 'https://pulse.azureme.pl/';
@@ -736,6 +737,8 @@ const retryUnitMs = () => Number(process.env.PULSE_RETRY_UNIT_MS ?? 1000);
 
 export async function notify(prev, next, now = Date.now(), fetchImpl = fetch) {
   const state = { ...(prev.notify || {}) };
+  // Wynik kontroli wiadomości (strażnik) dotyczy tylko bieżącego przebiegu.
+  delete state.guard;
   let cfg;
   try { cfg = JSON.parse(process.env.PULSE_NOTIFY || 'null'); } catch { console.log('notify: PULSE_NOTIFY nie jest poprawnym JSON'); return state; }
   const to = [].concat(cfg?.to || []).filter(validAddr);
@@ -781,7 +784,11 @@ export async function notify(prev, next, now = Date.now(), fetchImpl = fetch) {
       return { ok, total: uniq.length };
     };
     if (events.length || daily) {
-      const res = await send(buildMail(next, events, daily, now), to);
+      const mail = buildMail(next, events, daily, now);
+      // Strażnik: wiadomość wychodzi także wtedy, gdy wygląda podejrzanie; anomalia trafia do zgłoszenia.
+      try { const g = lintMail(mail, events.length); if (g.length) { state.guard = g; console.log(`notify: strażnik zgłasza uwagi do wiadomości: ${g.map((x) => x.id).join(', ')}`); } } catch { /* kontrola nie może zatrzymać wysyłki */ }
+      const res = await send(mail, to);
+      if (res.ok < res.total) state.sendError = `część wiadomości nie wyszła: ${res.total - res.ok} z ${res.total}`; else delete state.sendError;
       console.log(`notify: wysłano (${events.map((e) => e.type).join(', ') || 'bez zdarzeń'}${daily ? ', raport dobowy' : ''}), osobnych wiadomości: ${res.ok} z ${res.total}`);
       if (daily) state.lastDaily = daily;
     }
@@ -796,6 +803,8 @@ export async function notify(prev, next, now = Date.now(), fetchImpl = fetch) {
   } catch (e) {
     // The address must not reach the log, so only the message of the error is printed.
     console.log(`notify: błąd wysyłki: ${String(e.message || e).slice(0, 160)}`);
+    // Do danych publicznych trafia tylko kod odpowiedzi, bez treści błędu.
+    state.sendError = (String(e.message || e).match(/HTTP \d{3}/) || ['błąd bez kodu odpowiedzi'])[0];
   }
   return state;
 }

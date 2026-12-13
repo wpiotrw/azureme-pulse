@@ -13,6 +13,7 @@ on:
 permissions:
   contents: write
   id-token: write
+  issues: write
 
 concurrency:
   group: probes
@@ -44,6 +45,19 @@ jobs:
         run: |
           node --version
           node probes/probe.mjs out/prev.json out/status.json out/prev-cases.json out/cases.json
+
+      # Strażnik: anomalie wykryte przez reguły (pole guard w status.json) stają się zgłoszeniami z etykietą „straznik”.
+      # Krok nie może zatrzymać publikacji danych.
+      - name: Guard
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          test -s out/status.json || exit 0
+          node probes/guard.mjs out/status.json | while IFS=$'\t' read -r id sev text; do
+            [ -n "$id" ] && bash .github/guard-issue.sh "$id" "$sev" "$text" "dane i wiadomość przebiegu Probes"
+          done
 
       - name: Publish results to the data branch
         env:

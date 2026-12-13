@@ -1,0 +1,79 @@
+name: Guard
+
+# Strażnik: testy kodu przy każdej zmianie oraz co godzinę kontrola strony w przeglądarce, świeżości danych i przebiegów Probes.
+# Wykryta anomalia staje się zgłoszeniem (Issue) z etykietą „straznik”. Reguły dotyczące danych jednego przebiegu działają w probes.yml.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 * * * *"
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+concurrency:
+  group: guard-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and tests
+        id: tests
+        run: |
+          node --version
+          python3 dev/build.py
+          node --check dev/.out/p.js
+          for f in probes/*.mjs; do node --check "$f"; done
+          cd dev/tests
+          for t in t4 t5 t6 t7 t8 t9 t10 t11 t12 t13 t14 t15 t16; do
+            echo "== $t"; node "$t.mjs" | tail -1
+          done
+      - name: Report
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/guard-issue.sh "testy-kodu" "crit" "budowanie albo testy nie przechodzą po zmianie w gałęzi main" "testy w GitHub Actions"
+
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Data freshness and Probes runs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          : > anomalies.tsv
+          if curl -fsS --max-time 30 "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/data/status.json" -o status.json; then
+            age=$(node -e 'const d=JSON.parse(require("fs").readFileSync("status.json","utf8"));console.log(Math.round((Date.now()-Date.parse(d.generated))/60000))' 2>/dev/null || echo 9999)
+            echo "wiek danych: ${age} min"
+            if [ "$age" -gt 30 ]; then printf 'dane-nieswieze\tcrit\tdane portalu mają %s minut (przebieg Probes powinien zapisywać je co 5 minut)\n' "$age" >> anomalies.tsv; fi
+            node probes/guard.mjs status.json >> anomalies.tsv || true
+          else
+            printf 'dane-niedostepne\tcrit\tnie udało się pobrać status.json z gałęzi data\n' >> anomalies.tsv
+          fi
+          failed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow probes.yml --limit 12 --json conclusion -q '[.[] | select(.conclusion=="failure" or .conclusion=="timed_out")] | length' 2>/dev/null || echo 0)
+          echo "nieudane przebiegi Probes w ostatnich 12: ${failed}"
+          if [ "${failed:-0}" -ge 4 ]; then printf 'przebiegi-nieudane\tcrit\tnieudane przebiegi Probes: %s z ostatnich 12\n' "$failed" >> anomalies.tsv; fi
+      - name: Site in a browser
+        run: |
+          pip install --quiet playwright
+          python3 dev/guard/site.py https://pulse.azureme.pl/ >> anomalies.tsv || printf 'straznik-strony\twarn\tkontrola strony w przeglądarce zakończyła się błędem\n' >> anomalies.tsv
+      - name: Report
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          test -s anomalies.tsv || { echo "strażnik: bez uwag"; exit 0; }
+          cat anomalies.tsv
+          sort -u -t "$(printf '\t')" -k1,1 anomalies.tsv | while IFS=$'\t' read -r id sev text; do
+            [ -n "$id" ] && bash .github/guard-issue.sh "$id" "$sev" "$text" "kontrola godzinowa (strona, dane, przebiegi)"
+          done
