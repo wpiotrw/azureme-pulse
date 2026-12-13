@@ -29,6 +29,8 @@ with sync_playwright() as p:
         pg = b.new_page(viewport={"width": 1366, "height": 850})
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.on("console", lambda m: cons.append(m.text) if m.type == "error" else None)
+        # Adres zasobu z odpowiedzią 404 trafia tylko do dziennika kontroli (ścieżka bez parametrów).
+        pg.on("response", lambda r: sys.stderr.write("404: %s\n" % r.url.split("?")[0][:160]) if r.status == 404 and os.environ.get("VERBOSE") else None)
         if LIVE:
             body = open(LIVE, encoding="utf-8").read()
             pg.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(status=200, content_type="text/plain", body=body if "status.json" in r.request.url else '{"schema":1,"cases":[]}', headers={"access-control-allow-origin": "*"}))
