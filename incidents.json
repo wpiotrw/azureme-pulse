@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-13T06:10:00Z",
+ "updated": "2026-12-13T07:10:00Z",
  "incidents": [
   {
    "ids": [
@@ -35,8 +35,8 @@
    "services": [
     "Planner"
    ],
-   "summary": "Microsoft prowadzi zgłoszenie PL1589395, sklasyfikowane jako porada (advisory). Funkcje Microsoft Planner mogą być częściowo lub całkowicie niedostępne w przeglądarce, Microsoft Teams, Outlook, Microsoft 365 Copilot i aplikacjach mobilnych. Żądania przez interfejsy Microsoft Graph mogą kończyć się błędem. Microsoft potwierdził, że działania naprawcze zostały wdrożone w około 83 procentach dotkniętego środowiska. Użytkownicy zaczną odczuwać poprawę po zakończeniu wdrożeń. Microsoft monitoruje usługę. Następna aktualizacja: 13-12-2026 o 07:00 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 04:23 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report PL1589395, classified as an advisory. Microsoft Planner features may be partially or completely unavailable in the web, Microsoft Teams, Outlook, Microsoft 365 Copilot and mobile apps. Requests through Microsoft Graph APIs may fail. Microsoft confirmed that remediation actions have been deployed to approximately 83 percent of the affected environment. Users will begin to experience relief as the deployments complete. Microsoft is monitoring the service. Next update: 13-12-2026 at 07:00 UTC. End time: not stated in the sources. Last update of the report: 13-12-2026 at 04:23 UTC. Number of affected people: not stated in the sources.",
+   "summary": "Microsoft prowadzi zgłoszenie PL1589395, sklasyfikowane jako porada (advisory). Funkcje Microsoft Planner mogą być częściowo lub całkowicie niedostępne w przeglądarce, Microsoft Teams, Outlook, Microsoft 365 Copilot i aplikacjach mobilnych. Żądania przez interfejsy Microsoft Graph mogą kończyć się błędem. Działania naprawcze są nadal wdrażane w pozostałej części dotkniętego środowiska, a Microsoft monitoruje postęp i ustala przewidywany czas zakończenia. Następna aktualizacja: 13-12-2026 o 12:00 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 06:47 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+   "summary_en": "Microsoft is handling report PL1589395, classified as an advisory. Microsoft Planner features may be partially or completely unavailable in the web, Microsoft Teams, Outlook, Microsoft 365 Copilot and mobile apps. Requests through Microsoft Graph APIs may fail. Remediation actions are still being deployed to the remaining part of the affected environment, and Microsoft is monitoring progress and working to determine an estimated completion time. Next update: 13-12-2026 at 12:00 UTC. End time: not stated in the sources. Last update of the report: 13-12-2026 at 06:47 UTC. Number of affected people: not stated in the sources.",
    "sources": [
     "https://pulse.azureme.pl/#pomiary"
    ],
@@ -55,8 +55,8 @@
    "services": [
     "Microsoft 365 suite"
    ],
-   "summary": "Microsoft prowadzi zgłoszenie MO1589093, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie móc korzystać z niektórych funkcji edukacyjnych w Teams i OneNote, na przykład z zadań (Assignments) i notesów zajęć (Class Notebooks). Microsoft potwierdził, że działania naprawcze są skutecznie wdrażane w dotkniętym środowisku, i monitoruje telemetrię usługi. Czas zakończenia: nie podano w źródłach. Następna aktualizacja zapowiedziana na 13-12-2026 o 07:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report MO1589093, classified as an advisory. Users may be unable to use some education features in Teams and OneNote, such as Assignments and Class Notebooks. Microsoft confirmed that remediation actions are being successfully deployed across the affected environment and is monitoring service telemetry. Completion time: not stated in the sources. The next update is announced for 13-12-2026 at 07:00 UTC. Number of affected people: not stated in the sources.",
+   "summary": "Microsoft prowadzi zgłoszenie MO1589093, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie móc korzystać z niektórych funkcji edukacyjnych w Teams i OneNote, na przykład z zadań (Assignments) i notesów zajęć (Class Notebooks). Microsoft potwierdził, że działania naprawcze zostały wdrożone w około 60 procentach dotkniętego środowiska. Użytkownicy odczują poprawę dopiero po zakończeniu wdrożeń. Czas zakończenia: nie podano w źródłach. Następna aktualizacja: 13-12-2026 o 11:00 UTC. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 06:53 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+   "summary_en": "Microsoft is handling report MO1589093, classified as an advisory. Users may be unable to use some education features in Teams and OneNote, such as Assignments and Class Notebooks. Microsoft confirmed that remediation actions have been deployed to approximately 60 percent of the affected environment. Users will experience relief only after the deployments complete. Completion time: not stated in the sources. Next update: 13-12-2026 at 11:00 UTC. Last update of the report: 13-12-2026 at 06:53 UTC. Number of affected people: not stated in the sources.",
    "sources": [
     "https://pulse.azureme.pl/#pomiary"
    ],
