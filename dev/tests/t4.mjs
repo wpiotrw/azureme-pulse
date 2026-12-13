@@ -29,4 +29,11 @@ delete process.env.PULSE_NOTIFY; assert.deepEqual(await notify({notify:{lastDail
 // merge keeps azure + notify
 const mg = merge({ ...base, azure:{ok:true,items:[{title:'a'}],build:null}, notify:{lastDaily:'d'} }, {entra:{ok:true,ms:1,code:200}}, Date.now(), null, {ok:false,items:[],error:'HTTP 500'});
 assert.equal(mg.azure.items.length,1); assert.equal(mg.azure.lastError,'HTTP 500'); assert.equal(mg.notify.lastDaily,'d');
+// numery zmian: stałe, rosnące; wpisy sprzed numeracji od najstarszego; nowe po nich; kolejny przebieg nie zmienia nadanych
+{ const { numberEvents } = await import('../../probes/notify.mjs');
+  const r1 = numberEvents([{ title: 'n2' }, { title: 'n1' }], [{ title: 'o3' }, { title: 'o2' }, { title: 'o1' }], undefined);
+  assert.deepEqual(r1.events.map((e) => e.title + e.n), ['n25', 'n14', 'o33', 'o22', 'o11']); assert.equal(r1.seq, 5);
+  const r2 = numberEvents([{ title: 'x' }], r1.events.slice(0, 3), r1.seq); assert.deepEqual(r2.events.map((e) => e.n), [6, 5, 4, 3]); assert.equal(r2.seq, 6);
+  const r3 = numberEvents([], r2.events, r2.seq); assert.deepEqual(r3.events.map((e) => e.n), [6, 5, 4, 3]); assert.equal(r3.seq, 6);
+  const r4 = numberEvents([{ title: 'y' }], [{ title: 'a', n: 40 }], 2); assert.deepEqual(r4.events.map((e) => e.n), [41, 40]); }
 console.log('ALL TESTS PASSED', metrics(base).length, 'groups');

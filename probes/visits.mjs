@@ -1,7 +1,7 @@
 // Odwiedziny portalu: sumy z licznika (GoatCounter, bez plików cookie). Do danych trafiają wyłącznie liczby:
 // odwiedziny na dzień i na kraj. Klucz odczytu jest w zmiennej PULSE_GOATCOUNTER i nie pojawia się w dzienniku.
 const BASE = 'https://azuremepulse.goatcounter.com/api/v0';
-export const VISITS_EVERY_MIN = 60;   // odczyt najwyżej raz na godzinę
+export const VISITS_EVERY_MIN = 15;   // odczyt najwyżej raz na kwadrans (4 żądania)
 export const VISITS_RETRY_MIN = 15;  // po błędzie ponowienie po kwadransie
 export const VISITS_DAYS = 30;        // zakres linii trendu
 export const VISITS_TOP = 25;         // najwyżej tyle krajów w danych

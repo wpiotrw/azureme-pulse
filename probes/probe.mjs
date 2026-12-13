@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { runGuard } from './guard.mjs';
 import { readServiceHealth, configSummary, configLine } from './health.mjs';
 import { readAzureStatus } from './azure.mjs';
-import { notify, diffEvents, trackRestored, trackLinks } from './notify.mjs';
+import { notify, diffEvents, trackRestored, trackLinks, numberEvents } from './notify.mjs';
 import { probeRegions } from './regions.mjs';
 import { readPublicStatus } from './mscloud.mjs';
 import { readAzureHealth } from './azurehealth.mjs';
@@ -150,7 +150,8 @@ if (prevPath && outPath) {
   // Change log shown on the page: state changes detected between this run and the previous one, newest first.
   const hasPrev = Array.isArray(prev.samples) && prev.samples.length > 0;
   const fresh = hasPrev ? [...diffEvents(prev, next), ...signalEvents(prev.signals, next.signals)].map((e) => ({ t: next.generated, sev: e.sev, kind: e.kind, title: String(e.title).slice(0, 200), text: String(e.text || '').slice(0, 300) })) : [];
-  next.events = [...fresh, ...(Array.isArray(prev.events) ? prev.events : [])].slice(0, MAX_EVENTS);
+  const numbered = numberEvents(fresh, prev.events, prev.eventSeq);
+  next.events = numbered.events.slice(0, MAX_EVENTS); next.eventSeq = numbered.seq;
   // Incident case files (separate file on the data branch). A failure here must not stop the measurement.
   if (casesPath) {
     try {

@@ -34,9 +34,9 @@ assert.deepEqual(v.countries, [{ cc: 'PL', name: 'Poland', n: 9, w: 7, p: 0 }, {
 assert.equal(v.countriesAll, 3); assert.equal(v.rest, 0); assert.ok(!v.err && !JSON.stringify(v).includes('klucz'));
 assert.match(V.visitsLine(v, null), /^OK   odwiedziny: dni 30, kraje 3, z kodem kraju 2$/); assert.ok(!/\b(12|9|8)\b/.test(V.visitsLine(v, null).replace('dni 30', '')), 'dziennik bez liczby odwiedzin');
 
-// 3. Częstotliwość: przed upływem godziny bez żądań; po godzinie nowy odczyt.
-calls.length = 0; assert.equal(await V.readVisits(v, T + 59 * 60000, mk()), v); assert.equal(calls.length, 0); assert.equal(V.visitsLine(v, v), null);
-const v2 = await V.readVisits(v, T + 61 * 60000, mk()); assert.equal(calls.length, 4); assert.notEqual(v2.at, v.at);
+// 3. Częstotliwość: przed upływem odstępu bez żądań; po nim nowy odczyt.
+calls.length = 0; assert.equal(await V.readVisits(v, T + (V.VISITS_EVERY_MIN - 1) * 60000, mk()), v); assert.equal(calls.length, 0); assert.equal(V.visitsLine(v, v), null);
+const v2 = await V.readVisits(v, T + (V.VISITS_EVERY_MIN + 1) * 60000, mk()); assert.equal(calls.length, 4); assert.notEqual(v2.at, v.at);
 
 // 4. Błąd: poprzednie liczby zostają, zapisany tylko kod; ponowienie dopiero po godzinie; po naprawie błąd znika.
 calls.length = 0; const e1 = await V.readVisits(v, T + 61 * 60000, mk({ status: 401 }));

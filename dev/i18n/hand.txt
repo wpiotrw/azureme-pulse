@@ -777,7 +777,7 @@ Udział|Share
 Ostatnie 7 dni|Last 7 days
 Poprzednie 7 dni|Previous 7 days
 Trend|Trend
-Licznik nie zlicza wejść automatów ani przeglądarek, które blokują skrypty statystyk, więc rzeczywista liczba odwiedzin jest wyższa. Ta sama osoba jest liczona jeden raz w ciągu 8 godzin. Portal odczytuje sumy raz na godzinę.|The counter does not count bots or browsers that block statistics scripts, so the real number of visits is higher. The same person is counted once within 8 hours. The portal reads the totals once an hour.
+Licznik nie zlicza wejść automatów ani przeglądarek, które blokują skrypty statystyk, więc rzeczywista liczba odwiedzin jest wyższa. Ta sama osoba jest liczona jeden raz w ciągu 8 godzin. Portal odczytuje sumy co kwadrans.|The counter does not count bots or browsers that block statistics scripts, so the real number of visits is higher. The same person is counted once within 8 hours. The portal reads the totals every quarter of an hour.
 odwiedzin w ostatnich 30 dniach|visits in the last 30 days
 w ostatnich 7 dniach|in the last 7 days
 w poprzednich 7 dniach|in the previous 7 days

@@ -733,6 +733,18 @@ export function buildWelcome(st, now = Date.now()) {
   return { subject: '[AzureMe Pulse] Powiadomienia o stanie usług Microsoft: pierwsza wiadomość', html };
 }
 
+// Numer zmiany w dzienniku zmian portalu: stały, rosnący, nadawany raz. Wpisy sprzed numeracji dostają numery od najstarszego.
+// fresh i old są ułożone od najnowszego; zwraca listę od najnowszego i ostatni nadany numer.
+export function numberEvents(fresh, old, seq) {
+  let n = Number.isInteger(seq) && seq >= 0 ? seq : 0;
+  const o = (Array.isArray(old) ? old : []).map((e) => ({ ...e }));
+  for (const e of o) if (Number.isInteger(e.n) && e.n > n) n = e.n;
+  for (let i = o.length - 1; i >= 0; i--) if (!Number.isInteger(o[i].n)) o[i].n = ++n;
+  const f = (Array.isArray(fresh) ? fresh : []).map((e) => ({ ...e }));
+  for (let i = f.length - 1; i >= 0; i--) f[i].n = ++n;
+  return { events: [...f, ...o], seq: n };
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Odstęp między wiadomościami przy liście dłuższej niż 25 adresów i jednostka oczekiwania po odpowiedzi 429 (zmienne dla testów).
 const sendPauseMs = () => Number(process.env.PULSE_SEND_PAUSE_MS ?? 2100);
