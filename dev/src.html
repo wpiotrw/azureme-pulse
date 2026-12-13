@@ -2537,6 +2537,10 @@ function applyReal(){
   var os=openSplit(r.health),ni=os.inc.length,na=os.adv.length,icr=os.inc.some(function(i){return hst(i.status)[1]==="crit";});
   setK("k-le","Aktywne incydenty Microsoft",String(ni),"porady: "+na);
   TONE=ni?(icr?"crit":"warn"):null;
+  /* Azure: zdarzenia Azure Service Health w subskrypcjach oraz odstępstwa na stronie stanu. Szerokie odstępstwo (co najmniej AZ_WIDE_N regionów) albo aktywne zdarzenie barwi przepływ także bez incydentu Microsoft 365. */
+  var azS=LASTD&&LASTD.azstatus&&LASTD.azstatus.ok?LASTD.azstatus.items.filter(function(i){return i.level!=="info";}):[],azRg={},azCr=azS.some(function(i){return i.level==="crit";});
+  azS.forEach(function(i){azRg[i.zone+"|"+i.region]=1;});var azRn=Object.keys(azRg).length,AZ_WIDE_N=10,azTone=(azH.length||azRn>=AZ_WIDE_N)?(azCr?"crit":"warn"):null;
+  if(!TONE&&azTone)TONE=azTone;
   var gInc=os.inc.filter(function(i){return geoNames(i).length;}),gAll=ni>0&&gInc.length===ni,gNm=[];GEOB=[];GEOM=null;
   gInc.forEach(function(i){i.geo.forEach(function(g){if(g&&g.b&&g.b.length===4&&!GEOB.some(function(o){return o.k===g.k;})){GEOB.push(g);gNm.push(g.n);}});});
   if(gAll&&GEOB.length)GEOM=SITES.map(function(s){return GEOB.some(function(g){return geoHas(g,s.lon,s.lat);})?1:0;});
@@ -2551,8 +2555,10 @@ function applyReal(){
   var ht=$("hl-ten"),tl=tzLogRecent({generated:r.gen,tenantLog:r.tlog},3);ht.hidden=!tl.length;
   if(tl.length){ht.innerHTML='<span class="hgi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V6l8-3v18M12 9l8 3v9M2 21h20M17 3v6M14 6h6"/></svg></span><span class="hgt"><span class="hgl">Zmiana listy monitorowanych tenantów</span>'+tl.slice(0,3).map(function(c){return '<span class="hgn hgu"><b>'+tzLogKind(c)+'</b> <span class="hrt" data-noi18n>'+esc(c.label)+'</span> <span class="hrt" data-noi18n>'+esc(fday(c.t))+'</span></span>';}).join("")+'<span class="hgn hgu"><a href="#/tenanty">Szczegóły w zakładce „Tenanty”</a></span></span>';}
   window.pulseGeo={boxes:GEOB.map(function(g){return g.k;}),regional:!!GEOM,inside:GEOM?SITES.filter(function(s,i){return GEOM[i];}).map(function(s){return s.name;}):[],sites:SITES.length}; // odczyt dla testów w przeglądarce
-  var gs=$("globe-state");gs.hidden=false;gs.className="gstate "+(ni?(icr?"s-crit":"s-warn"):"s-ok");
-  gs.innerHTML='<b class="led '+(ni?(icr?"crit":"warn"):"ok")+'" style="animation:none"></b><span class="gst">'+(ni?"Aktywne incydenty: "+ni+". "+(GEOM?'<span>Obszar wskazany przez Microsoft:</span> '+gNm.map(function(n){return '<b class="gsn">'+esc(n)+'</b>';}).join("; ")+'. <span>Jest zaznaczony na globie i mapie; poza nim przepływ w kolorze niebieskim.</span>':"Przepływ i poświata w kolorze "+(icr?"czerwonym":"pomarańczowym")+"."+(GEOB.length?' <span>Obszar wskazany dla części incydentów:</span> '+gNm.map(function(n){return '<b class="gsn">'+esc(n)+'</b>';}).join("; ")+".":"")):"Brak aktywnych incydentów. Przepływ w kolorze niebieskim.")+"</span>";
+  var azAny=azH.length||azRn,gq=ni?(icr?"crit":"warn"):azAny?(azTone||"warn"):"ok";
+  var azTxt=azAny?(azRn?' <span>Azure, strona stanu: odstępstwo, regiony:</span> <b class="gsn">'+azRn+'</b>.':'')+(azH.length?' <span>Azure Service Health: aktywne zdarzenia:</span> <b class="gsn">'+azH.length+'</b>.':''):"";
+  var gs=$("globe-state");gs.hidden=false;gs.className="gstate s-"+gq;
+  gs.innerHTML='<b class="led '+gq+'" style="animation:none"></b><span class="gst">'+(ni?"Aktywne incydenty: "+ni+". "+(GEOM?'<span>Obszar wskazany przez Microsoft:</span> '+gNm.map(function(n){return '<b class="gsn">'+esc(n)+'</b>';}).join("; ")+'. <span>Jest zaznaczony na globie i mapie; poza nim przepływ w kolorze niebieskim.</span>':"Przepływ i poświata w kolorze "+(icr?"czerwonym":"pomarańczowym")+"."+(GEOB.length?' <span>Obszar wskazany dla części incydentów:</span> '+gNm.map(function(n){return '<b class="gsn">'+esc(n)+'</b>';}).join("; ")+".":""))+azTxt:azAny?'<span>Microsoft 365: brak aktywnych incydentów.</span>'+azTxt+' <span>'+(azTone?(azCr?"Przepływ i poświata w kolorze czerwonym.":"Przepływ i poświata w kolorze pomarańczowym."):"Przepływ w kolorze niebieskim.")+'</span>':"Brak aktywnych incydentów. Przepływ w kolorze niebieskim.")+"</span>";
   $("inc-n").textContent=ni;$("inc-l").textContent=plf(ni,"aktywny incydent","aktywne incydenty","aktywnych incydentów");
   $("adv-n").textContent=na;$("adv-l").textContent=plf(na,"porada","porady","porad");
   $("inc-n").parentNode.style.setProperty("--ic",ni?"var(--crit)":"var(--ok)");$("adv-n").parentNode.style.setProperty("--ic",na?"var(--warn)":"var(--ok)");

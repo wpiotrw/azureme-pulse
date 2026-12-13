@@ -755,3 +755,9 @@ tak|yes
 nie|no
 Microsoft, wstępny raport po zdarzeniu (kopia: next.ink)|Microsoft, preliminary post-incident report (copy: next.ink)
 Wstępny raport po zdarzeniu Microsoft (kopia: next.ink)|Microsoft preliminary post-incident report (copy: next.ink)
+Microsoft 365: brak aktywnych incydentów.|Microsoft 365: no active incidents.
+Azure, strona stanu: odstępstwo, regiony:|Azure status page: deviation, regions:
+Azure Service Health: aktywne zdarzenia:|Azure Service Health: active events:
+Przepływ i poświata w kolorze pomarańczowym.|Flow and glow shown in orange.
+Przepływ i poświata w kolorze czerwonym.|Flow and glow shown in red.
+Przepływ w kolorze niebieskim.|Flow shown in blue.
