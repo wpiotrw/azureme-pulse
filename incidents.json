@@ -1,380 +1,380 @@
 {
- "schema": 1,
- "updated": "2026-12-13T11:10:00Z",
- "incidents": [
-  {
-   "ids": [
-    "EX1589662"
-   ],
-   "title": "Exchange Online: brak dostępu do skrzynek pocztowych przez różne metody połączenia, stan „Obniżenie wydajności usługi”",
-   "title_en": "Exchange Online: unable to access mailboxes through multiple connection methods, state “Service degradation”",
-   "start": "2026-12-12T19:33:00Z",
-   "duration": "trwa",
-   "duration_en": "ongoing",
-   "services": [
-    "Exchange Online"
-   ],
-   "summary": "Microsoft prowadzi zgłoszenie EX1589662, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie mieć dostępu do skrzynek pocztowych w Exchange Online przez różne metody połączenia. Ponowne uruchomienie części infrastruktury nie usunie problemu, dlatego Microsoft analizuje inne sposoby naprawy i przyczynę zdarzenia. Następna aktualizacja: 13-12-2026 o 22:00 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 08:18 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report EX1589662, classified as an advisory. Users may be unable to access Exchange Online mailboxes through multiple connection methods. Restarting parts of the infrastructure will not resolve the issue, so Microsoft is analyzing other remediation options and the underlying cause. Next update: 13-12-2026 at 22:00 UTC. End time: not stated in the sources. Last update of the report: 13-12-2026 at 08:18 UTC. Number of affected people: not stated in the sources.",
-   "sources": [
-    "https://pulse.azureme.pl/#pomiary"
-   ],
-   "own_probes": "Własne pomiary nie wykazały odchyleń (Exchange Online, 3 punkty końcowe: 0 nieudanych pomiarów w 164 od 12-12-2026 19:33 UTC).",
-   "own_probes_en": "Own measurements showed no deviations (Exchange Online, 3 endpoints: 0 failed measurements out of 164 since 12-12-2026 19:33 UTC)."
-  },
-  {
-   "ids": [
-    "OP1589375"
-   ],
-   "title": "Microsoft 365 apps: powtarzające się monity o logowanie bez widocznej strony logowania, stan „Usługa została przywrócona”",
-   "title_en": "Microsoft 365 apps: repeated sign-in prompts without a visible sign-in page, state “Service restored”",
-   "start": "2026-12-12T11:57:00Z",
-   "duration": "5 godzin 48 minut (12-12-2026 11:57 UTC do 12-12-2026 17:45 UTC)",
-   "duration_en": "5 hours 48 minutes (12-12-2026 11:57 UTC to 12-12-2026 17:45 UTC)",
-   "services": [
-    "Microsoft 365 apps"
-   ],
-   "summary": "Microsoft prowadzi zgłoszenie OP1589375, sklasyfikowane jako incydent (incident). Użytkownicy próbujący zalogować się do aplikacji Microsoft 365 mogli wielokrotnie otrzymywać monity o logowanie, bez możliwości wyświetlenia strony logowania z powodu błędów skryptu. Po dodatkowym monitorowaniu i potwierdzeniu przez dotkniętych użytkowników Microsoft potwierdził usunięcie skutków. Stan: „Usługa została przywrócona”, koniec 12-12-2026 o 17:45 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report OP1589375, classified as an incident. Users attempting to sign in to Microsoft 365 apps may have repeatedly received sign-in prompts, without being able to view the sign-in page because of script errors. After additional monitoring and confirmation from affected users, Microsoft confirmed that the impact was resolved. State: “Service restored”, ended 12-12-2026 at 17:45 UTC. Number of affected people: not stated in the sources.",
-   "sources": [
-    "https://pulse.azureme.pl/#pomiary"
-   ],
-   "own_probes": "Własne pomiary nie wykazały odchyleń.",
-   "own_probes_en": "Own measurements showed no deviations.",
-   "end": "2026-12-12T17:45:00Z"
-  },
-  {
-   "ids": [
-    "PL1589395"
-   ],
-   "title": "Planner: problemy z dostępem do funkcji w wielu usługach Microsoft 365, stan „Obniżenie wydajności usługi”",
-   "title_en": "Planner: issues accessing features across multiple Microsoft 365 services, state “Service degradation”",
-   "start": "2026-12-12T12:47:00Z",
-   "duration": "trwa",
-   "duration_en": "ongoing",
-   "services": [
-    "Planner"
-   ],
-   "summary": "Microsoft prowadzi zgłoszenie PL1589395, sklasyfikowane jako porada (advisory). Funkcje Microsoft Planner mogą być częściowo lub całkowicie niedostępne w przeglądarce, Microsoft Teams, Outlook, Microsoft 365 Copilot i aplikacjach mobilnych. Żądania przez interfejsy Microsoft Graph mogą kończyć się błędem. Działania naprawcze są nadal wdrażane w pozostałej części dotkniętego środowiska, a Microsoft monitoruje postęp i ustala przewidywany czas zakończenia. Następna aktualizacja: 13-12-2026 o 12:00 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 06:47 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report PL1589395, classified as an advisory. Microsoft Planner features may be partially or completely unavailable in the web, Microsoft Teams, Outlook, Microsoft 365 Copilot and mobile apps. Requests through Microsoft Graph APIs may fail. Remediation actions are still being deployed to the remaining part of the affected environment, and Microsoft is monitoring progress and working to determine an estimated completion time. Next update: 13-12-2026 at 12:00 UTC. End time: not stated in the sources. Last update of the report: 13-12-2026 at 06:47 UTC. Number of affected people: not stated in the sources.",
-   "sources": [
-    "https://pulse.azureme.pl/#pomiary"
-   ],
-   "own_probes": "Własne pomiary nie wykazały odchyleń.",
-   "own_probes_en": "Own measurements showed no deviations."
-  },
-  {
-   "ids": [
-    "MO1589093"
-   ],
-   "title": "Microsoft 365 Education: problemy z funkcjami w Teams i OneNote, stan „Obniżenie wydajności usługi”",
-   "title_en": "Microsoft 365 Education: issues with features in Teams and OneNote, state “Service degradation”",
-   "start": "2026-12-12T07:01:00Z",
-   "duration": "trwa",
-   "duration_en": "ongoing",
-   "services": [
-    "Microsoft 365 suite"
-   ],
-   "summary": "Microsoft prowadzi zgłoszenie MO1589093, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie móc korzystać z niektórych funkcji edukacyjnych w Teams i OneNote, na przykład z zadań (Assignments) i notesów zajęć (Class Notebooks). Microsoft potwierdził zakończenie wdrażania działań naprawczych w dotkniętym środowisku i rozpoczął monitorowanie, aby upewnić się, że funkcjonalność usługi została w pełni przywrócona. Czas zakończenia: nie podano w źródłach. Następna aktualizacja: 13-12-2026 o 13:30 UTC. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 10:50 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report MO1589093, classified as an advisory. Users may be unable to use some education features in Teams and OneNote, such as Assignments and Class Notebooks. Microsoft confirmed that deployment of remediation actions in the affected environment is complete and started monitoring to ensure service functionality is fully restored. Completion time: not stated in the sources. Next update: 13-12-2026 at 13:30 UTC. Last update of the report: 13-12-2026 at 10:50 UTC. Number of affected people: not stated in the sources.",
-   "sources": [
-    "https://pulse.azureme.pl/#pomiary"
-   ],
-   "own_probes": "Własne pomiary nie wykazały odchyleń.",
-   "own_probes_en": "Own measurements showed no deviations."
-  },
-  {
-   "ids": [
-    "WP1590141"
-   ],
-   "title": "Windows 365: nieoczekiwane rozłączenia sesji Cloud PC, stan „Obniżenie wydajności usługi”",
-   "title_en": "Windows 365: unexpected disconnections of Cloud PC sessions, state “Service degradation”",
-   "start": "2026-12-13T05:27:00Z",
-   "duration": "trwa",
-   "duration_en": "ongoing",
-   "services": [
-    "Windows 365"
-   ],
-   "summary": "Microsoft prowadzi zgłoszenie WP1590141, sklasyfikowane jako porada (advisory). Użytkownicy korzystający z Cloud PC w usłudze Windows 365 mogą doświadczać nieoczekiwanych rozłączeń. Przyczyną jest trwająca operacja konserwacyjna, wdrażana w celu usunięcia innego problemu. Microsoft monitoruje operację i przewiduje jej zakończenie przed kolejną aktualizacją. Następna aktualizacja: 14-12-2026 o 20:00 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 05:53 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report WP1590141, classified as an advisory. Users of Cloud PCs in Windows 365 may experience unexpected disconnections. The cause is an ongoing maintenance operation implemented to address another issue. Microsoft is monitoring the operation and expects it to complete before the next update. Next update: 14-12-2026 at 20:00 UTC. End time: not stated in the sources. Last update of the report: 13-12-2026 at 05:53 UTC. Number of affected people: not stated in the sources.",
-   "sources": [
-    "https://pulse.azureme.pl/#pomiary"
-   ],
-   "own_probes": "Własne pomiary nie wykazały odchyleń.",
-   "own_probes_en": "Own measurements showed no deviations."
-  },
-  {
-   "ids": [
-    "EX1588968"
-   ],
-   "title": "Exchange Online: brak dostępu do skrzynek pocztowych przez różne metody połączenia, stan „Usługa została przywrócona”",
-   "title_en": "Exchange Online: unable to access mailboxes through multiple connection methods, state “Service restored”",
-   "start": "2026-12-12T02:52:00Z",
-   "duration": "7 godzin 4 minuty (12-12-2026 02:52 UTC do 12-12-2026 09:56 UTC)",
-   "duration_en": "7 hours 4 minutes (12-12-2026 02:52 UTC to 12-12-2026 09:56 UTC)",
-   "services": [
-    "Exchange Online"
-   ],
-   "summary": "Microsoft prowadzi zgłoszenie EX1588968, sklasyfikowane jako incydent (incident). Użytkownicy mogli nie mieć dostępu do skrzynek pocztowych Exchange Online przez różne metody połączenia. Przyczyną była niedawna aktualizacja części infrastruktury usługi skrzynek, po której żądania kończyły się błędem. Po okresie monitorowania telemetrii Microsoft potwierdził powrót dotkniętej części infrastruktury skrzynek do działania. Stan: „Usługa została przywrócona”, koniec 12-12-2026 o 09:56 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report EX1588968, classified as an incident. Users may have been unable to access Exchange Online mailboxes through multiple connection methods. The cause was a recent update to part of the mailbox service infrastructure, after which requests failed. After a period of monitoring telemetry, Microsoft confirmed that the affected part of the mailbox infrastructure had recovered. State: “Service restored”, ended 12-12-2026 at 09:56 UTC. Number of affected people: not stated in the sources.",
-   "sources": [
-    "https://pulse.azureme.pl/#pomiary"
-   ],
-   "own_probes": "Własne pomiary nie wykazały odchyleń.",
-   "own_probes_en": "Own measurements showed no deviations.",
-   "end": "2026-12-12T09:56:00Z"
-  },
-  {
-   "ids": [
-    "WP1588978"
-   ],
-   "title": "Windows 365: nieoczekiwane rozłączenia sesji Cloud PC, stan „Usługa została przywrócona”",
-   "title_en": "Windows 365: unexpected disconnections of Cloud PC sessions, state “Service restored”",
-   "start": "2026-12-12T02:11:00Z",
-   "duration": "6 godzin 30 minut (12-12-2026 02:11 UTC do 12-12-2026 08:41 UTC)",
-   "duration_en": "6 hours 30 minutes (12-12-2026 02:11 UTC to 12-12-2026 08:41 UTC)",
-   "services": [
-    "Windows 365"
-   ],
-   "summary": "Microsoft prowadzi zgłoszenie WP1588978, sklasyfikowane jako porada (advisory). Użytkownicy próbujący korzystać z Cloud PC w usłudze Windows 365 mogli doświadczać nieoczekiwanych rozłączeń. Po okresie monitorowania działania konserwacyjnego Microsoft potwierdził usunięcie skutków. Stan: „Usługa została przywrócona”, koniec 12-12-2026 o 08:41 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report WP1588978, classified as an advisory. Users attempting to use Cloud PCs in Windows 365 may have experienced unexpected disconnections. After a period of monitoring the maintenance action, Microsoft confirmed that the impact was remediated. State: “Service restored”, ended 12-12-2026 at 08:41 UTC. Number of affected people: not stated in the sources.",
-   "sources": [
-    "https://pulse.azureme.pl/#pomiary"
-   ],
-   "own_probes": "Własne pomiary nie wykazały odchyleń.",
-   "own_probes_en": "Own measurements showed no deviations.",
-   "end": "2026-12-12T08:41:00Z"
-  },
-  {
-   "ids": [
-    "TM1587951"
-   ],
-   "title": "Microsoft Teams: sporadyczne błędy pobierania informacji o obecności przez interfejsy Microsoft Graph, stan „Obniżenie wydajności usługi”",
-   "title_en": "Microsoft Teams: intermittent failures retrieving presence information through Microsoft Graph APIs, state “Service degradation”",
-   "start": "2026-12-11T11:05:00Z",
-   "duration": "trwa",
-   "duration_en": "ongoing",
-   "services": [
-    "Microsoft Teams"
-   ],
-   "summary": "Microsoft prowadzi zgłoszenie TM1587951, sklasyfikowane jako porada (advisory). Część użytkowników w Europie, Ameryce Północnej oraz regionie Azja i Pacyfik może sporadycznie nie móc pobrać informacji o obecności przez interfejsy Microsoft Graph. Przyczyną są błędy uwierzytelniania po wdrożeniu konfiguracji. Microsoft cofnął konfigurację, co znacząco zmniejszyło liczbę błędów, i obserwuje trendy, aby objąć działaniami pozostałych użytkowników. Następna aktualizacja zapowiedziana na 14-12-2026 o 20:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report TM1587951, classified as an advisory. Some users in Europe, North America and the Asia Pacific region may intermittently be unable to retrieve presence information through Microsoft Graph APIs. The cause is authentication failures after a configuration deployment. Microsoft reverted the configuration, which significantly reduced the number of errors, and is monitoring error trends to ensure the remaining users are mitigated. The next update is announced for 14-12-2026 at 20:00 UTC. Number of affected people: not stated in the sources.",
-   "sources": [
-    "https://pulse.azureme.pl/#pomiary"
-   ],
-   "own_probes": "Własne pomiary nie wykazały odchyleń.",
-   "own_probes_en": "Own measurements showed no deviations."
-  },
-  {
-   "ids": [
-    "MO1587500"
-   ],
-   "title": "Microsoft 365 suite: brak możliwości logowania przez Windows Hello po instalacji grudniowej aktualizacji Windows, stan „Usługa została przywrócona”",
-   "title_en": "Microsoft 365 suite: unable to sign in using Windows Hello after installing a December Windows update, state “Service restored”",
-   "start": "2026-11-19T18:00:00Z",
-   "services": [
-    "Microsoft 365 suite",
-    "Microsoft Intune"
-   ],
-   "summary": "Microsoft prowadzi zgłoszenie MO1587500, sklasyfikowane 11-12-2026 jako incydent (incident). Aktualizacja wymagań Windows Enhanced Sign-in Security (ESS) sprawiła, że część wcześniej obsługiwanych urządzeń nie pozwalała na logowanie rozpoznawaniem twarzy, odciskiem palca ani kodem PIN. Zakres: użytkownicy urządzeń z Windows 11 zarządzanych przez Microsoft Intune, z aktualizacją zabezpieczeń KB5135566 i zasadą „EnableESSwithSupportedPeripherals”. Microsoft udostępnił poprawkę w postaci Known Issue Rollback (KIR), wdrażanej przed instalacją grudniowej aktualizacji zabezpieczeń; szczegóły w zgłoszeniu WI1588583 na stronie Windows release health. Stan: „Usługa została przywrócona”, koniec 11-12-2026 o 15:30 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report MO1587500, classified on 11-12-2026 as an incident. An update to the Windows Enhanced Sign-in Security (ESS) requirements caused some previously supported devices to block sign-in using facial recognition, fingerprint or a PIN code. Scope: users of Windows 11 devices managed by Microsoft Intune, with security update KB5135566 and the policy “EnableESSwithSupportedPeripherals”. Microsoft provided a fix in the form of a Known Issue Rollback (KIR), deployed before installing the December security update; details are in report WI1588583 on the Windows release health page. State: “Service restored”, ended 11-12-2026 at 15:30 UTC. Number of affected people: not stated in the sources.",
-   "duration": "22 dni 21 godzin 30 minut (19-11-2026 18:00 UTC do 11-12-2026 15:30 UTC)",
-   "duration_en": "22 days 21 hours 30 minutes (19-11-2026 18:00 UTC to 11-12-2026 15:30 UTC)",
-   "sources": [
-    "https://pulse.azureme.pl/#pomiary"
-   ],
-   "own_probes": "Własne pomiary nie wykazały odchyleń.",
-   "own_probes_en": "Own measurements showed no deviations.",
-   "end": "2026-12-11T15:30:00Z"
-  },
-  {
-   "ids": [
-    "EX1586904"
-   ],
-   "title": "Exchange Online: problemy z dostępem do Outlook oraz wysyłaniem i odbieraniem poczty w regionie Ameryki Północnej, stan „Badanie” (zamknięte bez potwierdzenia incydentu)",
-   "title_en": "Exchange Online: issues accessing Outlook and sending and receiving email in the North America region, state “Investigating” (closed without a confirmed incident)",
-   "start": "2026-12-10T15:47:00Z",
-   "duration": "2 godziny 16 minut (10-12-2026 15:47 UTC do 10-12-2026 18:03 UTC)",
-   "duration_en": "2 hours 16 minutes (10-12-2026 at 15:47 UTC to 10-12-2026 at 18:03 UTC)",
-   "services": [
-    "Exchange Online"
-   ],
-   "summary": "Microsoft prowadził zgłoszenie EX1586904: część użytkowników mogła mieć problemy z dostępem do Outlook oraz z wysyłaniem i odbieraniem poczty. Większość zgłoszeń pochodziła z regionu Ameryki Północnej. 10-12-2026 o 18:03 UTC Microsoft zamknął zgłoszenie po pełnej analizie danych telemetrycznych (uwierzytelnianie, przepływ poczty, ochrona antyspamowa, protokoły dostępu). Środowisko zarządzane przez Microsoft pozostawało sprawne, a incydent usługi nie wystąpił. Microsoft wskazał możliwą usterkę u zewnętrznego dostawcy hostingu Exchange, poza usługą Microsoft 365. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft handled report EX1586904: some users might have had issues accessing Outlook and sending and receiving email. Most reports came from the North America region. On 10-12-2026 at 18:03 UTC Microsoft closed the report after a full analysis of telemetry (authentication, mail flow, anti-spam protection, access protocols). The Microsoft-managed environment remained healthy and a service incident did not occur. Microsoft indicated a possible issue at a third-party Exchange hosting provider, outside the Microsoft 365 service. Number of affected people: not stated in the sources.",
-   "sources": [
-    "https://pulse.azureme.pl/#pomiary"
-   ],
-   "own_probes": "Własne pomiary nie wykazały odchyleń.",
-   "own_probes_en": "Own measurements showed no deviations.",
-   "end": "2026-12-10T18:03:00Z"
-  },
-  {
-   "ids": [
-    "TM1578723"
-   ],
-   "title": "Microsoft Teams: sporadyczne błędy dołączania do spotkań w kliencie komputerowym i przeglądarce, stan „Usługa została przywrócona”",
-   "title_en": "Microsoft Teams: intermittent failures joining meetings in the desktop client and browser, state “Service restored”",
-   "start": "2026-12-03T08:00:00Z",
-   "duration": "4 dni 17 godzin 23 minuty (03-12-2026 08:00 UTC do 08-12-2026 01:23 UTC)",
-   "duration_en": "4 days 17 hours 23 minutes (03-12-2026 at 08:00 UTC to 08-12-2026 at 01:23 UTC)",
-   "services": [
-    "Microsoft Teams (Teams Components)"
-   ],
-   "summary": "Microsoft prowadzi incydent (incident) TM1578723: część użytkowników może sporadycznie nie móc dołączyć do spotkań Microsoft Teams. Stan końcowy: „Usługa została przywrócona”. Według Microsoft przyczyną jest błąd w kodzie wprowadzony przez niedawną aktualizację klienta Microsoft Teams. 04-12-2026 o 05:48 UTC Microsoft przyspieszył wdrożenie poprawki i wskazał, że skutki mogą ustąpić do następnej aktualizacji. 04-12-2026 o 19:15 UTC Microsoft podał, że wdrożył zweryfikowaną poprawkę w dotkniętym środowisku i monitoruje jej rozprzestrzenianie; termin pełnego ustąpienia skutków nie został podany. 05-12-2026 o 02:05 UTC Microsoft podał, że poprawka objęła 80% dotkniętego środowiska, a większość użytkowników nie powinna już odczuwać problemu; zakończenie wdrożenia przewiduje przed następną planowaną aktualizacją. Użytkownicy mogli musieć rozpocząć nowe spotkanie. Liczba dotkniętych osób: nie podano w źródłach. 08-12-2026 o 01:23 UTC Microsoft podał, że poprawka została wdrożona w całym dotkniętym środowisku, a po okresie monitorowania potwierdzono, że skutki ustąpiły i zgłoszenie zostało zamknięte.",
-   "summary_en": "Microsoft is handling incident TM1578723: some users may be intermittently unable to join Microsoft Teams meetings. Final state: “Service restored”. According to Microsoft the cause is a code issue introduced by a recent Microsoft Teams client update. On 04-12-2026 at 05:48 UTC Microsoft expedited the release of the fix and indicated that impact may be remediated by the next update. On 04-12-2026 at 19:15 UTC Microsoft stated that it had deployed the validated fix to the affected environment and was monitoring its saturation; the timeline for full remediation was not provided. On 05-12-2026 at 02:05 UTC Microsoft stated that the fix had saturated 80% of the affected environment and that most users should no longer experience the issue; it expects the deployment to complete before the next scheduled update. Users may have needed to start a new meeting. Number of affected people: not stated in the sources. On 08-12-2026 at 01:23 UTC Microsoft stated that the fix had been deployed to the entire affected environment and, after a period of monitoring, confirmed that the impact was no longer occurring and the issue was resolved.",
-   "sources": [
+  "schema": 1,
+  "updated": "2026-12-13T12:10:00Z",
+  "incidents": [
     {
-     "name": "Microsoft Service Health (odczyt portalu)",
-     "url": "https://pulse.azureme.pl/#pomiary"
-    }
-   ],
-   "own_probes": "Własne pomiary nie wykazały odchyleń (sonda strony klienta Teams: 0 nieudanych pomiarów w ostatnich 90 minutach)",
-   "own_probes_en": "Own measurements showed no deviations (Teams client page probe: 0 failed measurements in the last 90 minutes)",
-   "timeline": [],
-   "end": "2026-12-08T01:23:00Z"
-  },
-  {
-   "ids": [
-    "MO1574146",
-    "MO1574193"
-   ],
-   "title": "Microsoft 365 admin center i portal My Apps: brak dostępu administratorów i użytkowników, stan „Usługa została przywrócona”",
-   "title_en": "Microsoft 365 admin center and My Apps portal: admins and users without access, state “Service restored”",
-   "start": "2026-11-30T15:02:00Z",
-   "duration": "5 godzin 25 minut (30-11-2026 15:02 UTC – 30-11-2026 20:27 UTC)",
-   "duration_en": "5 hours 25 minutes (30-11-2026 15:02 UTC – 30-11-2026 20:27 UTC)",
-   "services": [
-    "Microsoft 365 suite (Administration)",
-    "Microsoft 365 suite (Portal)"
-   ],
-   "summary": "Microsoft otworzył incydent (incident) MO1574146: część administratorów w Stanach Zjednoczonych mogła nie mieć dostępu do Microsoft 365 admin center. 30-11-2026 o 19:24 UTC Microsoft zamknął MO1574146 jako duplikat incydentu MO1574193. MO1574193 (początek 30-11-2026 16:05 UTC) dotyczył administratorów i użytkowników bez dostępu do Microsoft 365 admin center lub aplikacji w portalu My Apps. Przyczyną według Microsoft był wygasły składnik uwierzytelniania. Stan: „Usługa została przywrócona”. Microsoft potwierdził, że zaktualizowany składnik uwierzytelniania rozwiązał problem, według monitorowania kondycji usługi. Koniec incydentu: 30-11-2026 20:27 UTC. Ostatnia aktualizacja Microsoft: 30-11-2026 20:29 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft opened incident MO1574146: some admins in the United States may have been unable to access the Microsoft 365 admin center. On 30-11-2026 at 19:24 UTC Microsoft closed MO1574146 as a duplicate of incident MO1574193. MO1574193 (started on 30-11-2026 at 16:05 UTC) concerned admins and users unable to access the Microsoft 365 admin center or apps in the My Apps portal. According to Microsoft the cause was an expired authentication component. State: “Service restored”. Microsoft confirmed that the updated authentication component resolved the issue, according to service health monitoring. End of the incident: 30-11-2026 at 20:27 UTC. The last Microsoft update: 30-11-2026 at 20:29 UTC. Number of affected people: not stated in the sources.",
-   "sources": [
-    {
-     "name": "Microsoft Service Health (odczyt portalu)",
-     "url": "https://pulse.azureme.pl/#pomiary"
-    }
-   ],
-   "own_probes": "Własne pomiary nie wykazały odchyleń",
-   "own_probes_en": "Own measurements showed no deviations",
-   "timeline": [],
-   "end": "2026-11-30T20:27:00Z"
-  },
-  {
-   "ids": [
-    "EX1550543",
-    "MO1550821"
-   ],
-   "title": "Exchange Online i usługi zależne: niedostępność globalna, zgłoszenie zamknięte przez Microsoft",
-   "title_en": "Exchange Online and dependent services: global unavailability, issue closed by Microsoft",
-   "start": "2026-11-12T16:17:00Z",
-   "duration": "niedostępność około 24 h (od 12-11-2026 16:17 UTC do 13-11-2026 16:10 UTC wg pola końca w Service health); zgłoszenie MO1550821 ostatnio zmienione 16-11-2026 o 04:46 UTC",
-   "duration_en": "unavailability of about 24 h (from 12-11-2026 16:17 UTC to 13-11-2026 16:10 UTC per the end field in Service health); issue MO1550821 last changed on 16-11-2026 at 04:46 UTC",
-   "services": [
-    "Exchange Online",
-    "Teams",
-    "SharePoint",
-    "Microsoft 365 Copilot",
-    "Intune",
-    "Defender for Office 365",
-    "Defender XDR i Purview",
-    "Microsoft Graph"
-   ],
-   "summary": "Użytkownicy utracili dostęp do skrzynek Exchange Online przez przeglądarkę, klienta na komputerze, urządzenia mobilne i REST. Microsoft otworzył zgłoszenie MO1550821 dla usług zależnych od Exchange Online. Według zewnętrznej analizy ruchu sieciowego ruch spadł o około 85% względem wartości oczekiwanej i zaczął wracać 13-11 około 11:20 UTC. Odczyt Service health z 16-11-2026 05:07 UTC w obu tenantach testowych pokazuje MO1550821 jako incydent (incident) ze stanem „Opublikowano raport po zdarzeniu”. Wstępny raport po zdarzeniu Microsoft z 15-11-2026 podaje jako przyczynę ukrytą wadę w serwerach bramy sieciowej, ujawnioną przez wzrost obciążenia po przełączeniu ruchu Teams i niedostępność około 14% mocy serwerów. Według raportu w najniższym punkcie ponad 80% serwerów nie odpowiadało, a koniec wpływu przypada na 13-11-2026 16:10 UTC. Raport podaje, że usługę przywracano stopniowo po wycofaniu wadliwej zmiany; ostateczny raport zapowiedziano na 20-11-2026. Zgłoszenie EX1550543 nie występuje w Service health tenantów testowych. Raport pochodzi z kopii opublikowanej przez serwis next.ink, nie z portalu Microsoft.",
-   "summary_en": "Users lost access to Exchange Online mailboxes through the browser, the desktop client, mobile devices and REST. Microsoft opened issue MO1550821 for services that depend on Exchange Online. According to an external network traffic analysis, traffic dropped by about 85% against the expected value and began to return on 13-11 at about 11:20 UTC. The Service health read of 16-11-2026 05:07 UTC in both test tenants shows MO1550821 as an incident in the “Post-incident report published” state. The Microsoft preliminary post-incident report of 15-11-2026 names a latent defect in network gateway servers as the cause, exposed by increased load after Teams traffic failover and about 14% of server capacity being out of service. According to the report, at the lowest point more than 80% of servers were unresponsive, and the impact ended on 13-11-2026 at 16:10 UTC. The report states that the service was restored gradually after the defective change was reverted; a final report was announced for 20-11-2026. Issue EX1550543 does not appear in Service health of the test tenants. The report comes from a copy published by next.ink, not from a Microsoft portal.",
-   "sources": [
-    {
-     "name": "Microsoft Service Health (odczyt portalu, sekcja Pomiary rzeczywiste)",
-     "url": "https://pulse.azureme.pl/#pomiary"
+      "ids": [
+        "EX1589662"
+      ],
+      "title": "Exchange Online: brak dostępu do skrzynek pocztowych przez różne metody połączenia, stan „Obniżenie wydajności usługi”",
+      "title_en": "Exchange Online: unable to access mailboxes through multiple connection methods, state “Service degradation”",
+      "start": "2026-12-12T19:33:00Z",
+      "duration": "trwa",
+      "duration_en": "ongoing",
+      "services": [
+        "Exchange Online"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie EX1589662, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie mieć dostępu do skrzynek pocztowych w Exchange Online przez różne metody połączenia. Ponowne uruchomienie części infrastruktury nie usunie problemu, dlatego Microsoft analizuje inne sposoby naprawy i przyczynę zdarzenia. Następna aktualizacja: 13-12-2026 o 22:00 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 08:18 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report EX1589662, classified as an advisory. Users may be unable to access Exchange Online mailboxes through multiple connection methods. Restarting parts of the infrastructure will not resolve the issue, so Microsoft is analyzing other remediation options and the underlying cause. Next update: 13-12-2026 at 22:00 UTC. End time: not stated in the sources. Last update of the report: 13-12-2026 at 08:18 UTC. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń (Exchange Online, 3 punkty końcowe: 0 nieudanych pomiarów w 164 od 12-12-2026 19:33 UTC).",
+      "own_probes_en": "Own measurements showed no deviations (Exchange Online, 3 endpoints: 0 failed measurements out of 164 since 12-12-2026 19:33 UTC)."
     },
     {
-     "name": "StatusStack",
-     "url": "https://statusstack.com/blog/microsoft-365-exchange-online-outage-november-12-2026"
+      "ids": [
+        "OP1589375"
+      ],
+      "title": "Microsoft 365 apps: powtarzające się monity o logowanie bez widocznej strony logowania, stan „Usługa została przywrócona”",
+      "title_en": "Microsoft 365 apps: repeated sign-in prompts without a visible sign-in page, state “Service restored”",
+      "start": "2026-12-12T11:57:00Z",
+      "duration": "5 godzin 48 minut (12-12-2026 11:57 UTC do 12-12-2026 17:45 UTC)",
+      "duration_en": "5 hours 48 minutes (12-12-2026 11:57 UTC to 12-12-2026 17:45 UTC)",
+      "services": [
+        "Microsoft 365 apps"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie OP1589375, sklasyfikowane jako incydent (incident). Użytkownicy próbujący zalogować się do aplikacji Microsoft 365 mogli wielokrotnie otrzymywać monity o logowanie, bez możliwości wyświetlenia strony logowania z powodu błędów skryptu. Po dodatkowym monitorowaniu i potwierdzeniu przez dotkniętych użytkowników Microsoft potwierdził usunięcie skutków. Stan: „Usługa została przywrócona”, koniec 12-12-2026 o 17:45 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report OP1589375, classified as an incident. Users attempting to sign in to Microsoft 365 apps may have repeatedly received sign-in prompts, without being able to view the sign-in page because of script errors. After additional monitoring and confirmation from affected users, Microsoft confirmed that the impact was resolved. State: “Service restored”, ended 12-12-2026 at 17:45 UTC. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń.",
+      "own_probes_en": "Own measurements showed no deviations.",
+      "end": "2026-12-12T17:45:00Z"
     },
     {
-     "name": "azureblog.co.uk",
-     "url": "https://azureblog.co.uk/posts/microsoft-365-outage-12-november-2026/"
+      "ids": [
+        "PL1589395"
+      ],
+      "title": "Planner: problemy z dostępem do funkcji w wielu usługach Microsoft 365, stan „Obniżenie wydajności usługi”",
+      "title_en": "Planner: issues accessing features across multiple Microsoft 365 services, state “Service degradation”",
+      "start": "2026-12-12T12:47:00Z",
+      "duration": "trwa",
+      "duration_en": "ongoing",
+      "services": [
+        "Planner"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie PL1589395, sklasyfikowane jako porada (advisory). Funkcje Microsoft Planner mogły być częściowo lub całkowicie niedostępne w przeglądarce, Microsoft Teams, Outlook, Microsoft 365 Copilot i aplikacjach mobilnych. Żądania przez interfejsy Microsoft Graph mogły kończyć się błędem. Microsoft zakończył wdrażanie działań naprawczych i według komunikatu zdecydowana większość klientów nie odczuwa już skutków. Łagodzenie jest nadal wdrażane w niewielkiej części środowiska, która pozostaje dotknięta. Następna aktualizacja: 13-12-2026 o 14:30 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 11:26 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report PL1589395, classified as an advisory. Microsoft Planner features may have been partially or completely unavailable in the web, Microsoft Teams, Outlook, Microsoft 365 Copilot and mobile apps. Requests through Microsoft Graph APIs may have failed. Microsoft completed deploying remediation actions and, according to the message, the vast majority of customers are no longer impacted. Mitigation is still being deployed to a small part of the environment that remains impacted. Next update: 13-12-2026 at 14:30 UTC. End time: not stated in the sources. Last update of the report: 13-12-2026 at 11:26 UTC. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń.",
+      "own_probes_en": "Own measurements showed no deviations."
     },
     {
-     "name": "On-Site Technology",
-     "url": "https://www.on-sitetechnology.com/microsoft-365-outage-november-2026/"
+      "ids": [
+        "MO1589093"
+      ],
+      "title": "Microsoft 365 Education: problemy z funkcjami w Teams i OneNote, stan „Obniżenie wydajności usługi”",
+      "title_en": "Microsoft 365 Education: issues with features in Teams and OneNote, state “Service degradation”",
+      "start": "2026-12-12T07:01:00Z",
+      "duration": "trwa",
+      "duration_en": "ongoing",
+      "services": [
+        "Microsoft 365 suite"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie MO1589093, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie móc korzystać z niektórych funkcji edukacyjnych w Teams i OneNote, na przykład z zadań (Assignments) i notesów zajęć (Class Notebooks). Microsoft potwierdził zakończenie wdrażania działań naprawczych w dotkniętym środowisku i rozpoczął monitorowanie, aby upewnić się, że funkcjonalność usługi została w pełni przywrócona. Czas zakończenia: nie podano w źródłach. Następna aktualizacja: 13-12-2026 o 13:30 UTC. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 10:50 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report MO1589093, classified as an advisory. Users may be unable to use some education features in Teams and OneNote, such as Assignments and Class Notebooks. Microsoft confirmed that deployment of remediation actions in the affected environment is complete and started monitoring to ensure service functionality is fully restored. Completion time: not stated in the sources. Next update: 13-12-2026 at 13:30 UTC. Last update of the report: 13-12-2026 at 10:50 UTC. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń.",
+      "own_probes_en": "Own measurements showed no deviations."
     },
     {
-     "name": "Analiza zewnętrzna ruchu sieciowego",
-     "url": "https://x.com/DougMadory"
+      "ids": [
+        "WP1590141"
+      ],
+      "title": "Windows 365: nieoczekiwane rozłączenia sesji Cloud PC, stan „Obniżenie wydajności usługi”",
+      "title_en": "Windows 365: unexpected disconnections of Cloud PC sessions, state “Service degradation”",
+      "start": "2026-12-13T05:27:00Z",
+      "duration": "trwa",
+      "duration_en": "ongoing",
+      "services": [
+        "Windows 365"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie WP1590141, sklasyfikowane jako porada (advisory). Użytkownicy korzystający z Cloud PC w usłudze Windows 365 mogą doświadczać nieoczekiwanych rozłączeń. Przyczyną jest trwająca operacja konserwacyjna, wdrażana w celu usunięcia innego problemu. Microsoft monitoruje operację i przewiduje jej zakończenie przed kolejną aktualizacją. Następna aktualizacja: 14-12-2026 o 20:00 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 05:53 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report WP1590141, classified as an advisory. Users of Cloud PCs in Windows 365 may experience unexpected disconnections. The cause is an ongoing maintenance operation implemented to address another issue. Microsoft is monitoring the operation and expects it to complete before the next update. Next update: 14-12-2026 at 20:00 UTC. End time: not stated in the sources. Last update of the report: 13-12-2026 at 05:53 UTC. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń.",
+      "own_probes_en": "Own measurements showed no deviations."
     },
     {
-     "name": "Wstępny raport po zdarzeniu Microsoft (kopia: next.ink)",
-     "url": "https://next.ink/wp-content/uploads/2026/11/PostIncidentReport.pdf"
-    }
-   ],
-   "own_probes": "Własne pomiary: sondy HTTP działają od 13-11-2026 19:22 UTC; w ostatnich 90 minutach przed odczytem z 16-11-2026 05:07 UTC wszystkie punkty końcowe odpowiadały zgodnie z oczekiwaniem. W czasie niedostępności portal nie miał jeszcze pomiarów.",
-   "own_probes_en": "Own measurements: the HTTP probes have been running since 13-11-2026 19:22 UTC; in the last 90 minutes before the read of 16-11-2026 05:07 UTC all endpoints responded as expected. During the unavailability the portal did not have measurements yet.",
-   "related": [
-    "TM1551945"
-   ],
-   "related_note": "TM1551945: porada Microsoft Teams, w której Microsoft wskazuje wzrost ruchu po niedostępności z 12-11-2026 jako przyczynę.",
-   "related_note_en": "TM1551945: a Microsoft Teams advisory in which Microsoft names the traffic increase after the unavailability of 12-11-2026 as the cause.",
-   "end": "2026-11-13T16:10:00Z",
-   "timeline": [
+      "ids": [
+        "EX1588968"
+      ],
+      "title": "Exchange Online: brak dostępu do skrzynek pocztowych przez różne metody połączenia, stan „Usługa została przywrócona”",
+      "title_en": "Exchange Online: unable to access mailboxes through multiple connection methods, state “Service restored”",
+      "start": "2026-12-12T02:52:00Z",
+      "duration": "7 godzin 4 minuty (12-12-2026 02:52 UTC do 12-12-2026 09:56 UTC)",
+      "duration_en": "7 hours 4 minutes (12-12-2026 02:52 UTC to 12-12-2026 09:56 UTC)",
+      "services": [
+        "Exchange Online"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie EX1588968, sklasyfikowane jako incydent (incident). Użytkownicy mogli nie mieć dostępu do skrzynek pocztowych Exchange Online przez różne metody połączenia. Przyczyną była niedawna aktualizacja części infrastruktury usługi skrzynek, po której żądania kończyły się błędem. Po okresie monitorowania telemetrii Microsoft potwierdził powrót dotkniętej części infrastruktury skrzynek do działania. Stan: „Usługa została przywrócona”, koniec 12-12-2026 o 09:56 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report EX1588968, classified as an incident. Users may have been unable to access Exchange Online mailboxes through multiple connection methods. The cause was a recent update to part of the mailbox service infrastructure, after which requests failed. After a period of monitoring telemetry, Microsoft confirmed that the affected part of the mailbox infrastructure had recovered. State: “Service restored”, ended 12-12-2026 at 09:56 UTC. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń.",
+      "own_probes_en": "Own measurements showed no deviations.",
+      "end": "2026-12-12T09:56:00Z"
+    },
     {
-     "t": "2026-11-13T07:20:00Z",
-     "source": "Microsoft, wstępny raport po zdarzeniu (kopia: next.ink)",
-     "url": "https://next.ink/wp-content/uploads/2026/11/PostIncidentReport.pdf",
-     "title": "Microsoft zastosował aktualizację wycofującą wadliwą zmianę na części mocy bramy sieciowej.",
-     "text": "Wstępny raport podaje, że 13-11-2026 o 07:20 UTC wdrożono aktualizację wycofującą wadliwą zmianę, a o 16:10 UTC potwierdzono brak aktywnego wpływu.",
-     "title_en": "Microsoft applied an update reverting the defective change on part of the network gateway capacity.",
-     "text_en": "The preliminary report states that on 13-11-2026 at 07:20 UTC an update reverting the defective change was applied, and at 16:10 UTC no active impact was confirmed."
-    }
-   ]
-  },
-  {
-   "ids": [
-    "EX1561765"
-   ],
-   "title": "Exchange Online: problemy z otwieraniem i wysyłaniem załączników w nowym Outlooku",
-   "title_en": "Exchange Online: problems opening and uploading attachments in the new Outlook client",
-   "start": "2026-11-19T20:49:00Z",
-   "end": "2026-11-21T08:25:00Z",
-   "duration": "około 36 h (od 19-11-2026 20:49 UTC do 21-11-2026 08:25 UTC wg Service health)",
-   "duration_en": "about 36 h (from 19-11-2026 20:49 UTC to 21-11-2026 08:25 UTC per Service health)",
-   "services": [
-    "Exchange Online"
-   ],
-   "summary": "Część użytkowników nowego klienta Outlook mogła nie otworzyć ani nie wysłać załączników oraz nie wyświetlić obrazów w treści wiadomości. Zgłoszenie EX1561765 ma typ incydent (incident) i stan „Opublikowano raport po zdarzeniu”. Według Microsoft poprawka uzupełniająca objęła pozostałe środowiska, a Microsoft potwierdził usunięcie skutków. Użytkownicy aktywnego klienta mogą musieć go zamknąć i uruchomić ponownie. Zgłoszenie było widoczne w obu tenantach testowych; odczyt z 25-11-2026 19:07 UTC; ostatnia zmiana nastąpiła 25-11-2026 o 07:21 UTC. Treść raportu po zdarzeniu nie była dostępna w odczycie. Liczba dotkniętych użytkowników nie podano w źródłach.",
-   "summary_en": "Some users of the new Outlook client may have been unable to open or upload attachments or view inline images in messages. Issue EX1561765 is of type incident and in the state “Post-incident report published”. According to Microsoft, a supplemental fix reached the remaining environments, and Microsoft confirmed that the impact was remediated. Users of an active client may need to close and reopen it. The issue was visible in both test tenants; read of 25-11-2026 19:07 UTC; the last change took place on 25-11-2026 at 07:21 UTC. The content of the post-incident report was not available in the read. The number of affected users is not given in the sources.",
-   "sources": [
+      "ids": [
+        "WP1588978"
+      ],
+      "title": "Windows 365: nieoczekiwane rozłączenia sesji Cloud PC, stan „Usługa została przywrócona”",
+      "title_en": "Windows 365: unexpected disconnections of Cloud PC sessions, state “Service restored”",
+      "start": "2026-12-12T02:11:00Z",
+      "duration": "6 godzin 30 minut (12-12-2026 02:11 UTC do 12-12-2026 08:41 UTC)",
+      "duration_en": "6 hours 30 minutes (12-12-2026 02:11 UTC to 12-12-2026 08:41 UTC)",
+      "services": [
+        "Windows 365"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie WP1588978, sklasyfikowane jako porada (advisory). Użytkownicy próbujący korzystać z Cloud PC w usłudze Windows 365 mogli doświadczać nieoczekiwanych rozłączeń. Po okresie monitorowania działania konserwacyjnego Microsoft potwierdził usunięcie skutków. Stan: „Usługa została przywrócona”, koniec 12-12-2026 o 08:41 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report WP1588978, classified as an advisory. Users attempting to use Cloud PCs in Windows 365 may have experienced unexpected disconnections. After a period of monitoring the maintenance action, Microsoft confirmed that the impact was remediated. State: “Service restored”, ended 12-12-2026 at 08:41 UTC. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń.",
+      "own_probes_en": "Own measurements showed no deviations.",
+      "end": "2026-12-12T08:41:00Z"
+    },
     {
-     "name": "Microsoft Service Health (odczyt portalu)",
-     "url": "https://pulse.azureme.pl/#pomiary"
-    }
-   ],
-   "own_probes": "Własne pomiary nie wykazały odchyleń (sondy nie obejmują załączników w nowym Outlooku).",
-   "own_probes_en": "Own measurements showed no deviations (the probes do not cover attachments in the new Outlook client)."
-  },
-  {
-   "ids": [
-    "EX1569272"
-   ],
-   "title": "Exchange Online: ograniczenie liczby odbiorców zaproszeń kalendarza do 25, usługa została przywrócona",
-   "title_en": "Exchange Online: calendar invitation recipient limit reduced to 25, service restored",
-   "start": "2026-11-10T00:00:00Z",
-   "duration": "około 16 dni (od 10-11-2026 00:00 UTC do 26-11-2026 23:39 UTC według pola końca w Service health)",
-   "duration_en": "about 16 days (from 10-11-2026 00:00 UTC to 26-11-2026 23:39 UTC per the end field in Service health)",
-   "services": [
-    "Exchange Online"
-   ],
-   "summary": "Użytkownicy mogli nie móc wysyłać zaproszeń kalendarza w Exchange Online. Microsoft ustalił, że aktualizacja usługi usunęła podtyp ruchu „MeetingMessage”, przez co obowiązywał limit 25 odbiorców zamiast standardowych 5000. Zgłoszenie EX1569272 zmieniło klasyfikację z porady (advisory) na incydent (incident) 26-11-2026 o 18:39 UTC. Według odczytu z 27-11-2026 00:06 UTC Service health pokazuje stan „Usługa została przywrócona”, koniec wpływu 26-11-2026 23:39 UTC. Microsoft podał, że po wdrożeniu poprawki w całym dotkniętym środowisku potwierdził z częścią użytkowników i telemetrią monitorowania całkowite usunięcie skutku.",
-   "summary_en": "Users may have been unable to send calendar invitations in Exchange Online. Microsoft determined that a service update removed the “MeetingMessage” traffic subtype, so a limit of 25 recipients applied instead of the standard 5000. The issue changed classification from advisory to incident on 26-11-2026 at 18:39 UTC. According to the read of 27-11-2026 00:06 UTC, Service health shows the state “Service restored”, with the end of impact at 26-11-2026 23:39 UTC. Microsoft stated that after deploying the fix across the affected environment it confirmed with a subset of users and monitoring telemetry that the impact was fully removed.",
-   "sources": [
+      "ids": [
+        "TM1587951"
+      ],
+      "title": "Microsoft Teams: sporadyczne błędy pobierania informacji o obecności przez interfejsy Microsoft Graph, stan „Obniżenie wydajności usługi”",
+      "title_en": "Microsoft Teams: intermittent failures retrieving presence information through Microsoft Graph APIs, state “Service degradation”",
+      "start": "2026-12-11T11:05:00Z",
+      "duration": "trwa",
+      "duration_en": "ongoing",
+      "services": [
+        "Microsoft Teams"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie TM1587951, sklasyfikowane jako porada (advisory). Część użytkowników w Europie, Ameryce Północnej oraz regionie Azja i Pacyfik może sporadycznie nie móc pobrać informacji o obecności przez interfejsy Microsoft Graph. Przyczyną są błędy uwierzytelniania po wdrożeniu konfiguracji. Microsoft cofnął konfigurację, co znacząco zmniejszyło liczbę błędów, i obserwuje trendy, aby objąć działaniami pozostałych użytkowników. Następna aktualizacja zapowiedziana na 14-12-2026 o 20:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report TM1587951, classified as an advisory. Some users in Europe, North America and the Asia Pacific region may intermittently be unable to retrieve presence information through Microsoft Graph APIs. The cause is authentication failures after a configuration deployment. Microsoft reverted the configuration, which significantly reduced the number of errors, and is monitoring error trends to ensure the remaining users are mitigated. The next update is announced for 14-12-2026 at 20:00 UTC. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń.",
+      "own_probes_en": "Own measurements showed no deviations."
+    },
     {
-     "name": "Microsoft Service Health (odczyt portalu)",
-     "url": "https://pulse.azureme.pl/#pomiary"
+      "ids": [
+        "MO1587500"
+      ],
+      "title": "Microsoft 365 suite: brak możliwości logowania przez Windows Hello po instalacji grudniowej aktualizacji Windows, stan „Usługa została przywrócona”",
+      "title_en": "Microsoft 365 suite: unable to sign in using Windows Hello after installing a December Windows update, state “Service restored”",
+      "start": "2026-11-19T18:00:00Z",
+      "services": [
+        "Microsoft 365 suite",
+        "Microsoft Intune"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie MO1587500, sklasyfikowane 11-12-2026 jako incydent (incident). Aktualizacja wymagań Windows Enhanced Sign-in Security (ESS) sprawiła, że część wcześniej obsługiwanych urządzeń nie pozwalała na logowanie rozpoznawaniem twarzy, odciskiem palca ani kodem PIN. Zakres: użytkownicy urządzeń z Windows 11 zarządzanych przez Microsoft Intune, z aktualizacją zabezpieczeń KB5135566 i zasadą „EnableESSwithSupportedPeripherals”. Microsoft udostępnił poprawkę w postaci Known Issue Rollback (KIR), wdrażanej przed instalacją grudniowej aktualizacji zabezpieczeń; szczegóły w zgłoszeniu WI1588583 na stronie Windows release health. Stan: „Usługa została przywrócona”, koniec 11-12-2026 o 15:30 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report MO1587500, classified on 11-12-2026 as an incident. An update to the Windows Enhanced Sign-in Security (ESS) requirements caused some previously supported devices to block sign-in using facial recognition, fingerprint or a PIN code. Scope: users of Windows 11 devices managed by Microsoft Intune, with security update KB5135566 and the policy “EnableESSwithSupportedPeripherals”. Microsoft provided a fix in the form of a Known Issue Rollback (KIR), deployed before installing the December security update; details are in report WI1588583 on the Windows release health page. State: “Service restored”, ended 11-12-2026 at 15:30 UTC. Number of affected people: not stated in the sources.",
+      "duration": "22 dni 21 godzin 30 minut (19-11-2026 18:00 UTC do 11-12-2026 15:30 UTC)",
+      "duration_en": "22 days 21 hours 30 minutes (19-11-2026 18:00 UTC to 11-12-2026 15:30 UTC)",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń.",
+      "own_probes_en": "Own measurements showed no deviations.",
+      "end": "2026-12-11T15:30:00Z"
+    },
+    {
+      "ids": [
+        "EX1586904"
+      ],
+      "title": "Exchange Online: problemy z dostępem do Outlook oraz wysyłaniem i odbieraniem poczty w regionie Ameryki Północnej, stan „Badanie” (zamknięte bez potwierdzenia incydentu)",
+      "title_en": "Exchange Online: issues accessing Outlook and sending and receiving email in the North America region, state “Investigating” (closed without a confirmed incident)",
+      "start": "2026-12-10T15:47:00Z",
+      "duration": "2 godziny 16 minut (10-12-2026 15:47 UTC do 10-12-2026 18:03 UTC)",
+      "duration_en": "2 hours 16 minutes (10-12-2026 at 15:47 UTC to 10-12-2026 at 18:03 UTC)",
+      "services": [
+        "Exchange Online"
+      ],
+      "summary": "Microsoft prowadził zgłoszenie EX1586904: część użytkowników mogła mieć problemy z dostępem do Outlook oraz z wysyłaniem i odbieraniem poczty. Większość zgłoszeń pochodziła z regionu Ameryki Północnej. 10-12-2026 o 18:03 UTC Microsoft zamknął zgłoszenie po pełnej analizie danych telemetrycznych (uwierzytelnianie, przepływ poczty, ochrona antyspamowa, protokoły dostępu). Środowisko zarządzane przez Microsoft pozostawało sprawne, a incydent usługi nie wystąpił. Microsoft wskazał możliwą usterkę u zewnętrznego dostawcy hostingu Exchange, poza usługą Microsoft 365. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft handled report EX1586904: some users might have had issues accessing Outlook and sending and receiving email. Most reports came from the North America region. On 10-12-2026 at 18:03 UTC Microsoft closed the report after a full analysis of telemetry (authentication, mail flow, anti-spam protection, access protocols). The Microsoft-managed environment remained healthy and a service incident did not occur. Microsoft indicated a possible issue at a third-party Exchange hosting provider, outside the Microsoft 365 service. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń.",
+      "own_probes_en": "Own measurements showed no deviations.",
+      "end": "2026-12-10T18:03:00Z"
+    },
+    {
+      "ids": [
+        "TM1578723"
+      ],
+      "title": "Microsoft Teams: sporadyczne błędy dołączania do spotkań w kliencie komputerowym i przeglądarce, stan „Usługa została przywrócona”",
+      "title_en": "Microsoft Teams: intermittent failures joining meetings in the desktop client and browser, state “Service restored”",
+      "start": "2026-12-03T08:00:00Z",
+      "duration": "4 dni 17 godzin 23 minuty (03-12-2026 08:00 UTC do 08-12-2026 01:23 UTC)",
+      "duration_en": "4 days 17 hours 23 minutes (03-12-2026 at 08:00 UTC to 08-12-2026 at 01:23 UTC)",
+      "services": [
+        "Microsoft Teams (Teams Components)"
+      ],
+      "summary": "Microsoft prowadzi incydent (incident) TM1578723: część użytkowników może sporadycznie nie móc dołączyć do spotkań Microsoft Teams. Stan końcowy: „Usługa została przywrócona”. Według Microsoft przyczyną jest błąd w kodzie wprowadzony przez niedawną aktualizację klienta Microsoft Teams. 04-12-2026 o 05:48 UTC Microsoft przyspieszył wdrożenie poprawki i wskazał, że skutki mogą ustąpić do następnej aktualizacji. 04-12-2026 o 19:15 UTC Microsoft podał, że wdrożył zweryfikowaną poprawkę w dotkniętym środowisku i monitoruje jej rozprzestrzenianie; termin pełnego ustąpienia skutków nie został podany. 05-12-2026 o 02:05 UTC Microsoft podał, że poprawka objęła 80% dotkniętego środowiska, a większość użytkowników nie powinna już odczuwać problemu; zakończenie wdrożenia przewiduje przed następną planowaną aktualizacją. Użytkownicy mogli musieć rozpocząć nowe spotkanie. Liczba dotkniętych osób: nie podano w źródłach. 08-12-2026 o 01:23 UTC Microsoft podał, że poprawka została wdrożona w całym dotkniętym środowisku, a po okresie monitorowania potwierdzono, że skutki ustąpiły i zgłoszenie zostało zamknięte.",
+      "summary_en": "Microsoft is handling incident TM1578723: some users may be intermittently unable to join Microsoft Teams meetings. Final state: “Service restored”. According to Microsoft the cause is a code issue introduced by a recent Microsoft Teams client update. On 04-12-2026 at 05:48 UTC Microsoft expedited the release of the fix and indicated that impact may be remediated by the next update. On 04-12-2026 at 19:15 UTC Microsoft stated that it had deployed the validated fix to the affected environment and was monitoring its saturation; the timeline for full remediation was not provided. On 05-12-2026 at 02:05 UTC Microsoft stated that the fix had saturated 80% of the affected environment and that most users should no longer experience the issue; it expects the deployment to complete before the next scheduled update. Users may have needed to start a new meeting. Number of affected people: not stated in the sources. On 08-12-2026 at 01:23 UTC Microsoft stated that the fix had been deployed to the entire affected environment and, after a period of monitoring, confirmed that the impact was no longer occurring and the issue was resolved.",
+      "sources": [
+        {
+          "name": "Microsoft Service Health (odczyt portalu)",
+          "url": "https://pulse.azureme.pl/#pomiary"
+        }
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń (sonda strony klienta Teams: 0 nieudanych pomiarów w ostatnich 90 minutach)",
+      "own_probes_en": "Own measurements showed no deviations (Teams client page probe: 0 failed measurements in the last 90 minutes)",
+      "timeline": [],
+      "end": "2026-12-08T01:23:00Z"
+    },
+    {
+      "ids": [
+        "MO1574146",
+        "MO1574193"
+      ],
+      "title": "Microsoft 365 admin center i portal My Apps: brak dostępu administratorów i użytkowników, stan „Usługa została przywrócona”",
+      "title_en": "Microsoft 365 admin center and My Apps portal: admins and users without access, state “Service restored”",
+      "start": "2026-11-30T15:02:00Z",
+      "duration": "5 godzin 25 minut (30-11-2026 15:02 UTC – 30-11-2026 20:27 UTC)",
+      "duration_en": "5 hours 25 minutes (30-11-2026 15:02 UTC – 30-11-2026 20:27 UTC)",
+      "services": [
+        "Microsoft 365 suite (Administration)",
+        "Microsoft 365 suite (Portal)"
+      ],
+      "summary": "Microsoft otworzył incydent (incident) MO1574146: część administratorów w Stanach Zjednoczonych mogła nie mieć dostępu do Microsoft 365 admin center. 30-11-2026 o 19:24 UTC Microsoft zamknął MO1574146 jako duplikat incydentu MO1574193. MO1574193 (początek 30-11-2026 16:05 UTC) dotyczył administratorów i użytkowników bez dostępu do Microsoft 365 admin center lub aplikacji w portalu My Apps. Przyczyną według Microsoft był wygasły składnik uwierzytelniania. Stan: „Usługa została przywrócona”. Microsoft potwierdził, że zaktualizowany składnik uwierzytelniania rozwiązał problem, według monitorowania kondycji usługi. Koniec incydentu: 30-11-2026 20:27 UTC. Ostatnia aktualizacja Microsoft: 30-11-2026 20:29 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft opened incident MO1574146: some admins in the United States may have been unable to access the Microsoft 365 admin center. On 30-11-2026 at 19:24 UTC Microsoft closed MO1574146 as a duplicate of incident MO1574193. MO1574193 (started on 30-11-2026 at 16:05 UTC) concerned admins and users unable to access the Microsoft 365 admin center or apps in the My Apps portal. According to Microsoft the cause was an expired authentication component. State: “Service restored”. Microsoft confirmed that the updated authentication component resolved the issue, according to service health monitoring. End of the incident: 30-11-2026 at 20:27 UTC. The last Microsoft update: 30-11-2026 at 20:29 UTC. Number of affected people: not stated in the sources.",
+      "sources": [
+        {
+          "name": "Microsoft Service Health (odczyt portalu)",
+          "url": "https://pulse.azureme.pl/#pomiary"
+        }
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń",
+      "own_probes_en": "Own measurements showed no deviations",
+      "timeline": [],
+      "end": "2026-11-30T20:27:00Z"
+    },
+    {
+      "ids": [
+        "EX1550543",
+        "MO1550821"
+      ],
+      "title": "Exchange Online i usługi zależne: niedostępność globalna, zgłoszenie zamknięte przez Microsoft",
+      "title_en": "Exchange Online and dependent services: global unavailability, issue closed by Microsoft",
+      "start": "2026-11-12T16:17:00Z",
+      "duration": "niedostępność około 24 h (od 12-11-2026 16:17 UTC do 13-11-2026 16:10 UTC wg pola końca w Service health); zgłoszenie MO1550821 ostatnio zmienione 16-11-2026 o 04:46 UTC",
+      "duration_en": "unavailability of about 24 h (from 12-11-2026 16:17 UTC to 13-11-2026 16:10 UTC per the end field in Service health); issue MO1550821 last changed on 16-11-2026 at 04:46 UTC",
+      "services": [
+        "Exchange Online",
+        "Teams",
+        "SharePoint",
+        "Microsoft 365 Copilot",
+        "Intune",
+        "Defender for Office 365",
+        "Defender XDR i Purview",
+        "Microsoft Graph"
+      ],
+      "summary": "Użytkownicy utracili dostęp do skrzynek Exchange Online przez przeglądarkę, klienta na komputerze, urządzenia mobilne i REST. Microsoft otworzył zgłoszenie MO1550821 dla usług zależnych od Exchange Online. Według zewnętrznej analizy ruchu sieciowego ruch spadł o około 85% względem wartości oczekiwanej i zaczął wracać 13-11 około 11:20 UTC. Odczyt Service health z 16-11-2026 05:07 UTC w obu tenantach testowych pokazuje MO1550821 jako incydent (incident) ze stanem „Opublikowano raport po zdarzeniu”. Wstępny raport po zdarzeniu Microsoft z 15-11-2026 podaje jako przyczynę ukrytą wadę w serwerach bramy sieciowej, ujawnioną przez wzrost obciążenia po przełączeniu ruchu Teams i niedostępność około 14% mocy serwerów. Według raportu w najniższym punkcie ponad 80% serwerów nie odpowiadało, a koniec wpływu przypada na 13-11-2026 16:10 UTC. Raport podaje, że usługę przywracano stopniowo po wycofaniu wadliwej zmiany; ostateczny raport zapowiedziano na 20-11-2026. Zgłoszenie EX1550543 nie występuje w Service health tenantów testowych. Raport pochodzi z kopii opublikowanej przez serwis next.ink, nie z portalu Microsoft.",
+      "summary_en": "Users lost access to Exchange Online mailboxes through the browser, the desktop client, mobile devices and REST. Microsoft opened issue MO1550821 for services that depend on Exchange Online. According to an external network traffic analysis, traffic dropped by about 85% against the expected value and began to return on 13-11 at about 11:20 UTC. The Service health read of 16-11-2026 05:07 UTC in both test tenants shows MO1550821 as an incident in the “Post-incident report published” state. The Microsoft preliminary post-incident report of 15-11-2026 names a latent defect in network gateway servers as the cause, exposed by increased load after Teams traffic failover and about 14% of server capacity being out of service. According to the report, at the lowest point more than 80% of servers were unresponsive, and the impact ended on 13-11-2026 at 16:10 UTC. The report states that the service was restored gradually after the defective change was reverted; a final report was announced for 20-11-2026. Issue EX1550543 does not appear in Service health of the test tenants. The report comes from a copy published by next.ink, not from a Microsoft portal.",
+      "sources": [
+        {
+          "name": "Microsoft Service Health (odczyt portalu, sekcja Pomiary rzeczywiste)",
+          "url": "https://pulse.azureme.pl/#pomiary"
+        },
+        {
+          "name": "StatusStack",
+          "url": "https://statusstack.com/blog/microsoft-365-exchange-online-outage-november-12-2026"
+        },
+        {
+          "name": "azureblog.co.uk",
+          "url": "https://azureblog.co.uk/posts/microsoft-365-outage-12-november-2026/"
+        },
+        {
+          "name": "On-Site Technology",
+          "url": "https://www.on-sitetechnology.com/microsoft-365-outage-november-2026/"
+        },
+        {
+          "name": "Analiza zewnętrzna ruchu sieciowego",
+          "url": "https://x.com/DougMadory"
+        },
+        {
+          "name": "Wstępny raport po zdarzeniu Microsoft (kopia: next.ink)",
+          "url": "https://next.ink/wp-content/uploads/2026/11/PostIncidentReport.pdf"
+        }
+      ],
+      "own_probes": "Własne pomiary: sondy HTTP działają od 13-11-2026 19:22 UTC; w ostatnich 90 minutach przed odczytem z 16-11-2026 05:07 UTC wszystkie punkty końcowe odpowiadały zgodnie z oczekiwaniem. W czasie niedostępności portal nie miał jeszcze pomiarów.",
+      "own_probes_en": "Own measurements: the HTTP probes have been running since 13-11-2026 19:22 UTC; in the last 90 minutes before the read of 16-11-2026 05:07 UTC all endpoints responded as expected. During the unavailability the portal did not have measurements yet.",
+      "related": [
+        "TM1551945"
+      ],
+      "related_note": "TM1551945: porada Microsoft Teams, w której Microsoft wskazuje wzrost ruchu po niedostępności z 12-11-2026 jako przyczynę.",
+      "related_note_en": "TM1551945: a Microsoft Teams advisory in which Microsoft names the traffic increase after the unavailability of 12-11-2026 as the cause.",
+      "end": "2026-11-13T16:10:00Z",
+      "timeline": [
+        {
+          "t": "2026-11-13T07:20:00Z",
+          "source": "Microsoft, wstępny raport po zdarzeniu (kopia: next.ink)",
+          "url": "https://next.ink/wp-content/uploads/2026/11/PostIncidentReport.pdf",
+          "title": "Microsoft zastosował aktualizację wycofującą wadliwą zmianę na części mocy bramy sieciowej.",
+          "text": "Wstępny raport podaje, że 13-11-2026 o 07:20 UTC wdrożono aktualizację wycofującą wadliwą zmianę, a o 16:10 UTC potwierdzono brak aktywnego wpływu.",
+          "title_en": "Microsoft applied an update reverting the defective change on part of the network gateway capacity.",
+          "text_en": "The preliminary report states that on 13-11-2026 at 07:20 UTC an update reverting the defective change was applied, and at 16:10 UTC no active impact was confirmed."
+        }
+      ]
+    },
+    {
+      "ids": [
+        "EX1561765"
+      ],
+      "title": "Exchange Online: problemy z otwieraniem i wysyłaniem załączników w nowym Outlooku",
+      "title_en": "Exchange Online: problems opening and uploading attachments in the new Outlook client",
+      "start": "2026-11-19T20:49:00Z",
+      "end": "2026-11-21T08:25:00Z",
+      "duration": "około 36 h (od 19-11-2026 20:49 UTC do 21-11-2026 08:25 UTC wg Service health)",
+      "duration_en": "about 36 h (from 19-11-2026 20:49 UTC to 21-11-2026 08:25 UTC per Service health)",
+      "services": [
+        "Exchange Online"
+      ],
+      "summary": "Część użytkowników nowego klienta Outlook mogła nie otworzyć ani nie wysłać załączników oraz nie wyświetlić obrazów w treści wiadomości. Zgłoszenie EX1561765 ma typ incydent (incident) i stan „Opublikowano raport po zdarzeniu”. Według Microsoft poprawka uzupełniająca objęła pozostałe środowiska, a Microsoft potwierdził usunięcie skutków. Użytkownicy aktywnego klienta mogą musieć go zamknąć i uruchomić ponownie. Zgłoszenie było widoczne w obu tenantach testowych; odczyt z 25-11-2026 19:07 UTC; ostatnia zmiana nastąpiła 25-11-2026 o 07:21 UTC. Treść raportu po zdarzeniu nie była dostępna w odczycie. Liczba dotkniętych użytkowników nie podano w źródłach.",
+      "summary_en": "Some users of the new Outlook client may have been unable to open or upload attachments or view inline images in messages. Issue EX1561765 is of type incident and in the state “Post-incident report published”. According to Microsoft, a supplemental fix reached the remaining environments, and Microsoft confirmed that the impact was remediated. Users of an active client may need to close and reopen it. The issue was visible in both test tenants; read of 25-11-2026 19:07 UTC; the last change took place on 25-11-2026 at 07:21 UTC. The content of the post-incident report was not available in the read. The number of affected users is not given in the sources.",
+      "sources": [
+        {
+          "name": "Microsoft Service Health (odczyt portalu)",
+          "url": "https://pulse.azureme.pl/#pomiary"
+        }
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń (sondy nie obejmują załączników w nowym Outlooku).",
+      "own_probes_en": "Own measurements showed no deviations (the probes do not cover attachments in the new Outlook client)."
+    },
+    {
+      "ids": [
+        "EX1569272"
+      ],
+      "title": "Exchange Online: ograniczenie liczby odbiorców zaproszeń kalendarza do 25, usługa została przywrócona",
+      "title_en": "Exchange Online: calendar invitation recipient limit reduced to 25, service restored",
+      "start": "2026-11-10T00:00:00Z",
+      "duration": "około 16 dni (od 10-11-2026 00:00 UTC do 26-11-2026 23:39 UTC według pola końca w Service health)",
+      "duration_en": "about 16 days (from 10-11-2026 00:00 UTC to 26-11-2026 23:39 UTC per the end field in Service health)",
+      "services": [
+        "Exchange Online"
+      ],
+      "summary": "Użytkownicy mogli nie móc wysyłać zaproszeń kalendarza w Exchange Online. Microsoft ustalił, że aktualizacja usługi usunęła podtyp ruchu „MeetingMessage”, przez co obowiązywał limit 25 odbiorców zamiast standardowych 5000. Zgłoszenie EX1569272 zmieniło klasyfikację z porady (advisory) na incydent (incident) 26-11-2026 o 18:39 UTC. Według odczytu z 27-11-2026 00:06 UTC Service health pokazuje stan „Usługa została przywrócona”, koniec wpływu 26-11-2026 23:39 UTC. Microsoft podał, że po wdrożeniu poprawki w całym dotkniętym środowisku potwierdził z częścią użytkowników i telemetrią monitorowania całkowite usunięcie skutku.",
+      "summary_en": "Users may have been unable to send calendar invitations in Exchange Online. Microsoft determined that a service update removed the “MeetingMessage” traffic subtype, so a limit of 25 recipients applied instead of the standard 5000. The issue changed classification from advisory to incident on 26-11-2026 at 18:39 UTC. According to the read of 27-11-2026 00:06 UTC, Service health shows the state “Service restored”, with the end of impact at 26-11-2026 23:39 UTC. Microsoft stated that after deploying the fix across the affected environment it confirmed with a subset of users and monitoring telemetry that the impact was fully removed.",
+      "sources": [
+        {
+          "name": "Microsoft Service Health (odczyt portalu)",
+          "url": "https://pulse.azureme.pl/#pomiary"
+        }
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń; sondy nie obejmują wysyłania zaproszeń kalendarza.",
+      "own_probes_en": "Own measurements showed no deviations; the probes do not cover sending calendar invitations.",
+      "end": "2026-11-26T23:39:00Z"
     }
-   ],
-   "own_probes": "Własne pomiary nie wykazały odchyleń; sondy nie obejmują wysyłania zaproszeń kalendarza.",
-   "own_probes_en": "Own measurements showed no deviations; the probes do not cover sending calendar invitations.",
-   "end": "2026-11-26T23:39:00Z"
-  }
- ]
+  ]
 }
