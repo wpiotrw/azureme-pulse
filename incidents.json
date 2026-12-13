@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-12T22:10:00Z",
+ "updated": "2026-12-13T03:10:00Z",
  "incidents": [
   {
    "ids": [
@@ -55,8 +55,8 @@
    "services": [
     "Microsoft 365 suite"
    ],
-   "summary": "Microsoft prowadzi zgłoszenie MO1589093, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie móc korzystać z niektórych funkcji edukacyjnych w Teams i OneNote, na przykład z zadań (Assignments) i notesów zajęć (Class Notebooks). Microsoft kontynuuje wdrażanie działań naprawczych w dotkniętym środowisku i monitoruje telemetrię usługi. Następna aktualizacja zapowiedziana na 13-12-2026 o 03:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-   "summary_en": "Microsoft is handling report MO1589093, classified as an advisory. Users may be unable to use some education features in Teams and OneNote, such as Assignments and Class Notebooks. Microsoft continues deploying remediation actions across the affected environment and is monitoring service telemetry. The next update is announced for 13-12-2026 at 03:00 UTC. Number of affected people: not stated in the sources.",
+   "summary": "Microsoft prowadzi zgłoszenie MO1589093, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie móc korzystać z niektórych funkcji edukacyjnych w Teams i OneNote, na przykład z zadań (Assignments) i notesów zajęć (Class Notebooks). Microsoft potwierdził, że działania naprawcze są skutecznie wdrażane w dotkniętym środowisku, i monitoruje telemetrię usługi. Czas zakończenia: nie podano w źródłach. Następna aktualizacja zapowiedziana na 13-12-2026 o 07:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+   "summary_en": "Microsoft is handling report MO1589093, classified as an advisory. Users may be unable to use some education features in Teams and OneNote, such as Assignments and Class Notebooks. Microsoft confirmed that remediation actions are being successfully deployed across the affected environment and is monitoring service telemetry. Completion time: not stated in the sources. The next update is announced for 13-12-2026 at 07:00 UTC. Number of affected people: not stated in the sources.",
    "sources": [
     "https://pulse.azureme.pl/#pomiary"
    ],
