@@ -7,19 +7,22 @@ Zgłoszenia zakłada automat (GitHub Actions), gdy reguła wykryje błąd portal
 | Źródło | Kiedy działa | Reguły |
 |---|---|---|
 | krok „Guard” w `probes.yml` | po każdym przebiegu sond (co 5 minut) | `probes/guard.mjs`: `checkData` (dane) i `lintMail` (wiadomość) |
-| zadanie `site` w `guard.yml` | co godzinę i po każdej zmianie w gałęzi `main` | `dev/guard/site.py` (strona w przeglądarce), świeżość danych, nieudane przebiegi |
+| zadanie `site` w `guard.yml` | co godzinę i po każdej zmianie w gałęzi `main` | `dev/guard/site.py` (strona w przeglądarce), świeżość danych, nieudane przebiegi, nieudane wdrożenie strony (ponawiane najwyżej 2 razy) |
 | zadanie `code` w `guard.yml` | po każdej zmianie w gałęzi `main` | budowanie i testy `t4`–`t16` |
 
 ## Postępowanie
 
-1. Odczytać otwarte zgłoszenia: `gh issue list --label straznik --state open`. Brak zgłoszeń kończy pracę.
+1. Odczytać otwarte zgłoszenia: `gh api "repos/wpiotrw/azureme-pulse/issues?labels=straznik&state=open" -q '.[] | "#\(.number) \(.title)"'` (polecenie `gh issue list` nie działa w sesjach Claude). Brak zgłoszeń kończy pracę bez dalszych czynności.
 2. Odtworzyć anomalię: `node probes/guard.mjs <status.json>` na danych z gałęzi `data` albo `python3 dev/guard/site.py`.
 3. Ustalić przyczynę. Typowe: zmiana układu strony źródłowej, nowy rodzaj danych, błąd w ostatniej zmianie kodu.
 4. Poprawić kod i dopisać test, który odtwarza przypadek. Uruchomić pełną procedurę z `CLAUDE.md`.
-5. Zamknąć zgłoszenie z jednym zdaniem o przyczynie i numerem zatwierdzenia.
+5. Sprawdzić skutek: po wdrożeniu uruchomić przebieg `Guard` (`gh workflow run guard.yml --ref main`) i potwierdzić w jego dzienniku, że reguła przestała się zgłaszać.
+6. Dodać komentarz z jednym zdaniem o przyczynie i numerem zatwierdzenia, potem zamknąć zgłoszenie: `gh api -X POST repos/wpiotrw/azureme-pulse/issues/<nr>/comments -f body='…'` i `gh api -X PATCH repos/wpiotrw/azureme-pulse/issues/<nr> -f state=closed`.
+7. Zgłoszenie `wdrozenie-strony`: ponowić wdrożenie (`gh run rerun <id> --failed`); kodu nie zmieniać.
 
 ## Granice
 
+- Jedna sesja zajmuje się najwyżej 3 zgłoszeniami. Poprawka, która po 2 próbach nie przechodzi testów, kończy się komentarzem w zgłoszeniu z opisem ustaleń, bez publikacji.
 - Samodzielnie wolno zmieniać kod i testy. Sekrety, konfiguracja poczty, listy tenantów i adresatów pozostają bez zmian: taką sprawę opisuje się w zgłoszeniu i zostawia właścicielowi.
 - Reguła zgłaszająca fałszywy alarm jest poprawiana razem z testem, a nie wyłączana.
 - Opis w zgłoszeniu i w komentarzach zawiera tylko nazwy reguł i liczby. Identyfikatory tenantów, subskrypcji i adresy e-mail nie mogą się w nim znaleźć.

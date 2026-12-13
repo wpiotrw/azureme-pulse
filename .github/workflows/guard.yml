@@ -12,7 +12,7 @@ on:
 permissions:
   contents: read
   issues: write
-  actions: read
+  actions: write
 
 concurrency:
   group: guard-${{ github.event_name }}
@@ -63,6 +63,21 @@ jobs:
           failed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow probes.yml --limit 12 --json conclusion -q '[.[] | select(.conclusion=="failure" or .conclusion=="timed_out")] | length' 2>/dev/null || echo 0)
           echo "nieudane przebiegi Probes w ostatnich 12: ${failed}"
           if [ "${failed:-0}" -ge 4 ]; then printf 'przebiegi-nieudane\tcrit\tnieudane przebiegi Probes: %s z ostatnich 12\n' "$failed" >> anomalies.tsv; fi
+      # Wdrożenie strony (GitHub Pages): nieudane wdrożenie ostatniej zmiany jest ponawiane najwyżej 2 razy; potem powstaje zgłoszenie.
+      - name: Site deployment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          last=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?per_page=40" -q '[.workflow_runs[] | select(.name=="pages build and deployment")][0] | "\(.id) \(.status) \(.conclusion) \(.run_attempt)"' 2>/dev/null || true)
+          read -r id status conclusion attempt <<< "${last:-0 none none 0}"
+          echo "ostatnie wdrożenie strony: stan ${status}, wynik ${conclusion}, próba ${attempt}"
+          if [ "$status" = "completed" ] && [ "$conclusion" = "failure" ]; then
+            if [ "${attempt:-9}" -lt 3 ] && gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/runs/${id}/rerun-failed-jobs" >/dev/null 2>&1; then
+              echo "strażnik: ponowiono nieudane wdrożenie strony (próba $((attempt + 1)))"
+            else
+              printf 'wdrozenie-strony\tcrit\twdrożenie strony nie powiodło się (próby: %s); ostatnie zmiany nie są opublikowane\n' "$attempt" >> anomalies.tsv
+            fi
+          fi
       - name: Site in a browser
         env:
           VERBOSE: "1"
