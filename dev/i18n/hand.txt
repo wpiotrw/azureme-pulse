@@ -795,3 +795,5 @@ Liczba zmian na liście|Changes on the list
 Okres|Period
 Numery zmian|Change numbers
 Lista zawiera tylko najnowsze zmiany, starsze są z niej usuwane.|The list holds only the most recent changes; older ones are removed.
+odwiedzin od początku pomiaru|visits since counting began
+odwiedzin dzisiaj|visits today

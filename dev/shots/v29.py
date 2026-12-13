@@ -14,7 +14,7 @@ JS="""(function(){function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).dis
  return {shown:vis(s),none:vis(q('#vz-none')),box:vis(q('#vz-box')),k:qa('#vz-k b').map(function(b){return b.textContent}),kl:qa('#vz-k span').map(function(b){return b.textContent}),
   pts:qa('.vz-pt').length,ln:!!q('.vz-ln'),tr:!!q('.vz-tr'),lt:vis(q('#vz-lt')),tn:vis(q('#vz-tn')),rows:qa('#vz-tb tr').map(function(r){return Array.from(r.cells).filter(vis).map(function(c){return c.innerText.trim()})}),
   th:qa('.vz-t th').filter(vis).map(function(c){return c.innerText.trim()}),at:q('#vz-at').innerText.trim(),warn:q('#vz-at').classList.contains('q-warn'),h2:q('h2').innerText,
-  nav:nav.length?nav[0].innerText.trim():'',over:document.documentElement.scrollWidth-innerWidth,tover:tw?tw.scrollWidth-tw.clientWidth:0,
+  nav:nav.length?nav[0].innerText.replace(/[0-9\\/\\s]+$/,'').trim():'',bdg:(document.getElementById('bdg-odwiedziny')||{}).textContent||'',msb:(document.getElementById('bdg-microsoft')||{}).textContent||'',kc:qa('#vz-k b').map(function(b){return getComputedStyle(b).color}),over:document.documentElement.scrollWidth-innerWidth,tover:tw?tw.scrollWidth-tw.clientWidth:0,
   svgw:q('.vz-svg')?Math.round(q('.vz-svg').getBoundingClientRect().width):0,miss:window.__i18nMiss?Array.from(window.__i18nMiss):[]}})()"""
 try:
   with sync_playwright() as p:
@@ -27,8 +27,8 @@ try:
         pg.goto("http://localhost:8799/index.html#/odwiedziny"); pg.wait_for_timeout(2600); return pg
     PH=dict(device_scale_factor=2,has_touch=True,is_mobile=True)
     # komputer, pełne dane
-    pg=mk("live31.json",{"width":1280,"height":900}); r=pg.evaluate(JS); print('komputer',json.dumps({k:r[k] for k in r if k not in('rows','miss')},ensure_ascii=False)); print(' wiersze',r['rows'][:2],r['rows'][-1])
-    need(r['shown'] and r['box'] and not r['none'],'komputer: zakładka nie pokazuje danych'); need(r['k']==['301','132','86','31'],'komputer: złe liczby w kafelkach %s'%r['k'])
+    pg=mk("live31.json",{"width":1280,"height":900}); r=pg.evaluate(JS); print('komputer',json.dumps({k:r[k] for k in r if k not in('rows','miss')},ensure_ascii=False)); print(' wiersze',r['rows'][:2],r['rows'][-1]); need(len(set(r['kc']))>=5,'komputer: kafelki w jednym kolorze %s'%r['kc'])
+    need(r['shown'] and r['box'] and not r['none'],'komputer: zakładka nie pokazuje danych'); need(r['k']==['1480','24','132','86','301','31'] and r['bdg']=='1480' and r['msb']!='','komputer: złe liczby w kafelkach %s'%r['k'])
     need(r['ln'] and r['tr'] and r['lt'] and not r['tn'] and r['pts']==26,'komputer: wykres bez linii, trendu albo punktów (%s)'%r['pts'])
     need(len(r['rows'])==9 and r['rows'][0][:3]==['1','Polska','212'] and r['rows'][0][-1]=='wzrost' and r['rows'][1][-1]=='spadek' and r['rows'][2][-1]=='bez zmian','komputer: tabela krajów %s'%r['rows'][:3])
     need(r['rows'][5][1]=='kraj nieustalony' and r['rows'][-1][1]=='Pozostałe kraje' and r['rows'][-1][2]=='20','komputer: wiersz nieustalonego kraju albo pozostałych')
@@ -43,11 +43,11 @@ try:
     pg=mk("live31.json",{"width":390,"height":844},theme='light',**PH); pg.screenshot(path=OUT+"/V29_tel_jasny.png",full_page=True); pg.close()
     # angielski
     pg=mk("live31.json",{"width":1280,"height":900},lang='en'); r=pg.evaluate(JS); print('en',r['h2'],r['kl'],r['th'],r['rows'][0],r['miss'][:6])
-    need(r['h2']=='Portal visits' and r['kl'][0]=='visits in the last 30 days' and r['th'][2]=='Visits, 30 days' and r['rows'][0][1]=='Poland' and r['rows'][0][-1]=='increase' and r['nav']=='Visits','angielski: nieprzetłumaczone teksty')
+    need(r['h2']=='Portal visits' and r['kl'][0]=='visits since counting began' and r['kl'][1]=='visits today' and r['th'][2]=='Visits, 30 days' and r['rows'][0][1]=='Poland' and r['rows'][0][-1]=='increase' and r['nav']=='Visits','angielski: nieprzetłumaczone teksty')
     need(not [m for m in r['miss'] if 'Wiśniewski' not in m],'angielski: brak tłumaczeń %s'%r['miss'][:4]); pg.close()
     # pierwszy dzień licznika i nieudany odczyt
     pg=mk("live32.json",{"width":390,"height":844},**PH); r=pg.evaluate(JS); print('pierwszy dzień',r['k'],r['pts'],r['tr'],r['tn'],r['at'])
-    need(r['k']==['2','2','0','2'] and r['pts']==1 and not r['tr'] and not r['lt'] and r['tn'],'pierwszy dzień: wykres albo kafelki'); need(r['warn'] and 'nie powiódł się' in r['at'],'nieudany odczyt: brak ostrzeżenia'); need(len(r['rows'])==2,'pierwszy dzień: tabela')
+    need(r['k']==['2','2','2','0','2','2'] and r['pts']==1 and not r['tr'] and not r['lt'] and r['tn'],'pierwszy dzień: wykres albo kafelki'); need(r['warn'] and 'nie powiódł się' in r['at'],'nieudany odczyt: brak ostrzeżenia'); need(len(r['rows'])==2,'pierwszy dzień: tabela')
     pg.screenshot(path=OUT+"/V29_tel_start.png",full_page=True); pg.close()
     # brak pola visits
     pg=mk("live30.json",{"width":1280,"height":900}); r=pg.evaluate(JS); print('bez danych',r['none'],r['box']); need(r['shown'] and r['none'] and not r['box'],'bez danych: brak komunikatu'); pg.close()

@@ -302,6 +302,13 @@ footer{color:var(--muted);font-size:13.5px;border-top:1px solid var(--line);padd
 
 /* Tenanty: lokalizacja tenantów i ocena zasięgu incydentów (przedrostek tz-). Lista zwarta: jeden wiersz na tenant, szczegóły po rozwinięciu. */
 .vz-card{padding:14px 16px}
+.rz-k.vz-k{grid-template-columns:repeat(6,minmax(0,1fr));--vzv:#b794f6;--vzt:#2dd4bf}
+html[data-theme="light"] .rz-k.vz-k{--vzv:#6b46c1;--vzt:#0f766e}
+.rz-k.vz-k>div{border-top:3px solid var(--vc,var(--line))}
+.rz-k.vz-k>div b{color:var(--vc,var(--ink))}
+.vz-k .vz-c1{--vc:var(--flow)}.vz-k .vz-c2{--vc:var(--vzv)}.vz-k .vz-c3{--vc:var(--ok)}.vz-k .vz-c4{--vc:var(--warn)}.vz-k .vz-c5{--vc:var(--muted)}.vz-k .vz-c6{--vc:var(--ink)}.vz-k .vz-c7{--vc:var(--vzt)}
+@media (max-width:1100px){.rz-k.vz-k{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.rz-k.vz-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .vz-svg{display:block;width:100%;height:auto}
 .vz-svg .vz-g{stroke:var(--line);stroke-width:1}
 .vz-svg .vz-ln{fill:none;stroke:var(--flow);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
@@ -1829,7 +1836,7 @@ html[data-theme="light"] .aln{color:#0b63ce}
     <header><span class="real">Dane rzeczywiste</span><h2>Odwiedziny portalu</h2><p>Liczba odwiedzin tej strony w ostatnich 30 dniach oraz kraje, z których przychodzą odwiedzający. Licznik nie używa plików cookie.</p></header>
     <p class="tz-none" id="vz-none" hidden>Licznik nie przekazał jeszcze danych o odwiedzinach.</p>
     <div id="vz-box" hidden>
-      <div class="rz-k" id="vz-k" aria-live="polite"></div>
+      <div class="rz-k vz-k" id="vz-k" aria-live="polite"></div>
       <h3 class="sh">Odwiedziny dziennie</h3>
       <div class="card vz-card"><div id="vz-ch"></div><div class="vz-lg"><span><i></i>odwiedziny dziennie</span><span id="vz-lt" hidden><i class="t"></i>linia trendu</span></div><p class="vz-note" id="vz-tn" hidden>Linia trendu pojawi się po 3 dniach zbierania danych.</p></div>
       <h3 class="sh">Kraje odwiedzających</h3>
@@ -2919,7 +2926,9 @@ function renderVisits(d){var box=$("vz-box");if(!box)return;var v=d&&d.visits,da
   $("vz-none").hidden=true;box.hidden=false;
   var n=days.length,i,tot=0,w7=0,p7=0;for(i=0;i<n;i++){tot+=days[i][1];if(i>=n-7)w7+=days[i][1];else if(i>=n-14)p7+=days[i][1];}
   var cs=Array.isArray(v.countries)?v.countries:[],rest=v.rest||0,call=v.countriesAll||cs.length,sum=rest;for(i=0;i<cs.length;i++)sum+=cs[i].n;
-  $("vz-k").innerHTML='<div><b>'+tot+'</b><span>odwiedzin w ostatnich 30 dniach</span></div><div><b>'+w7+'</b><span>w ostatnich 7 dniach</span></div><div><b>'+p7+'</b><span>w poprzednich 7 dniach</span></div><div><b>'+call+'</b><span>liczba krajów</span></div>';
+  var all=typeof v.all==="number"&&v.all>=tot?v.all:tot,td=days[n-1][1];
+  $("vz-k").innerHTML='<div class="vz-c1"><b>'+all+'</b><span>odwiedzin od początku pomiaru</span></div><div class="vz-c2"><b>'+td+'</b><span>odwiedzin dzisiaj</span></div><div class="'+(w7>=p7?"vz-c3":"vz-c4")+'"><b>'+w7+'</b><span>w ostatnich 7 dniach</span></div><div class="vz-c5"><b>'+p7+'</b><span>w poprzednich 7 dniach</span></div><div class="vz-c6"><b>'+tot+'</b><span>odwiedzin w ostatnich 30 dniach</span></div><div class="vz-c7"><b>'+call+'</b><span>liczba krajów</span></div>';
+  setBadge("odwiedziny",String(all),"");
   var c=vzChart(days);$("vz-ch").innerHTML=c.h;$("vz-lt").hidden=!c.tr;$("vz-tn").hidden=c.tr;
   var mxn=cs.length?cs[0].n:1,rows=cs.map(function(x,k){var pc=sum?x.n/sum*100:0,t=x.w>x.p?'<span class="vz-up">wzrost</span>':x.w<x.p?'<span class="vz-dn">spadek</span>':'<span class="vz-eq">bez zmian</span>';
     var nm=x.cc?'<span data-noi18n>'+esc(tzCn(x.cc))+'</span>':x.name&&x.name!=="(unknown)"?'<span data-noi18n>'+esc(x.name)+'</span>':"kraj nieustalony";
@@ -3025,6 +3034,7 @@ function renderTiles(d){
   var o=open[0],iq=open.some(isInc)?"crit":open.length?"warn":H.length?"ok":"";
   var ti=open.filter(isInc).length;tile("incydenty","Bieżące incydenty",iq,H.length?(open.length?"Aktywne incydenty: "+ti:"Brak otwartych zgłoszeń"):"Brak odczytu",(open.length?"Aktywne porady: "+(open.length-ti)+". ":"")+(o?"Ostatnio zaktualizowane: "+esc(o.id+", "+cutT(o.title,70))+".":"Microsoft Service health"),"Szczegóły zgłoszeń");
   setBadge("incydenty",open.length?String(ti):"",ti?iq:"");
+  setBadge("microsoft",H.length?String(open.length):"",ti?"crit":open.length?"warn":"ok");
   var dn=Object.keys(deg),dq=dn.some(function(n){return deg[n]==="crit";})?"crit":dn.length?"warn":H.length?"ok":"";
   tile("uslugi","Stan usług według Microsoft",dq,H.length?(dn.length?"Usługi z problemami: "+dn.length:"Wszystkie usługi dostępne"):"Brak odczytu",esc(dn.slice(0,4).join(", ")+(dn.length>4?" oraz "+(dn.length-4)+" kolejne":"")),"Szczegóły stanu usług");
   setBadge("uslugi",dn.length?String(dn.length):"",dq);

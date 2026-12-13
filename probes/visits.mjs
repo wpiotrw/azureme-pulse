@@ -1,9 +1,10 @@
 // Odwiedziny portalu: sumy z licznika (GoatCounter, bez plików cookie). Do danych trafiają wyłącznie liczby:
 // odwiedziny na dzień i na kraj. Klucz odczytu jest w zmiennej PULSE_GOATCOUNTER i nie pojawia się w dzienniku.
 const BASE = 'https://azuremepulse.goatcounter.com/api/v0';
-export const VISITS_EVERY_MIN = 15;   // odczyt najwyżej raz na kwadrans (4 żądania)
+export const VISITS_EVERY_MIN = 15;   // odczyt najwyżej raz na kwadrans (5 żądań)
 export const VISITS_RETRY_MIN = 15;  // po błędzie ponowienie po kwadransie
 export const VISITS_DAYS = 30;        // zakres linii trendu
+export const VISITS_SINCE = '2026-12-13T00:00:00Z';   // początek pomiaru (uruchomienie licznika)
 export const VISITS_TOP = 25;         // najwyżej tyle krajów w danych
 const PAUSE_MS = () => Number(process.env.PULSE_VISITS_PAUSE_MS ?? 400);   // limit usługi: 4 żądania na sekundę
 
@@ -50,6 +51,9 @@ export async function readVisits(prev, now = Date.now(), fetchImpl = fetch) {
     const days = [];
     for (let i = VISITS_DAYS - 1; i >= 0; i--) { const d = new Date(d0 - i * 86400000).toISOString().slice(0, 10); days.push([d, byDay.get(d) || 0]); }
     await sleep(PAUSE_MS());
+    const ever = await get(fetchImpl, token, '/stats/total', VISITS_SINCE, end);
+    const all = Math.max(int(ever?.total), (Array.isArray(ever?.stats) ? ever.stats : []).reduce((s, x) => s + int(x?.daily), 0));
+    await sleep(PAUSE_MS());
     const c30 = countries(await get(fetchImpl, token, '/stats/locations', hour(d0 - (VISITS_DAYS - 1) * 86400000), end, '&limit=100'));
     await sleep(PAUSE_MS());
     const c7 = countries(await get(fetchImpl, token, '/stats/locations', hour(d0 - 6 * 86400000), end, '&limit=100'));
@@ -60,7 +64,7 @@ export async function readVisits(prev, now = Date.now(), fetchImpl = fetch) {
     const top = c30.slice(0, VISITS_TOP).map((c) => ({ cc: c.cc, name: c.name, n: c.n, w: m7.get(key(c)) || 0, p: mp.get(key(c)) || 0 }));
     const rest = c30.slice(VISITS_TOP);
     return {
-      at: new Date(now).toISOString(), days, total: days.reduce((a, d) => a + d[1], 0),
+      at: new Date(now).toISOString(), days, total: days.reduce((a, d) => a + d[1], 0), all, since: VISITS_SINCE.slice(0, 10),
       countries: top, countriesAll: c30.length, rest: rest.reduce((a, c) => a + c.n, 0),
     };
   } catch (e) {
