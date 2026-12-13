@@ -325,6 +325,8 @@ html[data-theme="light"] .rz-k.vz-k{--vzv:#6b46c1;--vzt:#0f766e}
 .vz-t th:nth-child(2),.vz-t td:nth-child(2){text-align:left}
 .vz-t th:first-child,.vz-t td:first-child{text-align:left;width:34px;color:var(--muted)}
 .vz-t td:nth-child(2){font-weight:600;overflow-wrap:break-word}
+.vz-fl{display:inline-block;font-size:18px;line-height:1;margin-right:8px;vertical-align:-2px;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
+.vz-cc{display:inline-block;font:700 11px/1 var(--f-mono);letter-spacing:.04em;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:3px 4px;margin-right:8px;vertical-align:1px}
 .vz-t tr.vz-rest td{color:var(--muted);font-weight:400}
 .vz-sh{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
 .vz-sh i{display:inline-block;height:6px;border-radius:3px;background:var(--flow);min-width:2px}
@@ -2919,6 +2921,11 @@ function vzChart(days){var W=window.innerWidth<760?350:640,H=window.innerWidth<7
   for(i=0;i<n;i++)if(days[i][1]>0)h+='<circle class="vz-pt" cx="'+X(i).toFixed(1)+'" cy="'+Y(days[i][1]).toFixed(1)+'" r="3.2"><title>'+esc(vzDM(days[i][0])+": "+days[i][1])+'</title></circle>';
   [0,Math.floor((n-1)/2),n-1].forEach(function(k,j){h+='<text x="'+X(k).toFixed(1)+'" y="'+(H-7)+'" text-anchor="'+(j===0?"start":j===2?"end":"middle")+'">'+esc(vzDM(days[k][0]))+'</text>';});
   return {h:h+'</svg>',tr:tr,first:f>=0?days[f][0]:""};}
+var VZFL=null;
+/* Flaga kraju z kodu dwuliterowego (znaki regionalne Unicode). System bez flag w czcionce (np. Windows) dostaje znaczek z kodem kraju. */
+function vzFlagOk(){if(VZFL!==null)return VZFL;try{var c=document.createElement("canvas").getContext("2d");c.font="32px sans-serif";var one=c.measureText("\uD83C\uDDF5").width,two=c.measureText("\uD83C\uDDF5\uD83C\uDDF1").width;VZFL=one>0&&two<one*1.6;}catch(e){VZFL=false;}return VZFL;}
+function vzFlag(cc){if(!/^[A-Z]{2}$/.test(cc||""))return "";if(!vzFlagOk())return '<span class="vz-cc" aria-hidden="true" data-noi18n>'+cc+'</span>';
+  return '<span class="vz-fl" aria-hidden="true" data-noi18n>'+String.fromCodePoint(0x1F1E6+cc.charCodeAt(0)-65,0x1F1E6+cc.charCodeAt(1)-65)+'</span>';}
 function vzDM(d){return String(d).slice(8,10)+"-"+String(d).slice(5,7);}
 function vzDMY(d){return String(d).slice(8,10)+"-"+String(d).slice(5,7)+"-"+String(d).slice(0,4);}
 function renderVisits(d){var box=$("vz-box");if(!box)return;var v=d&&d.visits,days=v&&Array.isArray(v.days)?v.days:[];
@@ -2931,7 +2938,7 @@ function renderVisits(d){var box=$("vz-box");if(!box)return;var v=d&&d.visits,da
   setBadge("odwiedziny",String(all),"");
   var c=vzChart(days);$("vz-ch").innerHTML=c.h;$("vz-lt").hidden=!c.tr;$("vz-tn").hidden=c.tr;
   var mxn=cs.length?cs[0].n:1,rows=cs.map(function(x,k){var pc=sum?x.n/sum*100:0,t=x.w>x.p?'<span class="vz-up">wzrost</span>':x.w<x.p?'<span class="vz-dn">spadek</span>':'<span class="vz-eq">bez zmian</span>';
-    var nm=x.cc?'<span data-noi18n>'+esc(tzCn(x.cc))+'</span>':x.name&&x.name!=="(unknown)"?'<span data-noi18n>'+esc(x.name)+'</span>':"kraj nieustalony";
+    var nm=x.cc?vzFlag(x.cc)+'<span data-noi18n>'+esc(tzCn(x.cc))+'</span>':x.name&&x.name!=="(unknown)"?'<span data-noi18n>'+esc(x.name)+'</span>':"kraj nieustalony";
     return '<tr><td>'+(k+1)+'</td><td>'+nm+'</td><td>'+x.n+'</td><td><span class="vz-sh"><i style="width:'+Math.max(2,Math.round(x.n/mxn*60))+'px"></i><span data-noi18n>'+(pc>0&&pc<1?"&lt;1":Math.round(pc))+'%</span></span></td><td>'+x.w+'</td><td>'+x.p+'</td><td>'+t+'</td></tr>';}).join("");
   if(rest>0)rows+='<tr class="vz-rest"><td></td><td>Pozostałe kraje</td><td>'+rest+'</td><td><span data-noi18n>'+(sum?Math.round(rest/sum*100):0)+'%</span></td><td></td><td></td><td></td></tr>';
   $("vz-tb").innerHTML=rows||'<tr><td></td><td colspan="6" style="text-align:left;font-weight:400;color:var(--muted)">Licznik nie rozpoznał jeszcze żadnego kraju.</td></tr>';

@@ -12,8 +12,8 @@ JS="""(function(){function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).dis
  var s=document.getElementById('odwiedziny'),q=function(x){return s.querySelector(x)},qa=function(x){return Array.from(s.querySelectorAll(x))};
  var tw=q('.vz-tw'),nav=Array.from(document.querySelectorAll('a[href="#/odwiedziny"]')).filter(vis);
  return {shown:vis(s),none:vis(q('#vz-none')),box:vis(q('#vz-box')),k:qa('#vz-k b').map(function(b){return b.textContent}),kl:qa('#vz-k span').map(function(b){return b.textContent}),
-  pts:qa('.vz-pt').length,ln:!!q('.vz-ln'),tr:!!q('.vz-tr'),lt:vis(q('#vz-lt')),tn:vis(q('#vz-tn')),rows:qa('#vz-tb tr').map(function(r){return Array.from(r.cells).filter(vis).map(function(c){return c.innerText.trim()})}),
-  th:qa('.vz-t th').filter(vis).map(function(c){return c.innerText.trim()}),at:q('#vz-at').innerText.trim(),warn:q('#vz-at').classList.contains('q-warn'),h2:q('h2').innerText,
+  pts:qa('.vz-pt').length,ln:!!q('.vz-ln'),tr:!!q('.vz-tr'),lt:vis(q('#vz-lt')),tn:vis(q('#vz-tn')),rows:qa('#vz-tb tr').map(function(r){return Array.from(r.cells).filter(vis).map(function(c){var k=c.cloneNode(true);Array.from(k.querySelectorAll('.vz-fl,.vz-cc')).forEach(function(e){e.remove()});return k.textContent.trim()})}),
+  fl:qa('#vz-tb .vz-fl').length,cc:qa('#vz-tb .vz-cc').length,flt:qa('#vz-tb .vz-fl,#vz-tb .vz-cc').slice(0,2).map(function(e){return e.textContent}),th:qa('.vz-t th').filter(vis).map(function(c){return c.innerText.trim()}),at:q('#vz-at').innerText.trim(),warn:q('#vz-at').classList.contains('q-warn'),h2:q('h2').innerText,
   nav:nav.length?nav[0].innerText.replace(/[0-9\\/\\s]+$/,'').trim():'',bdg:(document.getElementById('bdg-odwiedziny')||{}).textContent||'',msb:(document.getElementById('bdg-microsoft')||{}).textContent||'',kc:qa('#vz-k b').map(function(b){return getComputedStyle(b).color}),over:document.documentElement.scrollWidth-innerWidth,tover:tw?tw.scrollWidth-tw.clientWidth:0,
   svgw:q('.vz-svg')?Math.round(q('.vz-svg').getBoundingClientRect().width):0,miss:window.__i18nMiss?Array.from(window.__i18nMiss):[]}})()"""
 try:
@@ -32,7 +32,7 @@ try:
     need(r['ln'] and r['tr'] and r['lt'] and not r['tn'] and r['pts']==26,'komputer: wykres bez linii, trendu albo punktów (%s)'%r['pts'])
     need(len(r['rows'])==9 and r['rows'][0][:3]==['1','Polska','212'] and r['rows'][0][-1]=='wzrost' and r['rows'][1][-1]=='spadek' and r['rows'][2][-1]=='bez zmian','komputer: tabela krajów %s'%r['rows'][:3])
     need(r['rows'][5][1]=='kraj nieustalony' and r['rows'][-1][1]=='Pozostałe kraje' and r['rows'][-1][2]=='20','komputer: wiersz nieustalonego kraju albo pozostałych')
-    need(r['rows'][0][3]=='66%' and r['rows'][7][3]=='<1%','komputer: udział %s %s'%(r['rows'][0][3],r['rows'][7][3])); need(len(r['th'])==7,'komputer: liczba kolumn')
+    need(r['rows'][0][3]=='66%' and r['rows'][7][3]=='<1%','komputer: udział %s %s'%(r['rows'][0][3],r['rows'][7][3])); need(len(r['th'])==7,'komputer: liczba kolumn'); print(' flagi',r['fl'],'znaczki z kodem',r['cc'],r['flt']); need(r['fl']+r['cc']==7 and (r['fl']==0 or r['cc']==0),'komputer: flaga albo znaczek kraju przy każdym rozpoznanym kraju (%s, %s)'%(r['fl'],r['cc']))
     need('Ostatni odczyt:' in r['at'] and 'Licznik działa od:' in r['at'] and not r['warn'],'komputer: wiersz odczytu „%s”'%r['at']); need(r['nav']=='Odwiedziny','komputer: brak pozycji w menu'); need(r['over']<=0,'komputer: strona szersza niż ekran')
     pg.screenshot(path=OUT+"/V29_komp.png",full_page=True); pg.close()
     pg=mk("live31.json",{"width":1280,"height":900},theme='light'); pg.screenshot(path=OUT+"/V29_komp_jasny.png",full_page=True); pg.close()
