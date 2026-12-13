@@ -1,26 +1,27 @@
 {
   "schema": 1,
-  "updated": "2026-12-13T17:10:00Z",
+  "updated": "2026-12-13T21:10:00Z",
   "incidents": [
     {
       "ids": [
         "EX1589662"
       ],
-      "title": "Exchange Online: brak dostępu do skrzynek pocztowych przez różne metody połączenia, stan „Obniżenie wydajności usługi”",
-      "title_en": "Exchange Online: unable to access mailboxes through multiple connection methods, state “Service degradation”",
+      "title": "Exchange Online: brak dostępu do skrzynek pocztowych przez różne metody połączenia, stan „Usługa została przywrócona”",
+      "title_en": "Exchange Online: unable to access mailboxes through multiple connection methods, state “Service restored”",
       "start": "2026-12-12T19:33:00Z",
-      "duration": "trwa",
-      "duration_en": "ongoing",
+      "duration": "24 godziny 43 minuty (12-12-2026 19:33 UTC do 13-12-2026 20:16 UTC)",
+      "duration_en": "24 hours 43 minutes (12-12-2026 19:33 UTC to 13-12-2026 20:16 UTC)",
       "services": [
         "Exchange Online"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie EX1589662, sklasyfikowane jako incydent (incident). Użytkownicy mogą nie mieć dostępu do skrzynek pocztowych w Exchange Online przez różne metody połączenia. Ponowne uruchomienie części infrastruktury nie usunie problemu, dlatego Microsoft analizuje inne sposoby naprawy i przyczynę zdarzenia. Następna aktualizacja: 13-12-2026 o 22:00 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 10:43 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report EX1589662, classified as an incident. Users may be unable to access Exchange Online mailboxes through multiple connection methods. Restarting parts of the infrastructure will not resolve the issue, so Microsoft is analyzing other remediation options and the underlying cause. Next update: 13-12-2026 at 22:00 UTC. End time: not stated in the sources. Last update of the report: 13-12-2026 at 10:43 UTC. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie EX1589662, sklasyfikowane jako incydent (incident). Użytkownicy mogli nie mieć dostępu do skrzynek pocztowych w Exchange Online przez różne metody połączenia. Microsoft ustalił powiązany element sieciowy części infrastruktury baz danych, który nie został wcześniej uruchomiony ponownie. Telemetria potwierdziła, że jego ponowne uruchomienie usunęło skutki. Stan: „Usługa została przywrócona”, koniec 13-12-2026 o 20:16 UTC. Przyczyna niskiej wydajności usługi: w analizie. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report EX1589662, classified as an incident. Users may have been unable to access Exchange Online mailboxes through multiple connection methods. Microsoft identified a related network component of part of the database infrastructure that had not been restarted earlier. Telemetry confirmed that restarting it removed the impact. State: “Service restored”, ended 13-12-2026 at 20:16 UTC. Cause of the lower-than-expected service performance: under analysis. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
-      "own_probes": "Własne pomiary nie wykazały odchyleń (Exchange Online, 3 punkty końcowe: 0 nieudanych pomiarów w 164 od 12-12-2026 19:33 UTC).",
-      "own_probes_en": "Own measurements showed no deviations (Exchange Online, 3 endpoints: 0 failed measurements out of 164 since 12-12-2026 19:33 UTC)."
+      "own_probes": "Własne pomiary nie wykazały odchyleń (Exchange Online, 3 punkty końcowe: 0 nieudanych pomiarów w 894 od 12-12-2026 19:33 UTC do 13-12-2026 20:16 UTC).",
+      "own_probes_en": "Own measurements showed no deviations (Exchange Online, 3 endpoints: 0 failed measurements out of 894 from 12-12-2026 19:33 UTC to 13-12-2026 20:16 UTC).",
+      "end": "2026-12-13T20:16:00Z"
     },
     {
       "ids": [
