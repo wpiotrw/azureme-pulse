@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-13T14:10:00Z",
+  "updated": "2026-12-13T15:10:00Z",
   "incidents": [
     {
       "ids": [
@@ -55,8 +55,8 @@
       "services": [
         "Planner"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie PL1589395, sklasyfikowane jako porada (advisory). Funkcje Microsoft Planner mogły być częściowo lub całkowicie niedostępne w przeglądarce, Microsoft Teams, Outlook, Microsoft 365 Copilot i aplikacjach mobilnych. Żądania przez interfejsy Microsoft Graph mogły kończyć się błędem. Microsoft zakończył wdrażanie działań naprawczych i według komunikatu zdecydowana większość klientów nie odczuwa już skutków. Łagodzenie jest nadal wdrażane w niewielkiej części środowiska, która pozostaje dotknięta. Następna aktualizacja: 13-12-2026 o 14:30 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 11:26 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report PL1589395, classified as an advisory. Microsoft Planner features may have been partially or completely unavailable in the web, Microsoft Teams, Outlook, Microsoft 365 Copilot and mobile apps. Requests through Microsoft Graph APIs may have failed. Microsoft completed deploying remediation actions and, according to the message, the vast majority of customers are no longer impacted. Mitigation is still being deployed to a small part of the environment that remains impacted. Next update: 13-12-2026 at 14:30 UTC. End time: not stated in the sources. Last update of the report: 13-12-2026 at 11:26 UTC. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie PL1589395, sklasyfikowane jako porada (advisory). Funkcje Microsoft Planner mogły być częściowo lub całkowicie niedostępne w przeglądarce, Microsoft Teams, Outlook, Microsoft 365 Copilot i aplikacjach mobilnych. Żądania przez interfejsy Microsoft Graph mogły kończyć się błędem. Microsoft zakończył wdrażanie działań naprawczych i według komunikatu zdecydowana większość klientów nie odczuwa już skutków. Łagodzenie jest nadal wdrażane w niewielkiej części środowiska, która pozostaje dotknięta. Następna aktualizacja: 13-12-2026 o 16:30 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 14:28 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report PL1589395, classified as an advisory. Microsoft Planner features may have been partially or completely unavailable in the web, Microsoft Teams, Outlook, Microsoft 365 Copilot and mobile apps. Requests through Microsoft Graph APIs may have failed. Microsoft completed deploying remediation actions and, according to the message, the vast majority of customers are no longer impacted. Mitigation is still being deployed to a small part of the environment that remains impacted. Next update: 13-12-2026 at 16:30 UTC. End time: not stated in the sources. Last update of the report: 13-12-2026 at 14:28 UTC. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
@@ -67,21 +67,22 @@
       "ids": [
         "MO1589093"
       ],
-      "title": "Microsoft 365 Education: problemy z funkcjami w Teams i OneNote, stan „Obniżenie wydajności usługi”",
-      "title_en": "Microsoft 365 Education: issues with features in Teams and OneNote, state “Service degradation”",
+      "title": "Microsoft 365 Education: problemy z funkcjami w Teams i OneNote, stan „Usługa została przywrócona”",
+      "title_en": "Microsoft 365 Education: issues with features in Teams and OneNote, state “Service restored”",
       "start": "2026-12-12T07:01:00Z",
-      "duration": "trwa",
-      "duration_en": "ongoing",
+      "duration": "1 dzień 6 godzin 9 minut (12-12-2026 07:01 UTC do 13-12-2026 13:10 UTC)",
+      "duration_en": "1 day 6 hours 9 minutes (12-12-2026 07:01 UTC to 13-12-2026 13:10 UTC)",
       "services": [
         "Microsoft 365 suite"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie MO1589093, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie móc korzystać z niektórych funkcji edukacyjnych w Teams i OneNote. Według Microsoft osoby dotknięte wcześniej nie powinny już mieć problemów z zadaniami (Assignments). Microsoft stosuje dodatkowe działania łagodzące wobec pozostałych skutków w notesach zajęć (Class Notebooks). Czas zakończenia: nie podano w źródłach. Następna aktualizacja: 13-12-2026 o 15:30 UTC. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 13:25 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report MO1589093, classified as an advisory. Users may be unable to use some education features in Teams and OneNote. According to Microsoft, previously impacted users should no longer have problems with Assignments. Microsoft is applying additional mitigation actions for the remaining impact in Class Notebooks. Completion time: not stated in the sources. Next update: 13-12-2026 at 15:30 UTC. Last update of the report: 13-12-2026 at 13:25 UTC. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadził zgłoszenie MO1589093, sklasyfikowane jako porada (advisory). Użytkownicy mogli nie móc korzystać z niektórych funkcji edukacyjnych w Teams i OneNote. Microsoft zakończył działania łagodzące i po okresie monitorowania potwierdził pełne przywrócenie funkcjonalności usługi. Czas zakończenia: 13-12-2026 o 13:10 UTC. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 14:30 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft handled report MO1589093, classified as an advisory. Users may have been unable to use some education features in Teams and OneNote. Microsoft completed the mitigation actions and, after a period of monitoring, confirmed that service functionality is fully restored. End time: 13-12-2026 at 13:10 UTC. Last update of the report: 13-12-2026 at 14:30 UTC. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
       "own_probes": "Własne pomiary nie wykazały odchyleń.",
-      "own_probes_en": "Own measurements showed no deviations."
+      "own_probes_en": "Own measurements showed no deviations.",
+      "end": "2026-12-13T13:10:00Z"
     },
     {
       "ids": [
