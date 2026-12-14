@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-14T10:10:00Z",
+  "updated": "2026-12-14T12:10:00Z",
   "incidents": [
     {
       "ids": [
@@ -33,8 +33,8 @@
       "services": [
         "Microsoft 365 suite"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie MO1588495, sklasyfikowane jako porada (advisory). Zgłoszenie MO1591178 Microsoft zamknął 14-12-2026 o 08:15 UTC jako duplikat MO1588495. Użytkownicy systemu Windows mogą być pytani o logowanie po każdym ponownym uruchomieniu aplikacji Microsoft Office; po zalogowaniu aplikacje działają prawidłowo. Przyczyną jest błąd w kodzie wprowadzony niedawną aktualizacją po stronie usługi. Microsoft opracował poprawkę i weryfikuje ją przed wdrożeniem większego obszaru. Następna aktualizacja: 15-12-2026 o 23:30 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report MO1588495, classified as an advisory. Microsoft closed report MO1591178 on 14-12-2026 at 08:15 UTC as a duplicate of MO1588495. Windows users may be asked to sign in after every restart of Microsoft Office apps; after signing in, the apps work as expected. The cause is a code error introduced by a recent service-side update. Microsoft has developed a fix and is verifying it before deploying to the larger affected area. Next update: 15-12-2026 at 23:30 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie MO1588495, sklasyfikowane jako incydent (incident). Zgłoszenie MO1591178 Microsoft zamknął 14-12-2026 o 08:15 UTC jako duplikat MO1588495. Użytkownicy systemu Windows mogą być pytani o logowanie po każdym ponownym uruchomieniu aplikacji Microsoft Office; po zalogowaniu aplikacje działają prawidłowo. Przyczyną jest błąd w kodzie wprowadzony niedawną aktualizacją po stronie usługi. Microsoft opracował poprawkę i weryfikuje ją przed wdrożeniem większego obszaru. Następna aktualizacja: 15-12-2026 o 23:30 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report MO1588495, classified as an incident. Microsoft closed report MO1591178 on 14-12-2026 at 08:15 UTC as a duplicate of MO1588495. Windows users may be asked to sign in after every restart of Microsoft Office apps; after signing in, the apps work as expected. The cause is a code error introduced by a recent service-side update. Microsoft has developed a fix and is verifying it before deploying to the larger affected area. Next update: 15-12-2026 at 23:30 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
@@ -51,8 +51,8 @@
       "services": [
         "Exchange Online"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie EX1591002, sklasyfikowane jako porada (advisory). Użytkownicy mogą napotykać błędy podczas dostępu do skrzynek pocztowych przez dowolną metodę połączenia z Exchange Online. Przyczyną jest usługa zależna, która spowodowała ponowne uruchomienie wielu składników infrastruktury skrzynek. Microsoft potwierdził zakończenie ponownych uruchomień, a telemetria wskazuje postępujące przywracanie. Kolejna aktualizacja: 14-12-2026 o 12:00 UTC. Zgłoszenie EX1591015 zostało zamknięte jako duplikat tego zdarzenia. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report EX1591002, classified as an advisory. Users may encounter errors when accessing mailboxes through any Exchange Online connection method. The cause is a dependent service that made multiple mailbox infrastructure components restart. Microsoft confirmed that the restarts have completed, and telemetry indicates that recovery is underway. Next update: 14-12-2026 at 12:00 UTC. Report EX1591015 was closed as a duplicate of this event. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie EX1591002, sklasyfikowane jako porada (advisory). Użytkownicy mogą napotykać błędy podczas dostępu do skrzynek pocztowych przez dowolną metodę połączenia z Exchange Online. Przyczyną jest usługa zależna, która spowodowała ponowne uruchomienie wielu składników infrastruktury skrzynek. Microsoft monitoruje środowisko, aby potwierdzić stabilność usługi i pełne usunięcie problemu. Następna aktualizacja: 15-12-2026 o 10:30 UTC. Zgłoszenie EX1591015 zostało zamknięte jako duplikat tego zdarzenia. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report EX1591002, classified as an advisory. Users may encounter errors when accessing mailboxes through any Exchange Online connection method. The cause is a dependent service that made multiple mailbox infrastructure components restart. Microsoft is monitoring the environment to confirm service stability and full resolution of the problem. Next update: 15-12-2026 at 10:30 UTC. Report EX1591015 was closed as a duplicate of this event. End time: not stated in the sources. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
