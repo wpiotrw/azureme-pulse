@@ -1,7 +1,28 @@
 {
   "schema": 1,
-  "updated": "2026-12-14T13:10:00Z",
+  "updated": "2026-12-14T14:10:00Z",
   "incidents": [
+    {
+      "ids": [
+        "MO1591835"
+      ],
+      "title": "Microsoft 365 suite: brak dostępu do centrum administracyjnego Microsoft 365 lub SharePoint Online, stan „Obniżenie wydajności usługi”",
+      "title_en": "Microsoft 365 suite: unable to access the Microsoft 365 admin center or SharePoint Online, state “Service degradation”",
+      "start": "2026-12-14T13:20:17Z",
+      "duration": "trwa",
+      "duration_en": "ongoing",
+      "services": [
+        "Microsoft 365 suite",
+        "SharePoint Online"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie MO1591835, sklasyfikowane jako incydent (incident). Część użytkowników może nie mieć dostępu do centrum administracyjnego Microsoft 365 ani do usługi SharePoint Online. Większość zgłoszeń pochodzi z regionu Europy, a zakres problemu jest nadal badany. Microsoft analizuje dane telemetryczne, aby ustalić przyczynę i opracować plan naprawy. Następna aktualizacja: 14-12-2026 o 15:30 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report MO1591835, classified as an incident. Some users may be unable to access the Microsoft 365 admin center or SharePoint Online. Most reports come from the Europe region, and the scope of the problem is still being investigated. Microsoft is reviewing service monitoring telemetry to isolate the root cause and develop a remediation plan. Next update: 14-12-2026 at 15:30 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów w ostatnich 90 minutach do 14-12-2026 14:08 UTC). Sondy nie obejmują centrum administracyjnego Microsoft 365 ani SharePoint Online.",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements in the last 90 minutes up to 14-12-2026 14:08 UTC). The probes do not cover the Microsoft 365 admin center or SharePoint Online."
+    },
     {
       "ids": [
         "YG6T-SK8"
