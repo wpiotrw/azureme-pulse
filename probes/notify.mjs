@@ -781,19 +781,27 @@ export function buildConfigMail(st, config, now = Date.now()) {
   return { subject: `[AzureMe Pulse] ${eventSubject(e0)}${config.length > 1 ? ` (+${config.length - 1})` : ''}`, html: h };
 }
 
-// Powitanie nowego adresata: bez odnośników i bez adresu portalu (pierwsza wiadomość od nieznanego nadawcy jest oceniana przez filtry najsurowiej).
+// Powitanie nowego adresata: układ jak w powiadomieniach (pasek, nagłówek, ramka powodu, karty), ale bez odnośników, obrazów
+// i adresu portalu – pierwsza wiadomość od nieznanego nadawcy jest oceniana przez filtry najsurowiej.
 export function buildWelcome(st, now = Date.now()) {
-  const F = 'font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif';
-  const li = (t) => `<li style="margin:0 0 6px">${t}</li>`;
-  const html = `<div style="${F};font-size:15px;line-height:1.55;color:#0f172a;max-width:640px"><div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:#0b63ce">AZUREME PULSE</div>`
-    + `<h1 style="font-size:20px;margin:6px 0 12px">Powiadomienia o stanie usług Microsoft 365 i Azure</h1>`
-    + `<p style="margin:0 0 10px">Administrator portalu AzureMe Pulse dopisał Cię do listy odbiorców powiadomień. Portal obserwuje stan usług Microsoft 365 i Azure.</p>`
-    + `<p style="margin:0 0 6px">Będziesz otrzymywać:</p>`
-    + `<ul style="margin:0 0 12px;padding-left:20px">${li('wiadomość o nowym incydencie Microsoft, o jego aktualizacji i o zamknięciu,')}${li('wiadomość, gdy sonda portalu przestaje otrzymywać odpowiedź,')}${li('raport dobowy, raz dziennie.')}</ul>`
-    + `<p style="margin:0 0 10px">Każda wiadomość zaczyna się od ramki „Powód powiadomienia”, która mówi, co się zmieniło. Wiadomości nie zawierają identyfikatorów tenantów ani adresów skrzynek.</p>`
-    + `<p style="margin:0 0 10px">Ta wiadomość nie wymaga żadnego działania. Nie zawiera odnośników ani załączników.</p>`
-    + `<p style="margin:0 0 10px">Rezygnacja: napisz do osoby, która Cię dopisała.</p>`
-    + `<p style="margin:14px 0 0;font-size:12.5px;color:#64748b">Wysłano ${warsawFull(new Date(now).toISOString())}.</p></div>`;
+  const F = "font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+  const card = (col, kind, title, txt) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;border:1px solid #b4bfce;border-left:5px solid ${col};border-radius:10px"><tr><td style="padding:12px 16px 13px"><div style="font-size:12.5px;font-weight:700;color:${col}">${kind}</div><div style="font-size:16.5px;font-weight:700;color:#0f1b2d;margin-top:2px">${title}</div><div style="font-size:14px;color:#334155;margin-top:4px;line-height:1.5">${txt}</div></td></tr></table>`;
+  const html = `<div style="background:#eef1f6;padding:14px 10px;${F}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:680px;margin:0 auto;background:#ffffff;border:1px solid #b4bfce;border-top:8px solid ${COL.info}"><tr><td style="padding:22px 24px 24px">`
+    + `<div style="font-size:12.5px;letter-spacing:.06em;font-weight:700;color:#0b63ce">AZUREME PULSE</div>`
+    + `<h1 style="font-size:25px;font-weight:700;color:#0f1b2d;margin:6px 0 0;line-height:1.25">Witaj w AzureMe Pulse</h1>`
+    + `<div style="font-size:14px;color:#64748b;margin-top:5px">${warsawFull(new Date(now).toISOString())} czasu polskiego</div>`
+    + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;background:${BG.info};border:1px solid #c7d7f5"><tr><td style="padding:16px 20px 18px"><div style="font-size:17px;font-weight:700;color:${COL.info}">Powód wiadomości</div>`
+    + `<div style="font-size:16px;font-weight:700;color:#0f1b2d;margin-top:10px;line-height:1.4">Administrator portalu dopisał Cię do listy odbiorców powiadomień.</div>`
+    + `<div style="font-size:14.5px;color:#334155;margin-top:6px;line-height:1.55">Ta wiadomość nie wymaga żadnego działania.</div></td></tr></table>`
+    + `<div style="font-size:17px;font-weight:700;color:#0f1b2d;margin-top:22px">Czym jest AzureMe Pulse</div>`
+    + `<div style="font-size:14.5px;color:#334155;margin-top:6px;line-height:1.6">AzureMe Pulse to niezależny portal, który obserwuje stan usług Microsoft 365 i Azure. Łączy oficjalne komunikaty Microsoft z własnymi pomiarami dostępności usług i pokazuje je w jednym miejscu. Gdy stan się zmienia, portal wysyła powiadomienie.</div>`
+    + `<div style="font-size:17px;font-weight:700;color:#0f1b2d;margin-top:22px">Będziesz otrzymywać</div>`
+    + card(COL.crit, 'Od razu', 'Incydenty Microsoft 365 i Azure', 'Nowy incydent, każda aktualizacja Microsoft i zamknięcie. Z tytułem, opisem i zasięgiem.')
+    + card(COL.warn, 'Od razu', 'Awarie wykryte przez sondy portalu', 'Gdy usługa przestaje odpowiadać na pomiar portalu oraz gdy odpowiedź wraca.')
+    + card(COL.info, 'Raz dziennie', 'Raport dobowy', 'Stan wszystkich źródeł w jednej wiadomości, także wtedy, gdy nic się nie dzieje.')
+    + `<div style="font-size:14px;color:#334155;margin-top:16px;line-height:1.55">Każde powiadomienie zaczyna się od ramki „Powód powiadomienia”, która mówi, co się zmieniło.</div>`
+    + `<div style="font-size:13px;color:#64748b;margin-top:14px;line-height:1.6">Wiadomości nie zawierają identyfikatorów tenantów ani adresów skrzynek. Ta wiadomość nie zawiera odnośników ani załączników.<br>Rezygnacja: napisz do osoby, która Cię dopisała.</div>`
+    + `</td></tr></table></div>`;
   return { subject: '[AzureMe Pulse] Powiadomienia o stanie usług Microsoft: pierwsza wiadomość', html };
 }
 
