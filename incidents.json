@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-14T05:10:00Z",
+  "updated": "2026-12-14T06:10:00Z",
   "incidents": [
     {
       "ids": [
@@ -32,13 +32,13 @@
       "services": [
         "Microsoft 365 suite"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie MO1590653, sklasyfikowane jako porada (advisory). Użytkownicy mogą doświadczać błędów lub opóźnień w funkcjach wielu usług Microsoft 365. Microsoft ustalił, że część infrastruktury magazynu Azure spadła poniżej akceptowalnych progów wydajności usługi. Microsoft kontynuuje optymalizację ruchu usług dla dotkniętej infrastruktury, aby usunąć skutki we wszystkich usługach. Następna aktualizacja: 14-12-2026 o 06:00 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 14-12-2026 o 01:55 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report MO1590653, classified as an advisory. Users may experience failures or delays in features of multiple Microsoft 365 services. Microsoft determined that part of the Azure storage infrastructure dropped below acceptable service performance thresholds. Microsoft continues optimizing service traffic for the affected infrastructure to remediate the impact in all services. Next update: 14-12-2026 at 06:00 UTC. End time: not stated in the sources. Last update of the report: 14-12-2026 at 01:55 UTC. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie MO1590653, sklasyfikowane jako porada (advisory). Użytkownicy mogą doświadczać błędów lub opóźnień w funkcjach wielu usług Microsoft 365. Microsoft ustalił, że część infrastruktury magazynu Azure spadła poniżej akceptowalnych progów wydajności usługi. Microsoft potwierdził, że większość dotkniętych usług Microsoft 365 została przywrócona, i monitoruje przywracanie pozostałych. Następna aktualizacja: 14-12-2026 o 10:00 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 14-12-2026 o 05:57 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report MO1590653, classified as an advisory. Users may experience failures or delays in features of multiple Microsoft 365 services. Microsoft determined that part of the Azure storage infrastructure dropped below acceptable service performance thresholds. Microsoft confirmed that most of the affected Microsoft 365 services have been restored and is monitoring the restoration of the remaining ones. Next update: 14-12-2026 at 10:00 UTC. End time: not stated in the sources. Last update of the report: 14-12-2026 at 05:57 UTC. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
-      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów w 1717 od 13-12-2026 18:30 UTC do 14-12-2026 02:09 UTC).",
-      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 1717 from 13-12-2026 18:30 UTC to 14-12-2026 02:09 UTC)."
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów w 2516 od 13-12-2026 18:30 UTC do 14-12-2026 06:06 UTC).",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 2516 from 13-12-2026 18:30 UTC to 14-12-2026 06:06 UTC)."
     },
     {
       "ids": [
