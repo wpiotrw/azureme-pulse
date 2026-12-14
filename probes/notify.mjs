@@ -800,7 +800,7 @@ export function buildWelcome(st, now = Date.now()) {
     + card(COL.warn, 'Od razu', 'Awarie wykryte przez sondy portalu', 'Gdy usługa przestaje odpowiadać na pomiar portalu oraz gdy odpowiedź wraca.')
     + card(COL.info, 'Raz dziennie', 'Raport dobowy', 'Stan wszystkich źródeł w jednej wiadomości, także wtedy, gdy nic się nie dzieje.')
     + `<div style="font-size:14px;color:#334155;margin-top:16px;line-height:1.55">Każde powiadomienie zaczyna się od ramki „Powód powiadomienia”, która mówi, co się zmieniło.</div>`
-    + `<div style="font-size:13px;color:#64748b;margin-top:14px;line-height:1.6">Wiadomości nie zawierają identyfikatorów tenantów ani adresów skrzynek. Ta wiadomość nie zawiera odnośników ani załączników.<br>Rezygnacja: napisz do osoby, która Cię dopisała.</div>`
+    + `<div style="font-size:13px;color:#64748b;margin-top:14px;line-height:1.6">Wiadomości nie zawierają identyfikatorów tenantów ani adresów skrzynek. Ta wiadomość nie zawiera odnośników ani załączników.<br>Aby zrezygnować z powiadomień, skontaktuj się z administratorem portalu AzureMe Pulse.</div>`
     + `</td></tr></table></div>`;
   return { subject: '[AzureMe Pulse] Powiadomienia o stanie usług Microsoft: pierwsza wiadomość', html };
 }
