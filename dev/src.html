@@ -384,6 +384,15 @@ html[data-theme="light"] .rz-k.vz-k{--vzv:#6b46c1;--vzt:#0f766e}
 .rz-k span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
 .q-ok{--q:var(--ok)}.q-warn{--q:var(--warn)}.q-crit{--q:var(--crit)}.q-info{--q:var(--flow)}.q-mute{--q:var(--muted)}
 .rz-k [class^="q-"] b{color:var(--q)}
+.azi-c{border:1px solid var(--line);border-left:4px solid var(--q,var(--warn));border-radius:12px;background:var(--panel);padding:13px 16px;margin:0 0 14px}
+.azi-c .azi-k{font-size:13px;font-weight:700;color:var(--q,var(--warn))}
+.azi-c h4{margin:3px 0 6px;font-size:18px;line-height:1.3;font-weight:700;color:var(--ink)}
+.azi-c .azi-m{font-size:13.5px;color:var(--muted);margin:0;display:flex;flex-wrap:wrap;gap:2px 16px}
+.azi-c .azi-m b{color:var(--ink);font-weight:600}
+.azi-c .azi-p{margin-top:11px}
+.azi-c .azi-p b{display:block;font-size:13px;color:var(--muted);font-weight:700}
+.azi-c .azi-p p{margin:2px 0 0;font-size:14.5px;line-height:1.55;max-width:90ch;overflow-wrap:anywhere}
+.azi-c .azi-l{margin-top:11px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 16px}
 .rz-dev{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;margin:0 0 14px;font-size:14.5px}
 .rz-dev.q-warn,.rz-dev.q-crit,.rz-dev.q-info{border:2px solid var(--q)}
 .rz-dev h3{margin:0;font-size:15.5px;font-weight:700;display:flex;gap:8px;align-items:center;color:var(--q,var(--ink))}
@@ -1860,6 +1869,7 @@ html[data-theme="light"] .aln{color:#0b63ce}
     </div>
     <div class="tabp" data-tab="azure" data-label="Azure Status">
       <p class="note" style="margin:0">Publiczny kanał stanu Azure (azure.status.microsoft), odczyt co około 5 minut. Kanał obejmuje wyłącznie zdarzenia o szerokim zasięgu; zdarzenia dotyczące pojedynczej subskrypcji są widoczne tylko w Azure Service Health w portalu.</p>
+      <div id="azi-box" style="margin-top:12px"></div>
       <div class="card" id="az-box" style="margin-top:12px;font-size:14px">Brak odczytu kanału stanu Azure.</div>
     </div>
     <div class="tabp" data-tab="mc" data-label="Message Center">
@@ -2730,6 +2740,7 @@ function renderLive(d){TZD=d;
   var gg=new Date(d.generated);REAL={tlog:d.tenantLog||[],ok:okN,total:tot,bad:bad,exo:exoTxt,gen:gg.getTime(),when:p2(gg.getUTCDate())+"-"+p2(gg.getUTCMonth()+1)+" "+p2(gg.getUTCHours())+":"+p2(gg.getUTCMinutes()),win:dur(d.samples[d.samples.length-1].t-d.samples[0].t),health:d.health||[]};REAL.table=renderRealTable(d);lastIdx=-1;
   renderHealth(d.health||[]);
   try{renderHist(d);renderAzure(d.azure);renderMc(d.health||[]);}catch(e){}
+  try{var azb=$("azi-box");if(azb)azb.innerHTML=azIncHtml(d.azstatus);}catch(e){}
   if(FLIVE)FLIVE.apply();
   var g=new Date(d.generated),age=Math.round((Date.now()-g.getTime())/60000),first=d.samples[0].t,lastT=d.samples[d.samples.length-1].t;
   $("live-note").textContent="Ostatni pomiar: "+p2(g.getUTCDate())+"-"+p2(g.getUTCMonth()+1)+" "+p2(g.getUTCHours())+":"+p2(g.getUTCMinutes())+" UTC ("+age+" min temu). Liczba pomiarów: "+d.samples.length+", okno: "+dur(lastT-first)+"."+(age>20?" Uwaga: harmonogram pomiarów jest opóźniony.":"");
@@ -2802,7 +2813,7 @@ function renderRegions(rg,d){
   var dv=$("rz-dev"),when=a?'<small>'+(a.lastError?"Ostatnia próba odczytu nieudana; dane z: ":"Odczyt strony stanu Azure: ")+esc(fdt(a.fetched))+'. '+(a.services?"Usługi: "+a.services+", regiony: "+a.regions+".":"")+'</small>':"";
   if(!a){dv.className="rz-dev q-mute";dv.innerHTML='<h3><i></i>Strona stanu Azure: brak odczytu</h3><small>'+(raw&&raw.error?"Portal nie odczytał tabeli usług i regionów, dlatego nie ocenia ich stanu. ":"Pierwszy odczyt tabeli usług i regionów pojawi się w ciągu kilkunastu minut. ")+'Pomiar własny regionów działa niezależnie.</small>';}
   else if(!items.length){dv.className="rz-dev q-ok";dv.innerHTML='<h3><i></i>Strona stanu Azure: wszystkie usługi w normie</h3>'+when;}
-  else{dv.className="rz-dev q-"+wq;dv.innerHTML='<h3><i></i>Odstępstwa według strony stanu Azure</h3>'+(a.banner?'<small>'+esc(a.banner)+'</small>':"")+rzItems(items.slice(0,12),true)+(items.length>12?'<small>Pozostałe pozycje: '+(items.length-12)+'. Pełna lista jest przy regionach poniżej.</small>':"")+when;}
+  else{dv.className="rz-dev q-"+wq;dv.innerHTML='<h3><i></i>Odstępstwa według strony stanu Azure</h3>'+(azIncHtml(a)?'<div style="margin-top:10px">'+azIncHtml(a)+'</div>':a.banner?'<small>'+esc(a.banner)+'</small>':"")+rzItems(items.slice(0,12),true)+(items.length>12?'<small>Pozostałe pozycje: '+(items.length-12)+'. Pełna lista jest przy regionach poniżej.</small>':"")+when;}
   $("rz-pills").innerHTML=RZG.map(function(g){var n=g[0]==="cn"?(a&&a.cn?a.cn.length:0):rg.list.filter(function(r){return r.geo===g[0];}).length;
     return '<button type="button" data-g="'+g[0]+'" aria-pressed="'+(RZ.g===g[0])+'">'+esc(g[1])+(n?'<span>'+n+'</span>':"")+'</button>';}).join("");
   rzList();rzMap();
@@ -3081,6 +3092,10 @@ function renderHist(d){
     function pc(a){return a[1]?(a[0]/a[1]*100).toFixed(2).replace(".",",")+"%":"brak";}
     var el=document.createElement("div");el.className="hi-r";el.innerHTML='<span class="n">'+esc(n)+'</span><span class="hi-c" role="img" aria-label="Dostępność dzienna: '+esc(pc(a30))+'">'+cells+'<em>'+(keys.length?keys[0].slice(8)+"-"+keys[0].slice(5,7)+(keys.length>1?" – "+keys[keys.length-1].slice(8)+"-"+keys[keys.length-1].slice(5,7):""):"")+'</em></span><span class="p">'+pc(a7)+'</span><span class="p">'+pc(a30)+'</span>';box.appendChild(el);});
 }
+/* Incydent opublikowany przez Microsoft na stronie stanu Azure: tytuł, identyfikator, czas aktualizacji i treść komunikatu w częściach (oryginał). */
+function azIncHtml(st){var L=st&&st.ok&&Array.isArray(st.incidents)?st.incidents:[];return L.map(function(i){var q=i.sev==="crit"?"crit":i.sev==="info"?"info":"warn";
+  var parts=(Array.isArray(i.parts)&&i.parts.length?i.parts:(i.text?[{h:"",t:i.text}]:[])).map(function(x){return '<div class="azi-p">'+(x.h?'<b data-noi18n>'+esc(x.h)+'</b>':"")+'<p data-noi18n>'+esc(x.t)+'</p></div>';}).join("");
+  return '<div class="azi-c q-'+q+'"><div class="azi-k">Incydent Azure według Microsoft</div><h4 data-noi18n>'+esc(i.title)+'</h4><p class="azi-m">'+(i.id?'<span><span>Identyfikator Microsoft:</span> <b data-noi18n>'+esc(i.id)+'</b></span>':"")+(i.updated?'<span><span>Ostatnia aktualizacja według Microsoft:</span> <b data-noi18n>'+esc(ftm(i.updated))+'</b></span>':"")+'</p>'+parts+'<div class="azi-l"><a rel="noopener" href="https://azure.status.microsoft/status">Strona stanu Azure</a><a rel="noopener" href="https://azure.status.microsoft/status/history/">Historia incydentów Azure</a></div></div>';}).join("");}
 function renderAzure(a){
   var box=$("az-box");if(!a)return;
   if(!a.ok){box.textContent="Kanał stanu Azure jest niedostępny: "+(a.error||"brak danych")+".";return;}

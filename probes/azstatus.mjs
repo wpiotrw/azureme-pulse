@@ -13,16 +13,28 @@ const WORD = { info: 'Informacja', warn: 'Ostrzeżenie', crit: 'Awaria' };
 const ID = new Map(REGIONS.map((r) => [r[1].toLowerCase(), r[0]]));
 const text = (h) => String(h || '').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&nbsp;|&#160;/g, ' ').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 
-// Returns { ok, error, services, regions, cells, total, items: [{ zone, region, id, service, cat, level, label }], cn: [region names], banner, incidents: [{ id, title, text }] }.
+// Returns { ok, error, services, regions, cells, total, items: [{ zone, region, id, service, cat, level, label }], cn: [region names], banner, incidents: [{ id, title, sev, updated, parts: [{ h, t }], text }] }.
 // A service with a deviation is listed twice in each geography table (once at the top, once in its category): it is kept once.
 export const MAX_ITEMS = 1200;
 export function parseStatus(html) {
   const out = { ok: false, error: '', services: 0, regions: 0, cells: 0, total: 0, items: [], cn: [], banner: '', incidents: [] };
   const seenItem = new Map();
   // Active incidents above the tables: tracking ID, title and Microsoft's statement.
-  for (const b of html.matchAll(/<meta name="Tracking ID" content="([^"]*)"\s*\/?>\s*<p class="incident-semibold">([\s\S]*?)<\/p>([\s\S]*?)(?=<meta name="Tracking ID"|<div class="row incidents |<table|$)/g)) {
+  for (const b of html.matchAll(/<meta name="Tracking ID" content="([^"]*)"\s*\/?>\s*<p class="incident-semibold">([\s\S]*?)<\/p>([\s\S]*?)(?=<meta name="Tracking ID"|<div class="row incidents |<div id="status-content"|<table|$)/g)) {
     const title = text(b[2]).slice(0, 200); if (!title || out.incidents.some((x) => x.id === b[1] && x.title === title)) continue;
-    out.incidents.push({ id: text(b[1]).slice(0, 20), title, text: text(b[3]).slice(0, 700) });
+    // Severity icon of the block, Microsoft's sections ("Impact Statement", "Current Status", "What happened?" ...) and the time of Microsoft's last update.
+    const lab = [...html.slice(Math.max(0, b.index - 1500), b.index).matchAll(/data-label="(Warning|Critical|Error|Information)"/g)].pop();
+    const sev = !lab ? 'warn' : /Critical|Error/.test(lab[1]) ? 'crit' : lab[1] === 'Information' ? 'info' : 'warn';
+    const up = b[3].match(/last updated at\s+(\d{1,2}):(\d{2})\s+UTC\s+on\s+(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+    const mon = up ? ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(up[4].slice(0, 3).toLowerCase()) : -1;
+    const updated = mon >= 0 ? new Date(Date.UTC(+up[5], mon, +up[3], +up[1], +up[2])).toISOString() : '';
+    const body = b[3].replace(/<p>\s*This message was last updated[\s\S]*?<\/p>/i, '');
+    const parts = [];
+    for (const m of body.matchAll(/<strong>\s*([^<]{2,90}?)\s*:?\s*<\/strong>\s*:?([\s\S]*?)(?=<p>\s*<strong>|<strong>[^<]{2,90}<\/strong>\s*:|$)/g)) {
+      const t = text(m[2].replace(/<li[^>]*>/g, ' • ')).replace(/^[:\s]+/, '').slice(0, 1400); if (t && parts.length < 8) parts.push({ h: text(m[1]).replace(/[:\s]+$/, '').slice(0, 90), t });
+    }
+    if (!parts.length) { const t = text(body).slice(0, 1400); if (t) parts.push({ h: '', t }); }
+    out.incidents.push({ id: text(b[1]).slice(0, 20), title, sev, updated, parts, text: text(body).slice(0, 700) });
     if (out.incidents.length >= 5) break;
   }
   const seenRegion = new Set(); const seenService = new Set(); let tables = 0;

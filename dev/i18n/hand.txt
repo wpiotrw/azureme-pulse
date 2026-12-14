@@ -797,3 +797,10 @@ Numery zmian|Change numbers
 Lista zawiera tylko najnowsze zmiany, starsze są z niej usuwane.|The list holds only the most recent changes; older ones are removed.
 odwiedzin od początku pomiaru|visits since counting began
 odwiedzin dzisiaj|visits today
+Incydent Azure według Microsoft|Azure incident according to Microsoft
+Identyfikator Microsoft:|Microsoft ID:
+Ostatnia aktualizacja według Microsoft:|Last update according to Microsoft:
+Strona stanu Azure|Azure status page
+Historia incydentów Azure|Azure incident history
+Incydent Azure|Azure incident
+Incydent Azure, aktualizacja Microsoft|Azure incident, Microsoft update

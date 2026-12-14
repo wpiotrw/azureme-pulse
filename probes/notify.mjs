@@ -99,7 +99,17 @@ export function diffEvents(prev, next) {
     for (const i of next.azure.items) if (!seen.has(i.link || i.title)) ev.push({ sev: 'warn', kind: 'Azure Status', title: i.title, text: i.summary });
   }
   // Azure status page, services by region: a region that gains or loses deviations.
-  if (prev.azstatus?.ok && next.azstatus?.ok && !next.azstatus.lastError) {
+  // Azure status page, incident published by Microsoft: one entry for a new incident, for Microsoft's update and for its removal.
+  const azIncP = prev.azstatus?.ok ? prev.azstatus.incidents || [] : []; const azIncN = next.azstatus?.ok && !next.azstatus.lastError ? next.azstatus.incidents || [] : null;
+  if (prev.azstatus?.ok && azIncN) {
+    const key = (i) => i.id || i.title; const first = (i) => cut(((i.parts || [])[0] || {}).t || i.text || '', 300);
+    for (const i of azIncN) { const o = azIncP.find((x) => key(x) === key(i));
+      if (!o) ev.push({ sev: i.sev === 'crit' ? 'crit' : 'warn', kind: 'Incydent Azure', title: `${i.id ? `${i.id}: ` : ''}${i.title}`, text: first(i) });
+      else if ((i.updated || i.text) !== (o.updated || o.text)) ev.push({ sev: 'info', kind: 'Incydent Azure, aktualizacja Microsoft', title: `${i.id ? `${i.id}: ` : ''}${i.title}`, text: cut(((i.parts || []).slice(-1)[0] || {}).t || i.text || '', 300) }); }
+    for (const o of azIncP) if (!azIncN.some((x) => key(x) === key(o))) ev.push({ sev: 'ok', kind: 'Incydent Azure', title: `${o.id ? `${o.id}: ` : ''}Microsoft zdjął incydent ze strony stanu`, text: o.title });
+  }
+  // While Microsoft shows an incident, single regions are part of it and get no entries of their own.
+  if (prev.azstatus?.ok && next.azstatus?.ok && !next.azstatus.lastError && !azIncP.length && !(azIncN || []).length) {
     const was = new Map(byRegion(prev.azstatus).map((g) => [`${g.zone}|${g.region}`, g]));
     const now = byRegion(next.azstatus);
     const gained = now.filter((g) => !was.has(`${g.zone}|${g.region}`)); const lost = [...was].filter(([k]) => !now.some((x) => `${x.zone}|${x.region}` === k)).map(([, g]) => g);
@@ -163,12 +173,15 @@ const LINK = {
   adminHealth: 'https://admin.microsoft.com/Adminportal/Home#/servicehealth',
   m365: 'https://status.cloud.microsoft',
   azure: 'https://azure.status.microsoft/status',
+  azureHistory: 'https://azure.status.microsoft/status/history/',
 };
 const PROBE_COOLDOWN_MIN = 180;
 const AZSTATUS_COOLDOWN_MIN = 360;
 // Azure status page: more than AZ_WIDE regions gaining a deviation in one reading are one message; for AZ_WIDE_COOLDOWN_MIN after it, further regions send no message.
 const AZ_WIDE = 3;
 const AZ_WIDE_COOLDOWN_MIN = 180;
+// Microsoft's updates of one Azure incident: at most one message in this many minutes; a later update is sent when the time has passed.
+const AZ_INC_UPDATE_MIN = 30;
 const SIGNAL_COOLDOWN_MIN = 360;
 const isIncident = (i) => String(i.classification || '').toLowerCase() === 'incident';
 const hstWord = (s) => HST[s] || s || 'brak danych';
@@ -252,7 +265,32 @@ export function mailEvents(prev, next, state = {}, now = Date.now(), cfg = {}) {
     if (c?.ok && c.state === 'crit' && p && p !== 'crit' && cool(`signal:${k}`, SIGNAL_COOLDOWN_MIN)) ev.push({ type: 'signal', sev: 'crit', name: SIG[k], signal: c });
   }
   // Azure status page: a region that gains a warning or a failure (information alone sends no message); one message per region in 6 hours.
-  if (prev.azstatus?.ok && next.azstatus?.ok && !next.azstatus.lastError) {
+  // Azure status page, incident published by Microsoft: a message for a new incident, for Microsoft's update (at most one in AZ_INC_UPDATE_MIN)
+  // and for its removal from the page (after two readings without it). Regions and services are the scope of that incident, not separate messages.
+  let azQuiet = false;
+  if (next.azstatus?.ok && !next.azstatus.lastError) {
+    const incs = next.azstatus.incidents || []; const track = state.azinc && typeof state.azinc === 'object' ? state.azinc : {};
+    const allG = byRegion(next.azstatus).filter((g) => g.worst !== 'info');
+    const scope = () => { const g = byRegion(next.azstatus); return { regions: g.map((x) => x.region), services: byService({ items: g.flatMap((x) => x.items) }) }; };
+    const sig = (i) => i.updated || `${(i.parts || []).length}:${(i.text || '').length}:${(i.text || '').slice(0, 60)}`;
+    const nowIso = new Date(nowMin * 60000).toISOString();
+    for (const i of incs) {
+      const k = i.id || i.title; const t = track[k]; const sev = i.sev === 'crit' ? 'crit' : 'warn';
+      if (!t) { track[k] = { first: nowIso, sig: sig(i), mail: nowMin, inc: i }; ev.push({ type: 'az-incident', sev, azi: { kind: 'new', inc: i, ...scope() } }); continue; }
+      delete t.miss; t.inc = i;
+      if (t.sig !== sig(i)) { t.sig = sig(i); t.pending = true; }
+      if (t.pending && nowMin - t.mail >= AZ_INC_UPDATE_MIN) { ev.push({ type: 'az-incident', sev, azi: { kind: 'update', inc: i, first: t.first, lastMailMin: nowMin - t.mail, ...scope() } }); t.mail = nowMin; delete t.pending; }
+    }
+    for (const k of Object.keys(track)) if (!incs.some((i) => (i.id || i.title) === k)) {
+      const t = track[k]; t.miss = (t.miss || 0) + 1;
+      if (t.miss >= 2) { ev.push({ type: 'az-incident', sev: 'ok', azi: { kind: 'closed', inc: t.inc, first: t.first, durationMin: Math.max(0, nowMin - Math.floor(Date.parse(t.first) / 60000)), lastMailMin: nowMin - t.mail, ...scope() } }); delete track[k]; state.azIncEnd = nowMin; }
+    }
+    if (Object.keys(track).length) state.azinc = track; else delete state.azinc;
+    azQuiet = Object.keys(track).length > 0 || (state.azIncEnd !== undefined && nowMin - state.azIncEnd < AZ_WIDE_COOLDOWN_MIN);
+    if (state.azIncEnd !== undefined && nowMin - state.azIncEnd >= AZ_WIDE_COOLDOWN_MIN) delete state.azIncEnd;
+    if (azQuiet) for (const g of allG) sent[`azst:${g.zone}|${g.region}`] = nowMin;
+  }
+  if (!azQuiet && prev.azstatus?.ok && next.azstatus?.ok && !next.azstatus.lastError) {
     const was = new Set(byRegion(prev.azstatus).filter((g) => g.worst !== 'info').map((g) => `${g.zone}|${g.region}`));
     const all = byRegion(next.azstatus).filter((g) => g.worst !== 'info'); const fresh = all.filter((g) => !was.has(`${g.zone}|${g.region}`));
     const wideRecent = sent['azst:wide'] !== undefined && nowMin - sent['azst:wide'] < AZ_WIDE_COOLDOWN_MIN;
@@ -388,6 +426,19 @@ export function whyEvent(e) {
     if (e.lastMailMin !== undefined) out.items.push(['Poprzednia wiadomość o tym zgłoszeniu', `${span(e.lastMailMin)} temu`]);
     return out;
   }
+  if (e.azi) {
+    const z = e.azi; const i = z.inc; const lastPart = (i.parts || []).slice(-1)[0];
+    out.lead = z.kind === 'new' ? 'Microsoft opublikował incydent na stronie stanu Azure.' : z.kind === 'update' ? 'Microsoft zaktualizował opis incydentu na stronie stanu Azure.' : 'Microsoft zdjął incydent ze strony stanu Azure.';
+    out.items.push(['Incydent według Microsoft', i.title]);
+    if (z.kind === 'closed') { out.items.push(['Stan według strony stanu Azure', 'incydent nie jest już pokazywany jako aktywny']); out.items.push(['Czas widoczności na stronie stanu', span(z.durationMin)]); }
+    else if (i.updated) out.items.push(['Ostatnia aktualizacja według Microsoft', warsawFull(i.updated)]);
+    if (z.kind !== 'closed') out.items.push(['Zasięg według tabeli stanu', z.regions.length ? `regiony: ${z.regions.length}, usługi: ${z.services.length}` : 'tabela stanu nie pokazuje odstępstw']);
+    else if (z.regions.length) out.items.push(['Pozostałe odstępstwa w tabeli stanu', `regiony: ${z.regions.length}, usługi: ${z.services.length}`]);
+    if (z.lastMailMin !== undefined) out.items.push(['Poprzednia wiadomość o tym incydencie', `${span(z.lastMailMin)} temu`]);
+    const show = z.kind === 'new' ? (i.parts || [])[0] : lastPart;
+    if (z.kind !== 'closed' && show) out.items.push(xItem(show.h ? `Microsoft: ${show.h}` : 'Komunikat Microsoft', show.t, 700));
+    return out;
+  }
   if (e.azw) {
     out.lead = 'Strona stanu Azure pokazuje odstępstwo w wielu regionach jednocześnie.';
     if (e.azw.incident) out.items.push(['Komunikat Microsoft', `${e.azw.incident.id ? `${e.azw.incident.id}: ` : ''}${e.azw.incident.title}`]);
@@ -439,7 +490,7 @@ export function whyEvent(e) {
   return out;
 }
 
-const KIND = { new: 'Nowy incydent Microsoft', update: 'Aktualizacja Microsoft', closed: 'Incydent zamknięty przez Microsoft', withdrawn: 'Incydent wycofany przez Microsoft', restored: 'Incydent przywrócony przez Microsoft', downgraded: 'Incydent przeklasyfikowany na poradę', 'probe-down': 'Awaria wykryta przez sondę portalu', 'probe-up': 'Sonda portalu: odpowiedź przywrócona', 'az-status': 'Azure: odstępstwo według strony stanu', signal: 'Sygnał zewnętrzny: duże odchylenie' };
+const KIND = { new: 'Nowy incydent Microsoft', update: 'Aktualizacja Microsoft', closed: 'Incydent zamknięty przez Microsoft', withdrawn: 'Incydent wycofany przez Microsoft', restored: 'Incydent przywrócony przez Microsoft', downgraded: 'Incydent przeklasyfikowany na poradę', 'probe-down': 'Awaria wykryta przez sondę portalu', 'probe-up': 'Sonda portalu: odpowiedź przywrócona', 'az-status': 'Azure: odstępstwo według strony stanu', 'az-incident': 'Incydent Azure', signal: 'Sygnał zewnętrzny: duże odchylenie' };
 
 function eventSubject(e) {
   if (e.issue) {
@@ -449,6 +500,7 @@ function eventSubject(e) {
   }
   if (e.tc) { const c = e.tc[0]; return `Konfiguracja portalu: ${c.kind === 'added' ? 'dodano tenant' : c.kind === 'removed' ? 'usunięto tenant' : 'zmieniono ustawienia tenanta'} ${c.label}${e.tc.length > 1 ? ` i ${e.tc.length - 1} kolejnych zmian` : ''}`; }
   if (e.type === 'recipients') return `Konfiguracja portalu: zmiana listy adresatów powiadomień (dodano: ${e.added.length}, usunięto: ${e.removed})`;
+  if (e.azi) return `${e.azi.kind === 'new' ? 'Nowy incydent Azure' : e.azi.kind === 'update' ? 'Aktualizacja incydentu Azure' : 'Incydent Azure zdjęty ze strony stanu'}${e.azi.inc.id ? ` ${e.azi.inc.id}` : ''}: ${cut(e.azi.inc.title, 90)}`;
   if (e.azw) return `Azure: odstępstwo w ${e.azw.regions.length} regionach według strony stanu${e.azw.incident ? ` – ${cut(e.azw.incident.title, 80)}` : `, usługi: ${e.azw.services.length}`}`;
   if (e.az) return `Azure [${e.az.region}]: odstępstwo według strony stanu, usługi: ${e.az.items.length}`;
   if (e.probe) return e.type === 'probe-down' ? `Sonda portalu: ${e.probe.name} nie odpowiada` : `Sonda portalu: ${e.probe.name} odpowiada ponownie`;
@@ -529,7 +581,7 @@ export function buildMail(st, events, daily, now = Date.now()) {
       const y = whyEvent(e);
       const lk = e.issue ? linkOf(st, e.issue.id) : null;
       if (lk) y.items.push(['Możliwa kontynuacja', lk.dir === 'next' ? `${lk.id}, trwający incydent tej samej usługi. To wniosek portalu z czasu i usługi, a nie informacja Microsoft.` : `zgłoszenia ${lk.id}, które Microsoft zamknął w tym samym czasie. To wniosek portalu, a nie informacja Microsoft.`]);
-      const who = e.type === 'recipients' ? 'Konfiguracja portalu, adresaci powiadomień' : e.tc ? 'Konfiguracja portalu, lista tenantów' : e.issue ? `${e.issue.id}${e.issue.service ? `, ${e.issue.service}` : ''}` : e.azw ? `Azure, regiony: ${e.azw.regions.length}` : e.az ? `Azure, region ${e.az.region}` : e.probe ? e.probe.name : e.name;
+      const who = e.type === 'recipients' ? 'Konfiguracja portalu, adresaci powiadomień' : e.tc ? 'Konfiguracja portalu, lista tenantów' : e.issue ? `${e.issue.id}${e.issue.service ? `, ${e.issue.service}` : ''}` : e.azi ? `${e.azi.inc.id ? `${e.azi.inc.id}, ` : ''}Azure` : e.azw ? `Azure, regiony: ${e.azw.regions.length}` : e.az ? `Azure, region ${e.az.region}` : e.probe ? e.probe.name : e.name;
       // Układ: zgłoszenie i zdanie główne, obszar, fakty w wierszach (etykieta nad wartością), czasy z czasem polskim jako wartością główną, treść Microsoft w osobnych białych ramkach w punktach.
       const rel = (iso) => { const m = Math.round((now - Date.parse(iso)) / 60000); return Math.abs(m) < 1 ? 'teraz' : m < 0 ? `za ${span(-m)}` : `${span(m)} temu`; };
       const facts = y.items.filter((x) => !(x[2] && x[2].x));
@@ -591,6 +643,18 @@ export function buildMail(st, events, daily, now = Date.now()) {
       if (e.issue) {
         const kind = e.type === 'new' ? (isIncident(e.issue) ? (e.reclass ? 'Porada przeklasyfikowana na incydent' : e.reopened ? 'Incydent otwarty ponownie' : 'Nowy incydent') : 'Nowa porada') : e.type === 'closed' ? (isFalse(e.issue) ? 'Incydent zamknięty jako fałszywy alarm' : 'Incydent zamknięty') : e.type === 'withdrawn' ? 'Incydent wycofany z Service health' : e.type === 'restored' ? 'Incydent przywrócony w Service health' : e.type === 'downgraded' ? 'Incydent przeklasyfikowany na poradę' : `Aktualizacja Microsoft${e.prevStatus ? `: ${hstWord(e.prevStatus)} → ${hstWord(e.issue.status)}` : ''}`;
         h += issueCard(e.issue, kind, e.sev, true, events.filter((x) => x.issue).length > 1 ? ++evNo : 0);
+      } else if (e.azi) {
+        const z = e.azi; const i = z.inc; const lab = z.kind === 'new' ? 'Nowy incydent Azure' : z.kind === 'update' ? 'Aktualizacja incydentu Azure' : 'Incydent Azure zdjęty ze strony stanu';
+        const sv = z.services.slice(0, 12).map((x, k) => `<tr><td style="padding:7px 0;${k ? 'border-top:1px solid #d6dde8;' : ''}font-size:14px;font-weight:600;color:#0f1b2d">${esc(x.service)}</td><td align="right" style="padding:7px 0;${k ? 'border-top:1px solid #d6dde8;' : ''}font-size:13.5px;font-weight:700;color:${COL[x.worst]};white-space:nowrap">regiony: ${x.regions}</td></tr>`).join('');
+        const parts = (i.parts || []).map((q) => `<div style="margin-top:11px">${q.h ? `<div style="font-size:12.5px;font-weight:700;color:#334155">${esc(q.h)}</div>` : ''}<div style="font-size:14px;line-height:1.55;color:#0f1b2d;margin-top:2px;overflow-wrap:anywhere">${esc(q.t)}</div></div>`).join('');
+        const regs = [...new Set(z.regions)];
+        h += `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:4px solid ${COL[e.sev]};border-radius:12px"><tr><td style="padding:13px 16px"><div style="font-size:12.5px;font-weight:700;color:${COL[e.sev]}">${lab}</div><div style="font-size:19px;font-weight:700;color:#0f1b2d;line-height:1.3;margin-top:3px">${esc(i.title)}</div>`
+          + fact('Identyfikator Microsoft', esc(i.id || 'brak')) + (i.updated ? fact('Ostatnia aktualizacja według Microsoft', esc(warsawFull(i.updated))) : '')
+          + (z.first ? fact('Na stronie stanu Azure od', esc(warsawFull(z.first))) : '') + (z.kind === 'closed' ? fact('Czas widoczności na stronie stanu', esc(span(z.durationMin))) : '')
+          + (parts ? `<div style="margin-top:12px;border:1px solid #c9d3e0;border-radius:10px;padding:4px 14px 13px;background:#f6f8fb"><div style="font-size:12.5px;font-weight:700;color:#4f46e5;margin-top:9px">${z.kind === 'closed' ? 'Ostatni komunikat Microsoft (oryginał)' : 'Komunikat Microsoft (oryginał)'}</div>${parts}</div>` : fact('Komunikat Microsoft', 'strona stanu nie podaje opisu incydentu'))
+          + (sv ? `<div style="font-size:12.5px;font-weight:700;color:#334155;margin-top:14px">${z.kind === 'closed' ? 'Pozostałe odstępstwa w tabeli stanu Azure' : 'Zasięg według tabeli stanu Azure'}: regiony ${z.regions.length}, usługi ${z.services.length}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:6px;border-top:1px solid #b4bfce">${sv}</table>${z.services.length > 12 ? fact('Kolejne usługi', String(z.services.length - 12)) : ''}${fact('Regiony', esc(regs.slice(0, 30).join(', ') + (regs.length > 30 ? ` i ${regs.length - 30} kolejnych` : '')))}` : (z.kind === 'closed' ? fact('Tabela stanu Azure', 'bez odstępstw') : ''))
+          + (z.kind === 'closed' ? fact('Co dalej', 'Microsoft publikuje przegląd po incydencie (Post Incident Review) na stronie historii stanu Azure, zwykle w ciągu kilku dni') : fact('Kolejne wiadomości', `po każdej aktualizacji Microsoft, najwyżej jedna na ${AZ_INC_UPDATE_MIN} minut; zmiany w pojedynczych regionach nie są wysyłane osobno`))
+          + `${links([[LINK.azure, 'Strona stanu Azure'], [LINK.azureHistory, 'Historia incydentów Azure'], [`${SITE}#/regiony`, 'Regiony Azure w portalu']])}</td></tr></table></td></tr>`;
       } else if (e.azw) {
         const w = e.azw; const sv = w.services.slice(0, 12).map((x, k) => `<tr><td style="padding:7px 0;${k ? 'border-top:1px solid #d6dde8;' : ''}font-size:14px;font-weight:600;color:#0f1b2d">${esc(x.service)}</td><td align="right" style="padding:7px 0;${k ? 'border-top:1px solid #d6dde8;' : ''}font-size:13.5px;font-weight:700;color:${COL[x.worst]};white-space:nowrap">regiony: ${x.regions}</td></tr>`).join('');
         h += `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:4px solid ${COL[e.sev]};border-radius:12px"><tr><td style="padding:13px 16px"><div style="font-size:12.5px;font-weight:700;color:${COL[e.sev]}">Azure: odstępstwo według strony stanu, regiony: ${w.regions.length}</div><div style="font-size:19px;font-weight:700;color:#0f1b2d;line-height:1.3;margin-top:3px">${esc(w.incident ? w.incident.title : 'Odstępstwo w wielu regionach')}</div>`

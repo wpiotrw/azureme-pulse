@@ -71,32 +71,56 @@ const live = JSON.parse(readFileSync(new URL('./data/live21.json', import.meta.u
 //     komunikat Microsoft jest odczytany; wiele regionów naraz to jedno zdarzenie i jedna wiadomość, a kolejne regiony nie wysyłają następnych.
 { const T = Date.parse(live.generated) + 60000; const regs = REGIONS.filter((r) => r[5] === 'eu').map((r) => r[1]).slice(0, 9).concat(REGIONS.filter((r) => r[5] === 'am').map((r) => r[1]).slice(0, 5));
   const mk = (list) => { const b = {}; list.forEach((r, k) => { b[`${r}|Storage Accounts`] = ['Warning', 'svg-health-warning']; if (k % 2 === 0) b[`${r}|Virtual Machines`] = ['Warning', 'svg-health-warning']; }); return b; };
-  const wide = (list) => { let h = page(mk(list));
+  const wide = (list, inc) => { let h = page(mk(list));
     // powtórzenie wiersza usługi przed pierwszą kategorią oraz znak ‡ w nagłówku jednego regionu
     h = h.replace(/(<table data-zone-name="europe"[\s\S]*?<tbody[^>]*>)([\s\S]*?)(<\/tbody>)/, (all, a, rows, c) => { const dup = (rows.match(/<tr><td> Storage Accounts <\/td>[\s\S]*?<\/tr>/) || [''])[0]; return a + dup.replace('<tr>', '<tr class="">') + rows + c; });
     h = h.replace(`<th><span>${list[0]}</span></th>`, `<th><span><span class="superscript">‡</span> ${list[0]}</span></th>`);
-    return '<div class="row incidents incidents-alignment bg-yellow"><meta name="Tracking ID" content="AB1C-DE2" /> <p class="incident-semibold"> Azure Storage experiencing issues across multiple regions </p><p><p><strong>Impact Statement</strong>: Starting at 18:00 UTC, multiple Azure services are experiencing issues.</p></p></div>' + h; };
+    const blk = inc === false ? '' : `<span class="icon status-icon " data-label="Warning"></span><div class="row incidents incidents-alignment bg-yellow"><meta name="Tracking ID" content="AB1C-DE2" /> <p class="incident-semibold"> Azure Storage experiencing issues across multiple regions </p><p><p><strong>Impact Statement</strong>: Starting at 18:00 UTC, multiple Azure services are experiencing issues.</p><p><strong>Current Status</strong>: ${inc && inc.status ? inc.status : 'We are investigating.'}</p></p><p> This message was last updated at ${inc && inc.at ? inc.at : '19:43'} UTC on 13 December 2026 </p></div><div id="status-content">`;
+    return blk + h; };
   const w = parseStatus(wide(regs));
-  assert.equal(w.ok, true); assert.deepEqual(w.incidents.map((x) => [x.id, x.title]), [['AB1C-DE2', 'Azure Storage experiencing issues across multiple regions']]); assert.ok(/^Impact Statement ?: Starting at 18:00 UTC/.test(w.incidents[0].text)); assert.equal(w.banner, w.incidents[0].title);
+  assert.equal(w.ok, true); assert.deepEqual(w.incidents.map((x) => [x.id, x.title, x.sev, x.updated]), [['AB1C-DE2', 'Azure Storage experiencing issues across multiple regions', 'warn', '2026-12-13T19:43:00.000Z']]); assert.ok(/^Impact Statement ?: Starting at 18:00 UTC/.test(w.incidents[0].text)); assert.equal(w.banner, w.incidents[0].title);
+  assert.deepEqual(w.incidents[0].parts, [{ h: 'Impact Statement', t: 'Starting at 18:00 UTC, multiple Azure services are experiencing issues.' }, { h: 'Current Status', t: 'We are investigating.' }]); assert.ok(!/last updated/.test(w.incidents[0].text));
   assert.equal(w.items.filter((i) => i.service === 'Storage Accounts').length, regs.length, 'usługa liczona raz na region'); assert.equal(w.total, w.items.length);
   assert.ok(w.items.some((i) => i.region === regs[0] && i.id), 'region ze znakiem ‡ rozpoznany'); assert.ok(!w.items.some((i) => /‡/.test(i.region)));
   assert.deepEqual(byService(w).map((x) => [x.service, x.regions]), [['Storage Accounts', 14], ['Virtual Machines', 7]]);
-  const p = JSON.parse(JSON.stringify(live)); p.azstatus = { ...parseStatus(page()), fetched: live.generated };
-  const n = JSON.parse(JSON.stringify(live)); n.azstatus = { ...w, fetched: live.generated };
-  const de = N.diffEvents(p, n).filter((e) => e.kind === 'Strona stanu Azure'); assert.equal(de.length, 1, 'jeden wpis w dzienniku zmian'); assert.ok(/^Odstępstwo w wielu regionach: 14 – Azure Storage/.test(de[0].title) && /Storage Accounts \(regiony: 14\)/.test(de[0].text));
-  const back = N.diffEvents(n, p).filter((e) => e.kind === 'Strona stanu Azure'); assert.deepEqual(back.map((e) => e.title), ['Usługi ponownie w normie, regiony: 14']);
-  const state = {}; const ev = N.mailEvents(p, n, state, T).filter((e) => e.type === 'az-status');
-  assert.equal(ev.length, 1, 'jedna wiadomość dla wielu regionów'); assert.equal(ev[0].azw.regions.length, 14); assert.equal(ev[0].azw.incident.id, 'AB1C-DE2');
-  const mail = N.buildMail(n, ev, null, T);
-  assert.equal(mail.subject, '[AzureMe Pulse] Azure: odstępstwo w 14 regionach według strony stanu – Azure Storage experiencing issues across multiple regions');
-  assert.ok(/Powód powiadomienia<\/|Powód powiadomienia/.test(mail.html) && !/liczba zmian/.test(mail.html), 'jedna zmiana w ramce');
-  assert.ok(/Storage Accounts<\/td><td[^>]*>regiony: 14/.test(mail.html) && /Identyfikator Microsoft:<\/span> AB1C-DE2/.test(mail.html) && /Storage Accounts: regiony 14/.test(mail.html));
-  // kolejne regiony w czasie karencji: bez wiadomości; po karencji pojedynczy nowy region wysyła zwykłą wiadomość
-  const more = REGIONS.filter((r) => r[5] === 'ap').map((r) => r[1]).slice(0, 6); const n2 = JSON.parse(JSON.stringify(live)); n2.azstatus = { ...parseStatus(wide(regs.concat(more))), fetched: live.generated };
-  assert.equal(N.mailEvents(n, n2, state, T + 20 * 60000).filter((e) => e.type === 'az-status').length, 0, 'kolejne regiony bez wiadomości');
-  const one = JSON.parse(JSON.stringify(live)); one.azstatus = { ...parseStatus(wide(regs.concat(more, ['South Africa North']))), fetched: live.generated };
-  assert.equal(N.mailEvents(n2, one, state, T + 40 * 60000).filter((e) => e.type === 'az-status').length, 0, 'pojedynczy region w czasie karencji');
-  const two = JSON.parse(JSON.stringify(live)); two.azstatus = { ...parseStatus(wide(regs.concat(more, ['South Africa North', 'UAE North']))), fetched: live.generated };
-  const late = N.mailEvents(one, two, state, T + 200 * 60000).filter((e) => e.type === 'az-status'); assert.equal(late.length, 1); assert.equal(late[0].az.region, 'UAE North');
-  if (process.env.MAIL_OUT) writeFileSync(process.env.MAIL_OUT.replace(/\.html$/, '') + '-wide.html', mail.html); }
+  const st = (h) => { const x = JSON.parse(JSON.stringify(live)); x.azstatus = { ...parseStatus(h), fetched: live.generated }; return x; };
+  const p = st(page()); const more = REGIONS.filter((r) => r[5] === 'ap').map((r) => r[1]).slice(0, 6);
+  // 10a. Bez komunikatu Microsoft nad tabelą: jedno zdarzenie i jedna wiadomość o wielu regionach, kolejne regiony w czasie karencji bez wiadomości.
+  { const n = st(wide(regs, false)); assert.equal(n.azstatus.incidents.length, 0);
+    const de = N.diffEvents(p, n).filter((e) => e.kind === 'Strona stanu Azure'); assert.equal(de.length, 1, 'jeden wpis w dzienniku zmian'); assert.ok(/^Odstępstwo w wielu regionach: 14$/.test(de[0].title) && /Storage Accounts \(regiony: 14\)/.test(de[0].text));
+    assert.deepEqual(N.diffEvents(n, p).filter((e) => e.kind === 'Strona stanu Azure').map((e) => e.title), ['Usługi ponownie w normie, regiony: 14']);
+    const state = {}; const ev = N.mailEvents(p, n, state, T).filter((e) => e.type === 'az-status'); assert.equal(ev.length, 1, 'jedna wiadomość dla wielu regionów'); assert.equal(ev[0].azw.regions.length, 14);
+    assert.equal(N.buildMail(n, ev, null, T).subject, '[AzureMe Pulse] Azure: odstępstwo w 14 regionach według strony stanu, usługi: 2');
+    const n2 = st(wide(regs.concat(more), false)); assert.equal(N.mailEvents(n, n2, state, T + 20 * 60000).filter((e) => e.type === 'az-status').length, 0, 'kolejne regiony bez wiadomości');
+    const one = st(wide(regs.concat(more, ['South Africa North']), false)); assert.equal(N.mailEvents(n2, one, state, T + 40 * 60000).filter((e) => e.type === 'az-status').length, 0);
+    const two = st(wide(regs.concat(more, ['South Africa North', 'UAE North']), false)); const late = N.mailEvents(one, two, state, T + 200 * 60000).filter((e) => e.type === 'az-status'); assert.equal(late.length, 1); assert.equal(late[0].az.region, 'UAE North'); }
+  // 10b. Z komunikatem Microsoft: wiadomość dotyczy incydentu (tytuł, identyfikator, opis), a regiony są jego zasięgiem.
+  { const n = st(wide(regs)); const az = (l) => l.filter((e) => /Azure/.test(e.kind || '') || /^az-/.test(e.type || ''));
+    const de = az(N.diffEvents(p, n)); assert.deepEqual(de.map((e) => [e.kind, e.title]), [['Incydent Azure', 'AB1C-DE2: Azure Storage experiencing issues across multiple regions']], 'jeden wpis: incydent, bez wpisów o regionach'); assert.ok(/^Starting at 18:00 UTC/.test(de[0].text));
+    const state = {}; const ev = az(N.mailEvents(p, n, state, T)); assert.deepEqual(ev.map((e) => [e.type, e.azi.kind]), [['az-incident', 'new']]); assert.equal(ev[0].azi.regions.length, 14); assert.equal(ev[0].azi.services.length, 2);
+    const mail = N.buildMail(n, ev, null, T);
+    assert.equal(mail.subject, '[AzureMe Pulse] Nowy incydent Azure AB1C-DE2: Azure Storage experiencing issues across multiple regions');
+    assert.ok(/Microsoft opublikował incydent na stronie stanu Azure\./.test(mail.html) && !/liczba zmian/.test(mail.html) && !/odstępstwo według strony stanu/.test(mail.html), 'ramka powodu mówi o incydencie');
+    assert.ok(/Impact Statement<\/div>/.test(mail.html) && /Current Status<\/div>/.test(mail.html) && /We are investigating\./.test(mail.html) && /Identyfikator Microsoft:<\/span> AB1C-DE2/.test(mail.html) && /13-12-2026 20:43/.test(mail.html), 'opis Microsoft w częściach, czas aktualizacji');
+    assert.ok(/Storage Accounts<\/td><td[^>]*>regiony: 14/.test(mail.html) && /regiony 14, usługi 2/.test(mail.html) && /status\/history/.test(mail.html));
+    if (process.env.MAIL_OUT) writeFileSync(process.env.MAIL_OUT.replace(/\.html$/, '') + '-wide.html', mail.html);
+    // kolejne regiony i regiony wracające do normy: bez wiadomości i bez wpisów o regionach
+    const n2 = st(wide(regs.concat(more))); assert.equal(az(N.mailEvents(n, n2, state, T + 10 * 60000)).length, 0, 'kolejne regiony bez wiadomości'); assert.equal(az(N.diffEvents(n, n2)).length, 0);
+    const n3 = st(wide(regs.slice(0, 5))); assert.equal(az(N.mailEvents(n2, n3, state, T + 15 * 60000)).length, 0); assert.equal(az(N.diffEvents(n2, n3)).length, 0, 'regiony wracające do normy w czasie incydentu bez wpisów');
+    // aktualizacja Microsoft: przed upływem odstępu bez wiadomości, po nim jedna z nową treścią
+    const u1 = st(wide(regs, { at: '20:10', status: 'Mitigation is in progress.' })); assert.equal(az(N.mailEvents(n3, u1, state, T + 20 * 60000)).length, 0, 'aktualizacja przed upływem odstępu');
+    assert.deepEqual(az(N.diffEvents(n3, u1)).map((e) => e.kind), ['Incydent Azure, aktualizacja Microsoft']);
+    const up = az(N.mailEvents(u1, u1, state, T + 31 * 60000)); assert.deepEqual(up.map((e) => e.azi.kind), ['update']); assert.equal(up[0].azi.lastMailMin, 31);
+    const um = N.buildMail(u1, up, null, T + 31 * 60000); assert.equal(um.subject, '[AzureMe Pulse] Aktualizacja incydentu Azure AB1C-DE2: Azure Storage experiencing issues across multiple regions'); assert.ok(/Microsoft zaktualizował opis incydentu/.test(um.html) && /Mitigation is in progress\./.test(um.html) && /Poprzednia wiadomość o tym incydencie/.test(um.html));
+    assert.equal(az(N.mailEvents(u1, u1, state, T + 70 * 60000)).length, 0, 'bez zmiany treści bez wiadomości');
+    // zdjęcie incydentu: jeden odczyt bez komunikatu to za mało, drugi wysyła wiadomość; potem pojedyncze regiony przez czas karencji bez wiadomości
+    const g1 = st(wide(regs.slice(0, 4), false)); assert.equal(az(N.mailEvents(u1, g1, state, T + 80 * 60000)).length, 0, 'pierwszy odczyt bez komunikatu');
+    const cl = az(N.mailEvents(g1, g1, state, T + 95 * 60000)); assert.deepEqual(cl.map((e) => [e.azi.kind, e.sev]), [['closed', 'ok']]); assert.equal(cl[0].azi.durationMin, 95);
+    const cm = N.buildMail(g1, cl, null, T + 95 * 60000); assert.equal(cm.subject, '[AzureMe Pulse] Incydent Azure zdjęty ze strony stanu AB1C-DE2: Azure Storage experiencing issues across multiple regions');
+    assert.ok(/Microsoft zdjął incydent ze strony stanu Azure\./.test(cm.html) && /1 godz\. 35 min/.test(cm.html) && /Ostatni komunikat Microsoft/.test(cm.html) && /Post Incident Review/.test(cm.html));
+    if (process.env.MAIL_OUT) writeFileSync(process.env.MAIL_OUT.replace(/\.html$/, '') + '-closed.html', cm.html);
+    assert.deepEqual(az(N.diffEvents(u1, g1)).map((e) => e.title), ['AB1C-DE2: Microsoft zdjął incydent ze strony stanu']);
+    const g2 = st(wide(regs.slice(0, 4).concat(['UAE North']), false)); assert.equal(az(N.mailEvents(g1, g2, state, T + 120 * 60000)).length, 0, 'region po zdjęciu incydentu, w czasie karencji');
+    assert.ok(!state.azinc && state.azIncEnd !== undefined); }
+}
 console.log('AZURE STATUS TABLE TESTS PASSED');
