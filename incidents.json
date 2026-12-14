@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-14T09:10:00Z",
+  "updated": "2026-12-14T10:10:00Z",
   "incidents": [
     {
       "ids": [
@@ -12,8 +12,8 @@
       "services": [
         "Microsoft Teams"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie TM1591266, sklasyfikowane jako porada (advisory). Użytkownicy nie mogą uruchomić ani używać funkcji PowerPoint Live podczas spotkań Microsoft Teams. Microsoft analizuje informacje od wsparcia i telemetrię monitorowania usługi, aby wskazać źródło problemu. Następna aktualizacja: 14-12-2026 o 10:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report TM1591266, classified as an advisory. Users cannot start or use the PowerPoint Live feature during Microsoft Teams meetings. Microsoft is analyzing information from support and service monitoring telemetry to identify the source of the problem. Next update: 14-12-2026 at 10:00 UTC. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie TM1591266, sklasyfikowane jako porada (advisory). Użytkownicy nie mogą uruchomić ani używać funkcji PowerPoint Live podczas spotkań Microsoft Teams. Microsoft zidentyfikował problem i wdrożył poprawkę, a telemetrię usługi monitoruje do pełnego usunięcia skutku. Następna aktualizacja: 14-12-2026 o 13:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report TM1591266, classified as an advisory. Users cannot start or use the PowerPoint Live feature during Microsoft Teams meetings. Microsoft identified the problem and deployed a fix, and is monitoring service telemetry until the impact is fully resolved. Next update: 14-12-2026 at 13:00 UTC. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
@@ -51,8 +51,8 @@
       "services": [
         "Exchange Online"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie EX1591002, sklasyfikowane jako porada (advisory). Użytkownicy mogą napotykać błędy podczas dostępu do skrzynek pocztowych przez dowolną metodę połączenia z Exchange Online. Microsoft analizuje telemetrię i dzienniki po stronie usługi. Kolejna aktualizacja jest zapowiedziana na 14-12-2026 o 10:00 UTC. Zgłoszenie EX1591015 zostało zamknięte jako duplikat tego zdarzenia. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report EX1591002, classified as an advisory. Users may experience errors when accessing mailboxes through any Exchange Online connection method. Microsoft is analyzing service-side telemetry and logs. The next update is announced for 14-12-2026 at 10:00 UTC. Report EX1591015 was closed as a duplicate of this event. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie EX1591002, sklasyfikowane jako porada (advisory). Użytkownicy mogą napotykać błędy podczas dostępu do skrzynek pocztowych przez dowolną metodę połączenia z Exchange Online. Przyczyną jest usługa zależna, która spowodowała ponowne uruchomienie wielu składników infrastruktury skrzynek. Microsoft potwierdził zakończenie ponownych uruchomień, a telemetria wskazuje postępujące przywracanie. Kolejna aktualizacja: 14-12-2026 o 12:00 UTC. Zgłoszenie EX1591015 zostało zamknięte jako duplikat tego zdarzenia. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report EX1591002, classified as an advisory. Users may encounter errors when accessing mailboxes through any Exchange Online connection method. The cause is a dependent service that made multiple mailbox infrastructure components restart. Microsoft confirmed that the restarts have completed, and telemetry indicates that recovery is underway. Next update: 14-12-2026 at 12:00 UTC. Report EX1591015 was closed as a duplicate of this event. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
@@ -66,18 +66,19 @@
       "title": "Microsoft 365 suite: błędy w funkcjach wielu usług Microsoft 365, stan „Obniżenie wydajności usługi”",
       "title_en": "Microsoft 365 suite: failures in features of multiple Microsoft 365 services, state “Service degradation”",
       "start": "2026-12-13T18:30:00Z",
-      "duration": "trwa",
-      "duration_en": "ongoing",
+      "duration": "około 14 godzin 46 minut",
+      "duration_en": "about 14 hours 46 minutes",
       "services": [
         "Microsoft 365 suite"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie MO1590653, sklasyfikowane jako porada (advisory). Użytkownicy mogą doświadczać błędów lub opóźnień w funkcjach wielu usług Microsoft 365. Microsoft ustalił, że część infrastruktury magazynu Azure spadła poniżej akceptowalnych progów wydajności usługi. Microsoft potwierdził, że większość dotkniętych usług Microsoft 365 została przywrócona, i monitoruje przywracanie pozostałych. Następna aktualizacja: 14-12-2026 o 10:00 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 14-12-2026 o 05:57 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report MO1590653, classified as an advisory. Users may experience failures or delays in features of multiple Microsoft 365 services. Microsoft determined that part of the Azure storage infrastructure dropped below acceptable service performance thresholds. Microsoft confirmed that most of the affected Microsoft 365 services have been restored and is monitoring the restoration of the remaining ones. Next update: 14-12-2026 at 10:00 UTC. End time: not stated in the sources. Last update of the report: 14-12-2026 at 05:57 UTC. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadził zgłoszenie MO1590653, sklasyfikowane jako porada (advisory). Użytkownicy mogli doświadczać błędów lub opóźnień w funkcjach wielu usług Microsoft 365. Microsoft ustalił, że część infrastruktury magazynu Azure spadła poniżej akceptowalnych progów wydajności usługi. Stan „Usługa została przywrócona”: Microsoft potwierdził 14-12-2026 o 09:16 UTC, że działania naprawcze się powiodły, a funkcje wszystkich dotkniętych usług Microsoft 365 zostały przywrócone. Raport po zdarzeniu: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft handled report MO1590653, classified as an advisory. Users may have experienced errors or delays in features of multiple Microsoft 365 services. Microsoft determined that part of the Azure storage infrastructure had fallen below acceptable service performance thresholds. State “Service restored”: on 14-12-2026 at 09:16 UTC Microsoft confirmed that remediation was successful and that functionality of all affected Microsoft 365 services had been restored. Post-incident report: not stated in the sources. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
       "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów w 2516 od 13-12-2026 18:30 UTC do 14-12-2026 06:06 UTC).",
-      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 2516 from 13-12-2026 18:30 UTC to 14-12-2026 06:06 UTC)."
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 2516 from 13-12-2026 18:30 UTC to 14-12-2026 06:06 UTC).",
+      "end": "2026-12-14T09:16:14Z"
     },
     {
       "ids": [
