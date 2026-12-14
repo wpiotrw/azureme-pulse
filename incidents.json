@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-13T23:10:00Z",
+  "updated": "2026-12-14T02:10:00Z",
   "incidents": [
     {
       "ids": [
@@ -14,13 +14,33 @@
       "services": [
         "Microsoft 365 suite"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie MO1590653, sklasyfikowane jako porada (advisory). Użytkownicy mogą doświadczać błędów w funkcjach wielu usług Microsoft 365. Microsoft ustalił, że część infrastruktury magazynu Azure spadła poniżej akceptowalnych progów wydajności usługi. Microsoft analizuje źródło problemu i optymalizuje ruch usług dla dotkniętej infrastruktury, aby usunąć skutki. Następna aktualizacja: 14-12-2026 o 02:00 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 13-12-2026 o 22:58 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report MO1590653, classified as an advisory. Users may experience failures in features of multiple Microsoft 365 services. Microsoft determined that part of the Azure storage infrastructure dropped below acceptable service performance thresholds. Microsoft is analyzing the source of the problem and optimizing service traffic for the affected infrastructure to remediate the impact. Next update: 14-12-2026 at 02:00 UTC. End time: not stated in the sources. Last update of the report: 13-12-2026 at 22:58 UTC. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie MO1590653, sklasyfikowane jako porada (advisory). Użytkownicy mogą doświadczać błędów lub opóźnień w funkcjach wielu usług Microsoft 365. Microsoft ustalił, że część infrastruktury magazynu Azure spadła poniżej akceptowalnych progów wydajności usługi. Microsoft kontynuuje optymalizację ruchu usług dla dotkniętej infrastruktury, aby usunąć skutki we wszystkich usługach. Następna aktualizacja: 14-12-2026 o 06:00 UTC. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 14-12-2026 o 01:55 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report MO1590653, classified as an advisory. Users may experience failures or delays in features of multiple Microsoft 365 services. Microsoft determined that part of the Azure storage infrastructure dropped below acceptable service performance thresholds. Microsoft continues optimizing service traffic for the affected infrastructure to remediate the impact in all services. Next update: 14-12-2026 at 06:00 UTC. End time: not stated in the sources. Last update of the report: 14-12-2026 at 01:55 UTC. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
-      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów w 1071 od 13-12-2026 18:30 UTC do 13-12-2026 23:08 UTC).",
-      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 1071 from 13-12-2026 18:30 UTC to 13-12-2026 23:08 UTC)."
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów w 1717 od 13-12-2026 18:30 UTC do 14-12-2026 02:09 UTC).",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 1717 from 13-12-2026 18:30 UTC to 14-12-2026 02:09 UTC)."
+    },
+    {
+      "ids": [
+        "EX1591015"
+      ],
+      "title": "Exchange Online: potencjalne problemy z dostępem do skrzynek pocztowych przez różne metody połączenia, stan „Badanie”",
+      "title_en": "Exchange Online: potential issues accessing mailboxes through one or more connection methods, state “Investigating”",
+      "start": "2026-12-14T01:05:00Z",
+      "duration": "trwa",
+      "duration_en": "ongoing",
+      "services": [
+        "Exchange Online"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie EX1591015, sklasyfikowane jako porada (advisory). Użytkownicy mogą napotykać błędy podczas dostępu do skrzynek pocztowych przez jedną lub więcej metod połączenia z Exchange Online. Microsoft bada potencjalny problem i sprawdza wpływ na organizacje. Microsoft zapowiedział aktualizację w ciągu 60 minut. Czas zakończenia: nie podano w źródłach. Ostatnia aktualizacja zgłoszenia: 14-12-2026 o 01:21 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report EX1591015, classified as an advisory. Users may experience errors when accessing mailboxes through one or more Exchange Online connection methods. Microsoft is investigating a potential issue and checking the impact on organizations. Microsoft announced an update within 60 minutes. End time: not stated in the sources. Last update of the report: 14-12-2026 at 01:21 UTC. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów w 238 od 14-12-2026 01:05 UTC do 14-12-2026 02:09 UTC).",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 238 from 14-12-2026 01:05 UTC to 14-12-2026 02:09 UTC)."
     },
     {
       "ids": [
