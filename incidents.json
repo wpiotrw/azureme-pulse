@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-14T08:10:00Z",
+  "updated": "2026-12-14T09:10:00Z",
   "incidents": [
     {
       "ids": [
@@ -22,23 +22,24 @@
     },
     {
       "ids": [
+        "MO1588495",
         "MO1591178"
       ],
       "title": "Microsoft 365 suite: powtarzające się monity o logowanie po ponownym uruchomieniu aplikacji Microsoft Office, stan „Obniżenie wydajności usługi”",
       "title_en": "Microsoft 365 suite: repeated sign-in prompts after restarting Microsoft Office apps, state “Service degradation”",
-      "start": "2026-12-14T05:46:11Z",
+      "start": "2026-12-11T19:04:10Z",
       "duration": "trwa",
       "duration_en": "ongoing",
       "services": [
         "Microsoft 365 suite"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie MO1591178, sklasyfikowane jako porada (advisory). Użytkownicy systemu Windows mogą być pytani o logowanie po każdym ponownym uruchomieniu aplikacji Microsoft Office; po zalogowaniu aplikacje działają prawidłowo. Przyczyną jest błąd w kodzie wprowadzony niedawną aktualizacją po stronie usługi. Microsoft opracował poprawkę i weryfikuje ją przed wdrożeniem. Tymczasowe obejście: wybrać Sign in i podać dane logowania. Następna aktualizacja: 14-12-2026 o 23:30 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report MO1591178, classified as an advisory. Windows users may be asked to sign in after every restart of Microsoft Office apps; after signing in, the apps work as expected. The cause is a code error introduced by a recent service-side update. Microsoft has developed a fix and is verifying it before deployment. Temporary workaround: select Sign in and enter credentials. Next update: 14-12-2026 at 23:30 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie MO1588495, sklasyfikowane jako porada (advisory). Zgłoszenie MO1591178 Microsoft zamknął 14-12-2026 o 08:15 UTC jako duplikat MO1588495. Użytkownicy systemu Windows mogą być pytani o logowanie po każdym ponownym uruchomieniu aplikacji Microsoft Office; po zalogowaniu aplikacje działają prawidłowo. Przyczyną jest błąd w kodzie wprowadzony niedawną aktualizacją po stronie usługi. Microsoft opracował poprawkę i weryfikuje ją przed wdrożeniem większego obszaru. Następna aktualizacja: 15-12-2026 o 23:30 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report MO1588495, classified as an advisory. Microsoft closed report MO1591178 on 14-12-2026 at 08:15 UTC as a duplicate of MO1588495. Windows users may be asked to sign in after every restart of Microsoft Office apps; after signing in, the apps work as expected. The cause is a code error introduced by a recent service-side update. Microsoft has developed a fix and is verifying it before deploying to the larger affected area. Next update: 15-12-2026 at 23:30 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
-      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów w ostatnich 90 minutach dla sond Microsoft Entra i Microsoft Graph).",
-      "own_probes_en": "Own measurements showed no deviations (0 failed measurements in the last 90 minutes for the Microsoft Entra and Microsoft Graph probes)."
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów usług Microsoft Entra i Microsoft Graph w ostatnich 90 minutach do 14-12-2026 09:07 UTC).",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements of the Microsoft Entra and Microsoft Graph services in the last 90 minutes up to 14-12-2026 09:07 UTC)."
     },
     {
       "ids": [
