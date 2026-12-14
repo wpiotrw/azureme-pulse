@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-14T16:10:00Z",
+  "updated": "2026-12-14T17:10:00Z",
   "incidents": [
     {
       "ids": [
@@ -19,13 +19,13 @@
         "Microsoft 365 for the web",
         "Microsoft 365 apps"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie MO1591835, sklasyfikowane jako incydent (incident). Część użytkowników może nie mieć dostępu do wielu usług Microsoft 365. Microsoft zidentyfikował problem na poziomie sieci w regionie West Europe. Większość zgłoszeń pochodzi z regionu Europy, a zakres problemu jest nadal badany. Microsoft analizuje diagnostykę, aby ustalić przyczynę, i równolegle rozpatruje przełączenie awaryjne (failover) w celu ograniczenia skutków. Następna aktualizacja: 14-12-2026 o 17:30 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report MO1591835, classified as an incident. Some users may be unable to access multiple Microsoft 365 services. Microsoft identified a network-level issue in the West Europe region. Most reports come from the Europe region, and the scope of the problem is still being investigated. Microsoft is reviewing diagnostics to isolate the root cause and, in parallel, is reviewing failover options to mitigate the impact. Next update: 14-12-2026 at 17:30 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie MO1591835, sklasyfikowane jako incydent (incident). Część użytkowników może nie mieć dostępu do wielu usług Microsoft 365. Microsoft zidentyfikował problem na poziomie sieci w regionie West Europe. Większość zgłoszeń pochodzi z regionu Europy, a zakres problemu jest nadal badany. Microsoft przekierował żądania na alternatywną infrastrukturę, a telemetria wskazuje poprawę. Microsoft monitoruje usługę przez dłuższy czas, aby potwierdzić pełne usunięcie problemu, i w razie potrzeby podejmie dodatkowe działania. Następna aktualizacja: 14-12-2026 o 18:30 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report MO1591835, classified as an incident. Some users may be unable to access multiple Microsoft 365 services. Microsoft identified a network-level issue in the West Europe region. Most reports come from the Europe region, and the scope of the problem is still being investigated. Microsoft rerouted requests to alternate infrastructure, and telemetry shows recovery. Microsoft is monitoring the service for an extended period to confirm full remediation and will take additional actions if required. Next update: 14-12-2026 at 18:30 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
-      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów w ostatnich 90 minutach do 14-12-2026 16:09 UTC). Sondy nie obejmują centrum administracyjnego Microsoft 365 ani SharePoint Online.",
-      "own_probes_en": "Own measurements showed no deviations (0 failed measurements in the last 90 minutes up to 14-12-2026 16:09 UTC). The probes do not cover the Microsoft 365 admin center or SharePoint Online."
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów w ostatnich 90 minutach do 14-12-2026 17:09 UTC). Sondy nie obejmują centrum administracyjnego Microsoft 365 ani SharePoint Online.",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements in the last 90 minutes up to 14-12-2026 17:09 UTC). The probes do not cover the Microsoft 365 admin center or SharePoint Online."
     },
     {
       "ids": [
