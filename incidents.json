@@ -1,7 +1,25 @@
 {
   "schema": 1,
-  "updated": "2026-12-14T04:10:00Z",
+  "updated": "2026-12-14T05:10:00Z",
   "incidents": [
+    {
+      "ids": [
+        "EX1591002"
+      ],
+      "title": "Exchange Online: błędy podczas dostępu do skrzynek pocztowych przez dowolną metodę połączenia, stan „Obniżenie wydajności usługi”",
+      "title_en": "Exchange Online: errors when accessing mailboxes through any connection method, state “Service degradation”",
+      "start": "2026-12-14T01:04:43Z",
+      "services": [
+        "Exchange Online"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie EX1591002, sklasyfikowane jako porada (advisory). Użytkownicy mogą napotykać błędy podczas dostępu do skrzynek pocztowych przez dowolną metodę połączenia z Exchange Online. Microsoft analizuje telemetrię i dzienniki po stronie usługi. Kolejna aktualizacja jest zapowiedziana na 14-12-2026 o 10:00 UTC. Zgłoszenie EX1591015 zostało zamknięte jako duplikat tego zdarzenia. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report EX1591002, classified as an advisory. Users may experience errors when accessing mailboxes through any Exchange Online connection method. Microsoft is analyzing service-side telemetry and logs. The next update is announced for 14-12-2026 at 10:00 UTC. Report EX1591015 was closed as a duplicate of this event. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów w 30 dla trzech sond Exchange Online od 14-12-2026 01:05 UTC do 14-12-2026 05:05 UTC).",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 30 for the three Exchange Online probes from 14-12-2026 01:05 UTC to 14-12-2026 05:05 UTC)."
+    },
     {
       "ids": [
         "MO1590653"
