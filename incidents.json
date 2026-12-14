@@ -1,7 +1,28 @@
 {
   "schema": 1,
-  "updated": "2026-12-14T12:10:00Z",
+  "updated": "2026-12-14T13:10:00Z",
   "incidents": [
+    {
+      "ids": [
+        "YG6T-SK8"
+      ],
+      "title": "Azure Storage: awarie w wielu regionach, stan „Usługa została przywrócona”",
+      "title_en": "Azure Storage: failures across multiple regions, state “Service restored”",
+      "start": "2026-12-13T18:10:10Z",
+      "end": "2026-12-14T04:30:00Z",
+      "duration": "10 godzin 20 minut (13-12-2026 18:10 UTC do 14-12-2026 04:30 UTC)",
+      "duration_en": "10 hours 20 minutes (13-12-2026 18:10 UTC to 14-12-2026 04:30 UTC)",
+      "services": [
+        "Storage Accounts"
+      ],
+      "summary": "Microsoft opisał incydent w Azure Service Health (YG6T-SK8). Część infrastruktury Azure Storage w wielu regionach Azure uległa awarii, przez co niektóre zasoby magazynu były niedostępne. Klienci obserwowali nieudane operacje, wyższe opóźnienia i przerywaną dostępność. Zakłócenia dotknęły też usługi zależne, w tym maszyny wirtualne i usługi baz danych. Microsoft podaje początek około 17:20 UTC dnia 13-12-2026 i koniec o 04:30 UTC dnia 14-12-2026. Liczba dotkniętych klientów: nie podano w źródłach.",
+      "summary_en": "Microsoft described the incident in Azure Service Health (YG6T-SK8). Part of the Azure Storage infrastructure in multiple Azure regions failed, making some storage resources unavailable. Customers observed failed operations, increased latency and intermittent availability. Dependent services, including virtual machines and database services, were also disrupted. Microsoft gives the start as approximately 17:20 UTC on 13-12-2026 and the end as 04:30 UTC on 14-12-2026. Number of affected customers: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów od 13-12-2026 18:10 UTC do 14-12-2026 04:30 UTC, 133 przebiegi). Sondy nie obejmują usługi Azure Storage.",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements from 13-12-2026 18:10 UTC to 14-12-2026 04:30 UTC, 133 runs). The probes do not cover the Azure Storage service."
+    },
     {
       "ids": [
         "TM1591266"
@@ -12,8 +33,8 @@
       "services": [
         "Microsoft Teams"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie TM1591266, sklasyfikowane jako porada (advisory). Użytkownicy nie mogą uruchomić ani używać funkcji PowerPoint Live podczas spotkań Microsoft Teams. Microsoft zidentyfikował problem i wdrożył poprawkę, a telemetrię usługi monitoruje do pełnego usunięcia skutku. Następna aktualizacja: 14-12-2026 o 13:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report TM1591266, classified as an advisory. Users cannot start or use the PowerPoint Live feature during Microsoft Teams meetings. Microsoft identified the problem and deployed a fix, and is monitoring service telemetry until the impact is fully resolved. Next update: 14-12-2026 at 13:00 UTC. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie TM1591266, sklasyfikowane jako porada (advisory). Użytkownicy nie mogą uruchomić ani używać funkcji PowerPoint Live podczas spotkań Microsoft Teams. Microsoft zidentyfikował problem, a wdrażanie poprawki postępuje zgodnie z planem; równolegle wykonuje dodatkowe działania naprawcze. Następna aktualizacja: 14-12-2026 o 18:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report TM1591266, classified as an advisory. Users cannot start or use the PowerPoint Live feature during Microsoft Teams meetings. Microsoft identified the problem, and the fix deployment is progressing as planned; additional remediation actions are being performed in parallel. Next update: 14-12-2026 at 18:00 UTC. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
