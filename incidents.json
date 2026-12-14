@@ -1,7 +1,45 @@
 {
   "schema": 1,
-  "updated": "2026-12-14T06:10:00Z",
+  "updated": "2026-12-14T08:10:00Z",
   "incidents": [
+    {
+      "ids": [
+        "TM1591266"
+      ],
+      "title": "Microsoft Teams: brak możliwości uruchomienia lub użycia PowerPoint Live podczas spotkań, stan „Obniżenie wydajności usługi”",
+      "title_en": "Microsoft Teams: unable to start or use PowerPoint Live during meetings, state “Service degradation”",
+      "start": "2026-12-14T07:54:06Z",
+      "services": [
+        "Microsoft Teams"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie TM1591266, sklasyfikowane jako porada (advisory). Użytkownicy nie mogą uruchomić ani używać funkcji PowerPoint Live podczas spotkań Microsoft Teams. Microsoft analizuje informacje od wsparcia i telemetrię monitorowania usługi, aby wskazać źródło problemu. Następna aktualizacja: 14-12-2026 o 10:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report TM1591266, classified as an advisory. Users cannot start or use the PowerPoint Live feature during Microsoft Teams meetings. Microsoft is analyzing information from support and service monitoring telemetry to identify the source of the problem. Next update: 14-12-2026 at 10:00 UTC. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów usługi Microsoft Teams od 14-12-2026 07:54 UTC do 14-12-2026 08:06 UTC). Sondy nie obejmują funkcji PowerPoint Live.",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements of the Microsoft Teams service from 14-12-2026 07:54 UTC to 14-12-2026 08:06 UTC). The probes do not cover the PowerPoint Live feature."
+    },
+    {
+      "ids": [
+        "MO1591178"
+      ],
+      "title": "Microsoft 365 suite: powtarzające się monity o logowanie po ponownym uruchomieniu aplikacji Microsoft Office, stan „Obniżenie wydajności usługi”",
+      "title_en": "Microsoft 365 suite: repeated sign-in prompts after restarting Microsoft Office apps, state “Service degradation”",
+      "start": "2026-12-14T05:46:11Z",
+      "duration": "trwa",
+      "duration_en": "ongoing",
+      "services": [
+        "Microsoft 365 suite"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie MO1591178, sklasyfikowane jako porada (advisory). Użytkownicy systemu Windows mogą być pytani o logowanie po każdym ponownym uruchomieniu aplikacji Microsoft Office; po zalogowaniu aplikacje działają prawidłowo. Przyczyną jest błąd w kodzie wprowadzony niedawną aktualizacją po stronie usługi. Microsoft opracował poprawkę i weryfikuje ją przed wdrożeniem. Tymczasowe obejście: wybrać Sign in i podać dane logowania. Następna aktualizacja: 14-12-2026 o 23:30 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report MO1591178, classified as an advisory. Windows users may be asked to sign in after every restart of Microsoft Office apps; after signing in, the apps work as expected. The cause is a code error introduced by a recent service-side update. Microsoft has developed a fix and is verifying it before deployment. Temporary workaround: select Sign in and enter credentials. Next update: 14-12-2026 at 23:30 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów w ostatnich 90 minutach dla sond Microsoft Entra i Microsoft Graph).",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements in the last 90 minutes for the Microsoft Entra and Microsoft Graph probes)."
+    },
     {
       "ids": [
         "EX1591002"
