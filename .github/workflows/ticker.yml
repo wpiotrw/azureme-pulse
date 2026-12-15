@@ -24,9 +24,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # One failed request to GitHub must not break the chain: every dispatch is retried.
+          dispatch() {  # $1 workflow file, $2 attempts, $3 pause in seconds
+            for i in $(seq 1 "$2"); do
+              if gh workflow run "$1" --repo "$GITHUB_REPOSITORY" --ref main; then return 0; fi
+              echo "dispatch of $1 failed at $(date -u +%T), attempt $i of $2"; sleep "$3"
+            done
+            return 1
+          }
           end=$(( $(date +%s) + 330 * 60 ))
           while [ "$(date +%s)" -lt "$end" ]; do
-            gh workflow run probes.yml --repo "$GITHUB_REPOSITORY" --ref main || echo "dispatch failed at $(date -u +%T)"
+            dispatch probes.yml 3 20 || echo "probes not started in this cycle"
             sleep 300
           done
-          gh workflow run ticker.yml --repo "$GITHUB_REPOSITORY" --ref main
+          dispatch ticker.yml 15 60 || { echo "successor not started"; exit 1; }

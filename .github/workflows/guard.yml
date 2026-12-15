@@ -64,6 +64,16 @@ jobs:
           echo "nieudane przebiegi Probes w ostatnich 12: ${failed}"
           if [ "${failed:-0}" -ge 4 ]; then printf 'przebiegi-nieudane\tcrit\tnieudane przebiegi Probes: %s z ostatnich 12\n' "$failed" >> anomalies.tsv; fi
       # Wdrożenie strony (GitHub Pages): nieudane wdrożenie ostatniej zmiany jest ponawiane najwyżej 2 razy; potem powstaje zgłoszenie.
+      # The 5-minute rhythm comes from the Ticker workflow. If no Ticker run is active (its chain broke), start one.
+      - name: Ticker watchdog
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          active=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ticker.yml/runs?per_page=10" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+          echo "active Ticker runs: $active"
+          if [ "$active" = "0" ]; then gh workflow run ticker.yml --repo "$GITHUB_REPOSITORY" --ref main && echo "Ticker restarted"; fi
+
       - name: Site deployment
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

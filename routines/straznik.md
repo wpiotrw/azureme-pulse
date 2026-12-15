@@ -27,3 +27,11 @@ Zgłoszenia zakłada automat (GitHub Actions), gdy reguła wykryje błąd portal
 - Reguła zgłaszająca fałszywy alarm jest poprawiana razem z testem, a nie wyłączana.
 - Opis w zgłoszeniu i w komentarzach zawiera tylko nazwy reguł i liczby. Identyfikatory tenantów, subskrypcji i adresy e-mail nie mogą się w nim znaleźć.
 - Nowy rodzaj błędu, którego żadna reguła nie wykryła, kończy się dopisaniem reguły.
+
+## Dane nieaktualne (rytm pomiarów)
+
+Pomiary uruchamia przebieg „Ticker” (co 5 minut, łańcuch przebiegów po około 5,5 godziny). Harmonogramy GitHub bywają pomijane przez wiele godzin, więc łańcuch ma trzy zabezpieczenia: ponawianie w samym „Ticker”, krok „Ticker watchdog” w przebiegach „Probes” i „Guard” oraz tę kontrolę.
+
+1. Wiek danych: `gh api "repos/wpiotrw/azureme-pulse/contents/status.json?ref=data" -H "Accept: application/vnd.github.raw" | python3 -c "import json,sys,datetime; d=json.load(sys.stdin); print(d['generated'])"`.
+2. Jeśli dane są starsze niż 30 minut: `gh api "repos/wpiotrw/azureme-pulse/actions/workflows/ticker.yml/runs?per_page=10" --jq '[.workflow_runs[]|select(.status!="completed")]|length'`.
+3. Wynik 0 oznacza przerwany łańcuch: `gh api -X POST repos/wpiotrw/azureme-pulse/actions/workflows/ticker.yml/dispatches -f ref=main`, po 2 minutach sprawdzić, czy powstał nowy przebieg „Probes”. Wynik większy od 0 przy starych danych: nie uruchamiać drugiego łańcucha, zgłosić właścicielowi.
