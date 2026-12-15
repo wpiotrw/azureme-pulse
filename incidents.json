@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-15T02:10:00Z",
+  "updated": "2026-12-15T09:10:00Z",
   "incidents": [
     {
       "ids": [
@@ -98,8 +98,8 @@
       "services": [
         "Exchange Online"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie EX1591002, sklasyfikowane jako porada (advisory). Użytkownicy mogą napotykać błędy podczas dostępu do skrzynek pocztowych przez dowolną metodę połączenia z Exchange Online. Przyczyną jest usługa zależna, która spowodowała ponowne uruchomienie wielu składników infrastruktury skrzynek. Microsoft monitoruje środowisko, aby potwierdzić stabilność usługi i pełne usunięcie problemu. Następna aktualizacja: 15-12-2026 o 10:30 UTC. Zgłoszenie EX1591015 zostało zamknięte jako duplikat tego zdarzenia. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report EX1591002, classified as an advisory. Users may encounter errors when accessing mailboxes through any Exchange Online connection method. The cause is a dependent service that made multiple mailbox infrastructure components restart. Microsoft is monitoring the environment to confirm service stability and full resolution of the problem. Next update: 15-12-2026 at 10:30 UTC. Report EX1591015 was closed as a duplicate of this event. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie EX1591002, sklasyfikowane jako porada (advisory). Użytkownicy mogą napotykać błędy podczas dostępu do skrzynek pocztowych przez dowolną metodę połączenia z Exchange Online. Przyczyną jest usługa zależna, która spowodowała ponowne uruchomienie wielu składników infrastruktury skrzynek. Microsoft monitoruje środowisko, aby potwierdzić stabilność usługi i pełne usunięcie problemu. Następna aktualizacja: 18-12-2026 o 10:30 UTC. Zgłoszenie EX1591015 zostało zamknięte jako duplikat tego zdarzenia. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report EX1591002, classified as an advisory. Users may encounter errors when accessing mailboxes through any Exchange Online connection method. The cause is a dependent service that made multiple mailbox infrastructure components restart. Microsoft is monitoring the environment to confirm service stability and full resolution of the problem. Next update: 18-12-2026 at 10:30 UTC. Report EX1591015 was closed as a duplicate of this event. End time: not stated in the sources. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
