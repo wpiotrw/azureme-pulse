@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-15T09:10:00Z",
+  "updated": "2026-12-15T21:10:00Z",
   "incidents": [
     {
       "ids": [
@@ -59,8 +59,8 @@
       "services": [
         "Microsoft Teams"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie TM1591266, sklasyfikowane jako porada (advisory). Użytkownicy nie mogą uruchomić ani używać funkcji PowerPoint Live podczas spotkań Microsoft Teams. Microsoft kończy dodatkową weryfikację wdrożenia poprawki w dotkniętych środowiskach i oczekuje usunięcia problemu do następnej zaplanowanej aktualizacji. Następna aktualizacja: 15-12-2026 o 19:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report TM1591266, classified as an advisory. Users cannot start or use the PowerPoint Live feature during Microsoft Teams meetings. Microsoft is completing additional validation of the fix deployment in the affected environments and expects the problem to be resolved by the next scheduled update. Next update: 15-12-2026 at 19:00 UTC. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie TM1591266, sklasyfikowane jako porada (advisory). Użytkownicy nie mogą uruchomić ani używać funkcji PowerPoint Live podczas spotkań Microsoft Teams. Według komunikatu z 15-12-2026 o 18:35 UTC problem został usunięty dla większości użytkowników; pozostali odzyskają dostęp w trakcie etapowego wdrażania poprawki. Następna aktualizacja: 15-12-2026 o 21:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report TM1591266, classified as an advisory. Users cannot start or use the PowerPoint Live feature during Microsoft Teams meetings. According to the update of 15-12-2026 at 18:35 UTC, the problem has been resolved for most users; the remaining users will recover as the staged deployment of the fix continues. Next update: 15-12-2026 at 21:00 UTC. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
