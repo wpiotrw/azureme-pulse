@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-14T20:10:00Z",
+  "updated": "2026-12-15T01:10:00Z",
   "incidents": [
     {
       "ids": [
@@ -59,8 +59,8 @@
       "services": [
         "Microsoft Teams"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie TM1591266, sklasyfikowane jako porada (advisory). Użytkownicy nie mogą uruchomić ani używać funkcji PowerPoint Live podczas spotkań Microsoft Teams. Microsoft zidentyfikował problem, a wdrażanie poprawki postępuje w dotkniętych środowiskach; szacowany czas zakończenia: nie podano w źródłach. Następna aktualizacja: 15-12-2026 o 01:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report TM1591266, classified as an advisory. Users cannot start or use the PowerPoint Live feature during Microsoft Teams meetings. Microsoft identified the problem, and the fix deployment is progressing in the affected environments; estimated time of resolution: not stated in the sources. Next update: 15-12-2026 at 01:00 UTC. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie TM1591266, sklasyfikowane jako porada (advisory). Użytkownicy nie mogą uruchomić ani używać funkcji PowerPoint Live podczas spotkań Microsoft Teams. Microsoft kończy dodatkową weryfikację wdrożenia poprawki w dotkniętych środowiskach i oczekuje usunięcia problemu do następnej zaplanowanej aktualizacji. Następna aktualizacja: 15-12-2026 o 19:00 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report TM1591266, classified as an advisory. Users cannot start or use the PowerPoint Live feature during Microsoft Teams meetings. Microsoft is completing additional validation of the fix deployment in the affected environments and expects the problem to be resolved by the next scheduled update. Next update: 15-12-2026 at 19:00 UTC. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
@@ -80,8 +80,8 @@
       "services": [
         "Microsoft 365 suite"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie MO1588495, sklasyfikowane jako incydent (incident). Zgłoszenie MO1591178 Microsoft zamknął 14-12-2026 o 08:15 UTC jako duplikat MO1588495. Użytkownicy systemu Windows mogą być pytani o logowanie po każdym ponownym uruchomieniu aplikacji Microsoft Office; po zalogowaniu aplikacje działają prawidłowo. Przyczyną jest błąd w kodzie wprowadzony niedawną aktualizacją po stronie usługi. Microsoft opracował poprawkę i wewnętrznie weryfikuje ją przed wdrożeniem; weryfikacja postępuje zgodnie z oczekiwaniami. Następna aktualizacja: 15-12-2026 o 02:00 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report MO1588495, classified as an incident. Microsoft closed report MO1591178 on 14-12-2026 at 08:15 UTC as a duplicate of MO1588495. Windows users may be asked to sign in after every restart of Microsoft Office apps; after signing in, the apps work as expected. The cause is a code error introduced by a recent service-side update. Microsoft has developed a fix and is internally validating it before deployment; validation is progressing as expected. Next update: 15-12-2026 at 02:00 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie MO1588495, sklasyfikowane jako incydent (incident). Zgłoszenie MO1591178 Microsoft zamknął 14-12-2026 o 08:15 UTC jako duplikat MO1588495. Użytkownicy systemu Windows mogą być pytani o logowanie po każdym ponownym uruchomieniu aplikacji Microsoft Office; po zalogowaniu aplikacje działają prawidłowo. Przyczyną jest błąd w kodzie wprowadzony niedawną aktualizacją po stronie usługi. Microsoft zweryfikował poprawkę wewnętrznie i rozpoczął jej wdrażanie; administratorzy urządzeń zarządzanych mogą wdrożyć odpowiednią wersję ręcznie przez Microsoft Configuration Manager. Microsoft oczekuje zakończenia wdrażania dla wszystkich użytkowników do 17-12-2026. Następna aktualizacja: 16-12-2026 o 02:00 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report MO1588495, classified as an incident. Microsoft closed report MO1591178 on 14-12-2026 at 08:15 UTC as a duplicate of MO1588495. Windows users may be asked to sign in after every restart of Microsoft Office apps; after signing in, the apps work as expected. The cause is a code error introduced by a recent service-side update. Microsoft validated the fix internally and started its release; administrators of managed devices can deploy the corresponding version manually through Microsoft Configuration Manager. Microsoft expects the release to complete for all users by 17-12-2026. Next update: 16-12-2026 at 02:00 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
