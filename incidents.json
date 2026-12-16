@@ -1,26 +1,27 @@
 {
   "schema": 1,
-  "updated": "2026-12-16T02:10:00Z",
+  "updated": "2026-12-16T17:10:00Z",
   "incidents": [
     {
       "ids": [
         "CW1591177"
       ],
-      "title": "Microsoft 365 Copilot Chat: brak możliwości generowania obrazów, stan „Obniżenie wydajności usługi”",
-      "title_en": "Microsoft 365 Copilot Chat: unable to generate images, state “Service degradation”",
+      "title": "Microsoft 365 Copilot Chat: brak możliwości generowania obrazów, stan „Usługa została przywrócona”",
+      "title_en": "Microsoft 365 Copilot Chat: unable to generate images, state “Service restored”",
       "start": "2026-12-14T06:04:18Z",
-      "duration": "trwa",
-      "duration_en": "ongoing",
+      "duration": "2 dni 6 godzin 25 minut (14-12-2026 06:04 UTC do 16-12-2026 12:30 UTC)",
+      "duration_en": "2 days 6 hours 25 minutes (14-12-2026 06:04 UTC to 16-12-2026 12:30 UTC)",
       "services": [
         "Microsoft 365 Copilot Chat"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie CW1591177, sklasyfikowane jako incydent (incident). Użytkownicy mogą nie móc generować obrazów w Copilot Chat i otrzymują komunikat o błędzie; dotyczy to także agentów Copilot i Brand Kit. Microsoft ukończył wdrożenie poprawki dla większości infrastruktury i potwierdził ustąpienie skutków dla tych użytkowników. Wdrożenie do pozostałej infrastruktury wymaga dodatkowych procedur, które Microsoft wykonuje. Szacowany czas przywrócenia: nie podano w źródłach. Następna aktualizacja: 16-12-2026 o 21:00 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report CW1591177, classified as an incident. Users may be unable to generate images in Copilot Chat and receive an error message; this also affects Copilot agents and Brand Kit. Microsoft completed the fix deployment for most of the infrastructure and confirmed that the impact is resolved for those users. Deployment to the remaining infrastructure requires additional procedures, which Microsoft is carrying out. Estimated recovery time: not stated in the sources. Next update: 16-12-2026 at 21:00 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadził zgłoszenie CW1591177, sklasyfikowane jako incydent (incident). Użytkownicy mogli nie móc generować obrazów w Copilot Chat i otrzymywali komunikat o błędzie; dotyczyło to także agentów Copilot i Brand Kit. Microsoft ukończył wdrożenie poprawki i potwierdził usunięcie skutków dla wszystkich użytkowników. Zgłoszenie ma stan „Usługa została przywrócona”, koniec 16-12-2026 o 12:30 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft handled report CW1591177, classified as an incident. Users may have been unable to generate images in Copilot Chat and received an error message; this also affected Copilot agents and Brand Kit. Microsoft completed the fix deployment and confirmed that the impact is resolved for all users. The report has the state “Service restored”, end 16-12-2026 at 12:30 UTC. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
-      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów sondy Copilot w dniach 14-12-2026 do 16-12-2026, do 02:07 UTC). Sonda nie obejmuje generowania obrazów.",
-      "own_probes_en": "Own measurements showed no deviations (0 failed measurements of the Copilot probe from 14-12-2026 to 16-12-2026, up to 02:07 UTC). The probe does not cover image generation."
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów sondy Copilot na 520 w dniach 14-12-2026 08:56 UTC do 16-12-2026 12:30 UTC). Sonda nie obejmuje generowania obrazów.",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements of the Copilot probe out of 520 from 14-12-2026 08:56 UTC to 16-12-2026 12:30 UTC). The probe does not cover image generation.",
+      "end": "2026-12-16T12:30:00Z"
     },
     {
       "ids": [
