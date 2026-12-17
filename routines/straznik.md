@@ -35,3 +35,13 @@ Pomiary uruchamia przebieg „Ticker” (co 5 minut, łańcuch przebiegów po ok
 1. Wiek danych: `gh api "repos/wpiotrw/azureme-pulse/contents/status.json?ref=data" -H "Accept: application/vnd.github.raw" | python3 -c "import json,sys,datetime; d=json.load(sys.stdin); print(d['generated'])"`.
 2. Jeśli dane są starsze niż 30 minut: `gh api "repos/wpiotrw/azureme-pulse/actions/workflows/ticker.yml/runs?per_page=10" --jq '[.workflow_runs[]|select(.status!="completed")]|length'`.
 3. Wynik 0 oznacza przerwany łańcuch: `gh api -X POST repos/wpiotrw/azureme-pulse/actions/workflows/ticker.yml/dispatches -f ref=main`, po 2 minutach sprawdzić, czy powstał nowy przebieg „Probes”. Wynik większy od 0 przy starych danych: nie uruchamiać drugiego łańcucha, zgłosić właścicielowi.
+
+## Strona niezgodna z danymi (zgłoszenie albo utrudnienie niewidoczne)
+
+Reguły `strona-zgloszenie-niewidoczne` i `strona-utrudnienie-niewidoczne` oznaczają, że dane zawierają otwarte zgłoszenie Microsoft, którego użytkownik nie widzi na stronie. Postępowanie:
+
+1. Pobrać bieżące dane: `gh api "repos/wpiotrw/azureme-pulse/contents/status.json?ref=data" -H "Accept: application/vnd.github.raw" > /tmp/live.json`.
+2. Odtworzyć błąd lokalnie: `python3 dev/build.py`, potem `python3 -m http.server 8811 &` w katalogu repozytorium i `VERBOSE=1 LIVE=/tmp/live.json python3 dev/guard/site.py http://localhost:8811/index.html`. Wiersz „zgodność z danymi” podaje liczby: otwarte zgłoszenia, brakujące w tabeli, utrudnienia, brakujące ramki.
+3. Ustalić, którego zgłoszenia brakuje: porównać identyfikatory otwartych zgłoszeń z danych z komórkami `.sv-id` w `#rows-real` (zakładka „Stan usług”) oraz z treścią `#hl-att` („Przegląd”). Zgłoszenie usługi, której nie ma na liście usług tenanta, jest pomijane celowo.
+4. Poprawić wyświetlanie w `dev/src.html` (funkcje `renderRealTable`, ramka `hl-att`, `isAtt`, `issueSum`). Reguły, kiedy porada jest utrudnieniem, nie zmieniać: jest w sondzie (`isAttention` w `probes/health.mjs`) i wymaga decyzji właściciela.
+5. Dopisać przypadek do `dev/shots/v30.py` (dane, na których strona gubiła zgłoszenie, zapisać w `dev/tests/data/` bez identyfikatorów i adresów) i przejść całą procedurę z `CLAUDE.md`.
