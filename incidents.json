@@ -1,7 +1,27 @@
 {
   "schema": 1,
-  "updated": "2026-12-17T20:10:00Z",
+  "updated": "2026-12-17T22:10:00Z",
   "incidents": [
+    {
+      "ids": [
+        "TM1597452"
+      ],
+      "title": "Microsoft Teams: możliwe problemy z wymianą wiadomości błyskawicznych między użytkownikami Skype for Business a Microsoft Teams, stan „Obniżenie wydajności usługi”",
+      "title_en": "Microsoft Teams: Skype for Business users may be unable to instant message Microsoft Teams users, state “Service degradation”",
+      "start": "2026-12-17T20:36:32Z",
+      "duration": "trwa",
+      "duration_en": "ongoing",
+      "services": [
+        "Microsoft Teams"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie TM1597452, sklasyfikowane jako incydent (incident). Użytkownicy Skype for Business mogą nie móc wysyłać wiadomości błyskawicznych do użytkowników Microsoft Teams w środowisku lokalnym lub hybrydowym. Użytkownicy mogą widzieć komunikat „The action couldn't be completed. Please try again later.”. Microsoft ustalił, że niedawna zmiana naprawcza dla innego problemu pogorszyła przepływ ruchu żądań, i wdraża poprawkę. Ostatnia aktualizacja Microsoft: 17-12-2026 o 21:26 UTC. Następna aktualizacja: 17-12-2026 o 23:00 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report TM1597452, classified as an incident. Skype for Business users may be unable to send instant messages to Microsoft Teams users in an on-premises or hybrid set-up. Users may see the message “The action couldn't be completed. Please try again later.”. Microsoft determined that a recent remediation for a separate issue degraded the flow of request traffic, and is deploying a fix. Last Microsoft update: 17-12-2026 at 21:26 UTC. Next update: 17-12-2026 at 23:00 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów sondy Microsoft Teams na 19 w ostatnich 90 minutach do 17-12-2026 22:07 UTC). Sondy nie obejmują komunikacji między Skype for Business a Microsoft Teams.",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 19 for the Microsoft Teams probe in the last 90 minutes up to 17-12-2026 22:07 UTC). The probes do not cover communication between Skype for Business and Microsoft Teams."
+    },
     {
       "ids": [
         "TM1596958"
