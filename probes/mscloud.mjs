@@ -57,6 +57,9 @@ export function slimPost(text) {
     scope: clip(s['Scope of impact'], 300),
     nextRaw: clip(s['Next update by'], 80),
     next: parseNext(s['Next update by']),
+    // Optional parts shown in the issue view next to Microsoft's own section names; absent when the post has none.
+    ...(s['More info'] ? { more: clip(s['More info'], 700) } : {}),
+    ...((s['Root cause'] || s['Preliminary root cause']) ? { root: clip(s['Root cause'] || s['Preliminary root cause'], 600) } : {}),
   };
 }
 

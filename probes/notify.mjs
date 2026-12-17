@@ -158,8 +158,9 @@ export function metrics(st, now = Date.now()) {
   });
 }
 
-const COL = { ok: '#15803d', warn: '#b45309', crit: '#b91c1c', info: '#1d4ed8', mute: '#64748b' };
-const BG = { ok: '#ecfdf3', warn: '#fff7e6', crit: '#fef0f0', info: '#eef4ff' };
+const COL = { ok: '#15803d', warn: '#b45309', crit: '#b91c1c', info: '#1d4ed8', mute: '#64748b', att: '#6d28d9' };
+const BG = { ok: '#ecfdf3', warn: '#fff7e6', crit: '#fef0f0', info: '#eef4ff', att: '#f1ecfe' };
+const ATT_NAME = 'Utrudnienie w działaniu usługi';
 const HST = { serviceOperational: 'W dobrej kondycji', investigating: 'Badanie', restoringService: 'Przywracanie usługi', verifyingService: 'Weryfikacja przywrócenia usługi', serviceRestored: 'Usługa została przywrócona', postIncidentReviewPublished: 'Opublikowany raport po zdarzeniu', serviceDegradation: 'Obniżenie wydajności usługi', serviceInterruption: 'Przerwa w świadczeniu usługi', extendedRecovery: 'Przedłużone odzyskiwanie usługi', falsePositive: 'Fałszywy alarm (false positive)', investigationSuspended: 'Wstrzymano badanie problemu', resolved: 'Problem rozwiązany', mitigated: 'Skutki problemu ograniczone', resolvedExternal: 'Problem rozwiązany przez dostawcę zewnętrznego', mitigatedExternal: 'Skutki ograniczone przez dostawcę zewnętrznego', confirmed: 'Problem potwierdzony', reported: 'Problem zgłoszony' };
 const LINK = {
   portal: SITE,
@@ -221,6 +222,14 @@ export function mailEvents(prev, next, state = {}, now = Date.now(), cfg = {}) {
       const p = a.get(id);
       const inc = isIncident(i);
       if (!inc && p && isIncident(p) && !p.resolved && !i.resolved) { ev.push({ type: 'downgraded', sev: 'ok', issue: i, prev: p }); continue; }
+      // Utrudnienie w działaniu usługi (advisory flagged by the probe): one message when it appears, one when Microsoft closes it, none for updates in between.
+      if (!inc) {
+        const mk = state.att && typeof state.att === 'object' ? state.att : (state.att = {});
+        for (const k of Object.keys(mk)) if (nowMin - mk[k] > 43200) delete mk[k];
+        if (i.att && !i.resolved && mk[id] === undefined) { mk[id] = nowMin; ev.push({ type: 'new', sev: 'att', issue: i, att: true }); continue; }
+        if (mk[id] !== undefined && i.resolved) { delete mk[id]; ev.push({ type: 'closed', sev: 'ok', issue: i, att: true }); continue; }
+        if (mk[id] !== undefined) continue;
+      }
       if (!inc && !(cfg.advisories === true && !p && !i.resolved)) continue;
       if (!p) {
         if (i.resolved) continue;
@@ -228,7 +237,7 @@ export function mailEvents(prev, next, state = {}, now = Date.now(), cfg = {}) {
         ev.push(r ? { type: 'restored', sev: 'crit', issue: i, gone: r.gone, last: r.last } : { type: 'new', sev: inc ? 'crit' : 'warn', issue: i });
         continue;
       }
-      if (inc && !isIncident(p) && !i.resolved) { ev.push({ type: 'new', sev: 'crit', issue: i, prev: p, reclass: true }); continue; }
+      if (inc && !isIncident(p) && !i.resolved) { if (state.att) delete state.att[id]; ev.push({ type: 'new', sev: 'crit', issue: i, prev: p, reclass: true }); continue; }
       if (!p.resolved && i.resolved) { ev.push({ type: 'closed', sev: 'ok', issue: i }); continue; }
       if (i.resolved) continue;
       if (p.resolved) { ev.push({ type: 'new', sev: 'crit', issue: i, reopened: true }); continue; }
@@ -374,6 +383,13 @@ const sameText = (a, b) => String(a || '').replace(/\s+/g, ' ').trim() === Strin
 
 // Why a message is sent: one lead sentence and the list of things that differ from the previous reading.
 export function whyEvent(e) {
+  const out = whyBase(e);
+  if (e.att && e.issue) out.lead = e.type === 'closed'
+    ? 'Microsoft zamknął zgłoszenie, które portal wyróżniał jako utrudnienie w działaniu usługi.'
+    : 'Microsoft opublikował zgłoszenie o problemie z usługą i klasyfikuje je jako poradę (advisory). Portal wyróżnia je jako utrudnienie w działaniu usługi, ponieważ jest nowe albo często aktualizowane. Kolejna wiadomość o tym zgłoszeniu przyjdzie po jego zamknięciu.';
+  return out;
+}
+function whyBase(e) {
   const out = { lead: '', items: [] };
   const i = e.issue;
   if (i) {
@@ -494,7 +510,7 @@ const KIND = { new: 'Nowy incydent Microsoft', update: 'Aktualizacja Microsoft',
 
 function eventSubject(e) {
   if (e.issue) {
-    const what = e.type === 'new' ? (isIncident(e.issue) ? (e.reclass ? 'Porada Microsoft przeklasyfikowana na incydent' : e.reopened ? 'Incydent Microsoft otwarty ponownie' : 'Nowy incydent Microsoft') : 'Nowa porada Microsoft') : e.type === 'closed' ? (isFalse(e.issue) ? 'Incydent zamknięty jako fałszywy alarm' : 'Incydent zamknięty') : e.type === 'withdrawn' ? 'Incydent wycofany z Service health' : e.type === 'restored' ? 'Incydent przywrócony w Service health' : e.type === 'downgraded' ? 'Incydent przeklasyfikowany na poradę' : 'Aktualizacja Microsoft';
+    const what = e.att ? (e.type === 'closed' ? `${ATT_NAME}: zgłoszenie zamknięte` : ATT_NAME) : e.type === 'new' ? (isIncident(e.issue) ? (e.reclass ? 'Porada Microsoft przeklasyfikowana na incydent' : e.reopened ? 'Incydent Microsoft otwarty ponownie' : 'Nowy incydent Microsoft') : 'Nowa porada Microsoft') : e.type === 'closed' ? (isFalse(e.issue) ? 'Incydent zamknięty jako fałszywy alarm' : 'Incydent zamknięty') : e.type === 'withdrawn' ? 'Incydent wycofany z Service health' : e.type === 'restored' ? 'Incydent przywrócony w Service health' : e.type === 'downgraded' ? 'Incydent przeklasyfikowany na poradę' : 'Aktualizacja Microsoft';
     const area = isIncident(e.issue) ? geoText(e.issue.geo) : '';
     return `${what} ${e.issue.id}${area ? ` [${area}]` : ''}: ${cut(`${e.issue.service ? `${e.issue.service} – ` : ''}${e.issue.title}`, 90)}`;
   }
@@ -541,10 +557,12 @@ export function buildMail(st, events, daily, now = Date.now()) {
     return `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:5px solid ${COL[c]};border-radius:14px"><tr><td style="padding:14px 12px 12px 14px">`
       + (kind ? `<div style="font-size:12.5px;font-weight:700;color:${COL[c]};padding:0 4px 4px">${esc(kind)}</div>` : '')
       + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${no ? `<td width="40" valign="top" style="padding:0 0 0 4px"><div style="width:30px;height:30px;line-height:30px;border-radius:9px;text-align:center;font-size:15px;font-weight:700;background:${BG[c]};color:${COL[c]}">${no}</div></td>` : ''}<td valign="middle" style="font-size:16px;font-weight:700;color:#0f1b2d;line-height:1.35;padding:0 4px">${esc(i.title)}</td></tr></table>`
-      + `<div style="padding:7px 4px 6px">${chip(isIncident(i) ? 'Incydent' : 'Porada', isIncident(i) ? 'crit' : 'warn')} &nbsp;<a href="${esc(LINK.admin(i.id))}" style="font-size:14px;font-weight:700;color:#0b63ce">${esc(i.id)}</a>${i.service ? ` &nbsp;<span style="font-size:13px;color:#64748b">${esc(i.service)}</span>` : ''}</div>`
+      + `<div style="padding:7px 4px 6px">${isIncident(i) ? chip('Incydent', 'crit') : i.att && !i.resolved ? chip('Utrudnienie', 'att') : chip('Porada', 'warn')} &nbsp;<a href="${esc(LINK.admin(i.id))}" style="font-size:14px;font-weight:700;color:#0b63ce">${esc(i.id)}</a>${i.service ? ` &nbsp;<span style="font-size:13px;color:#64748b">${esc(i.service)}</span>` : ''}</div>`
       + areaBand(i, '2px 4px 8px')
       + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${cell('Stan według Microsoft', i.resolved ? 'Zamknięte' : hstWord(i.status), i.resolved ? hstWord(i.status) : '', stC)}${cell(i.resolved ? 'Czas trwania' : 'Trwa', dur, i.start ? `od ${both(i.start)}` : '', '')}</tr><tr>${cell(i.resolved ? 'Zamknięty przez Microsoft' : 'Ostatni wpis Microsoft', sinceTxt(upT), both(upT), '')}${i.resolved ? cell('Koniec wpływu na użytkowników', i.end ? both(i.end) : 'nie podano', '', '') : cell('Następna aktualizacja', Number.isNaN(nx) ? 'nie podano' : late ? 'termin minął' : `za ${span(Math.round((nx - now) / 60000))}`, Number.isNaN(nx) ? '' : both(i.next), late ? 'warn' : '')}</tr></table>`
       + `<div style="padding:0 4px">`
+      + (full && i.more ? box('Więcej informacji', '(More info)', points(cut(i.more, 700))) : '')
+      + (full && i.root ? box('Przyczyna źródłowa', '(Root cause)', points(cut(i.root, 600))) : '')
       + (full && i.impact ? box('Wpływ na użytkowników', '', points(cut(i.impact, 600))) : '')
       + (full && i.current ? box(i.resolved ? 'Komunikat końcowy Microsoft' : 'Bieżący stan', 'ostatni wpis Microsoft, w skrócie', points(cut(i.current, 900))) : '')
       + (full && i.scope ? box('Zakres', '', points(cut(i.scope, 500))) : '')
@@ -556,8 +574,8 @@ export function buildMail(st, events, daily, now = Date.now()) {
 
   let h = `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(subject)}</title></head><body style="margin:0;padding:0;background:#f1f4f9;${F};color:#1f2937">`;
   h += `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(`${headline}. Porady: ${S.advisories.length}. Sondy portalu: ${S.probesAll - S.probesDown} z ${S.probesAll} odpowiada.`)}</div>`;
-  h += `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f4f9"><tr><td align="center" style="padding:18px 10px"><table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;table-layout:fixed;background:#ffffff;border:1px solid #b4bfce;border-top:5px solid ${COL[worst]};border-radius:12px">`;
-  h += `<tr><td style="padding:20px 24px 4px"><div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:#0b63ce">AZUREME PULSE</div><div style="font-size:22px;font-weight:700;color:#0f1b2d;margin-top:4px;line-height:1.25">${esc(events.length ? (events[0].type === 'closed' && isFalse(events[0].issue) ? 'Incydent zamknięty przez Microsoft jako fałszywy alarm' : KIND[events[0].type]) : 'Raport dobowy')}</div><div style="font-size:13px;color:#64748b;margin-top:3px">${esc(both(nowIso))}</div></td></tr>`;
+  h += `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f4f9"><tr><td align="center" style="padding:18px 10px"><table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;table-layout:fixed;background:#ffffff;border:1px solid #b4bfce;border-top:5px solid ${COL[events.length && events[0].att && events[0].type === 'new' ? 'att' : worst]};border-radius:12px">`;
+  h += `<tr><td style="padding:20px 24px 4px"><div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:#0b63ce">AZUREME PULSE</div><div style="font-size:22px;font-weight:700;color:#0f1b2d;margin-top:4px;line-height:1.25">${esc(events.length ? (events[0].att ? (events[0].type === 'closed' ? `${ATT_NAME}: zgłoszenie zamknięte` : ATT_NAME) : events[0].type === 'closed' && isFalse(events[0].issue) ? 'Incydent zamknięty przez Microsoft jako fałszywy alarm' : KIND[events[0].type]) : 'Raport dobowy')}</div><div style="font-size:13px;color:#64748b;margin-top:3px">${esc(both(nowIso))}</div></td></tr>`;
   let evNo = 0;
   // The area named by Microsoft is key information: one framed band, large text, colour of the state. Shown for every incident.
   // Reach of an incident, one row per tenant: where the tenant is located and how the area named by Microsoft relates to it.
@@ -603,7 +621,8 @@ export function buildMail(st, events, daily, now = Date.now()) {
   const tenantsRead = (st.health || []).filter((x) => x.ok).length;
   const reach = (i) => { const n = (i.tenants || []).length; return !tenantsRead || !n ? '' : n >= tenantsRead ? `wykryto we wszystkich tenantach (${tenantsRead})` : `wykryto w ${n} z ${tenantsRead} tenantów`; };
   const nI = S.incidents.length; const nA = S.advisories.length;
-  const shVals = !S.healthRead ? [['brak odczytu', 'mute']] : [[nI ? `Incydenty: ${nI}${reach(S.incidents[0]) && nI === 1 ? `, ${reach(S.incidents[0])}` : ''}` : 'Incydenty: brak', nI ? 'crit' : 'ok'], [nA ? `Porady: ${nA}` : 'Porady: brak', nA ? 'warn' : 'ok']];
+  const nU = S.advisories.filter((i) => i.att).length;
+  const shVals = !S.healthRead ? [['brak odczytu', 'mute']] : [[nI ? `Incydenty: ${nI}${reach(S.incidents[0]) && nI === 1 ? `, ${reach(S.incidents[0])}` : ''}` : 'Incydenty: brak', nI ? 'crit' : 'ok'], ...(nU ? [[`Utrudnienia w działaniu usług: ${nU}`, 'att']] : []), [nA - nU ? `Porady: ${nA - nU}` : 'Porady: brak', nA - nU ? 'warn' : 'ok']];
   const shArea = [...new Set(S.incidents.flatMap((x) => (x.geo || []).map((g) => g.n)))];
   if (S.healthRead && shArea.length) shVals.splice(1, 0, [`Obszar: ${shArea.join('; ')}`, 'crit']);
   const pubRead = !!(st.public && st.public.ok);
@@ -641,7 +660,7 @@ export function buildMail(st, events, daily, now = Date.now()) {
     h += h2(events.length > 1 ? `Zgłoszenia, których dotyczy wiadomość (${events.length})` : 'Zgłoszenie, którego dotyczy wiadomość');
     for (const e of events.slice(0, 8)) {
       if (e.issue) {
-        const kind = e.type === 'new' ? (isIncident(e.issue) ? (e.reclass ? 'Porada przeklasyfikowana na incydent' : e.reopened ? 'Incydent otwarty ponownie' : 'Nowy incydent') : 'Nowa porada') : e.type === 'closed' ? (isFalse(e.issue) ? 'Incydent zamknięty jako fałszywy alarm' : 'Incydent zamknięty') : e.type === 'withdrawn' ? 'Incydent wycofany z Service health' : e.type === 'restored' ? 'Incydent przywrócony w Service health' : e.type === 'downgraded' ? 'Incydent przeklasyfikowany na poradę' : `Aktualizacja Microsoft${e.prevStatus ? `: ${hstWord(e.prevStatus)} → ${hstWord(e.issue.status)}` : ''}`;
+        const kind = e.att ? (e.type === 'closed' ? `${ATT_NAME}: zgłoszenie zamknięte przez Microsoft` : `${ATT_NAME} (ocena portalu; według Microsoft: porada)`) : e.type === 'new' ? (isIncident(e.issue) ? (e.reclass ? 'Porada przeklasyfikowana na incydent' : e.reopened ? 'Incydent otwarty ponownie' : 'Nowy incydent') : 'Nowa porada') : e.type === 'closed' ? (isFalse(e.issue) ? 'Incydent zamknięty jako fałszywy alarm' : 'Incydent zamknięty') : e.type === 'withdrawn' ? 'Incydent wycofany z Service health' : e.type === 'restored' ? 'Incydent przywrócony w Service health' : e.type === 'downgraded' ? 'Incydent przeklasyfikowany na poradę' : `Aktualizacja Microsoft${e.prevStatus ? `: ${hstWord(e.prevStatus)} → ${hstWord(e.issue.status)}` : ''}`;
         h += issueCard(e.issue, kind, e.sev, true, events.filter((x) => x.issue).length > 1 ? ++evNo : 0);
       } else if (e.azi) {
         const z = e.azi; const i = z.inc; const lab = z.kind === 'new' ? 'Nowy incydent Azure' : z.kind === 'update' ? 'Aktualizacja incydentu Azure' : 'Incydent Azure zdjęty ze strony stanu';

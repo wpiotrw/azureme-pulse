@@ -811,3 +811,28 @@ Tytuł w brzmieniu Microsoft|Title in Microsoft's wording
 Wykryto w tenantach|Detected in tenants
 Otwarte porady Microsoft (problemy o ograniczonym zasięgu)|Open Microsoft advisories (issues with limited impact)
 Pokaż w tabeli „Stan usług”|Show in the “Service state” table
+Utrudnienie w działaniu usługi|Service impairment
+Utrudnienie|Impairment
+Utrudnienia w działaniu usług|Service impairments
+utrudnienie|impairment
+utrudnienia|impairments
+utrudnień|impairments
+Z utrudnieniem|With an impairment
+ocena portalu|portal assessment
+Ocena portalu|Portal assessment
+Porada nowa albo często aktualizowana przez Microsoft.|An advisory that is new or frequently updated by Microsoft.
+Microsoft klasyfikuje te zgłoszenia jako porady. Portal wyróżnia je, ponieważ są nowe albo często aktualizowane.|Microsoft classifies these issues as advisories. The portal highlights them because they are new or frequently updated.
+Tytuł Microsoft|Microsoft title
+Według Microsoft|According to Microsoft
+porada (advisory), stan:|advisory, status:
+Szczegóły zgłoszenia|Issue details
+Więcej informacji|More info
+Zakres wpływu|Scope of impact
+Aktualizacje|Updates
+Identyfikator zgłoszenia|Issue ID
+Rodzaj zgłoszenia|Issue type
+Następna aktualizacja:|Next update:
+Incydent (incident, w polskim centrum administracyjnym: zdarzenie) oznacza problem krytyczny: usługa lub jej główna funkcja jest niedostępna. Porada (advisory) oznacza problem o ograniczonym zasięgu lub wpływie. Microsoft pokazuje w każdym tenancie tylko zgłoszenia, które go dotyczą, dlatego to samo zgłoszenie może być widoczne w jednym tenancie, a w drugim nie. Przy każdym zgłoszeniu portal podaje, w ilu tenantach jest ono widoczne.|An incident is a critical problem: a service or one of its main functions is unavailable. An advisory is a problem with limited scope or impact. Microsoft shows each tenant only the issues that affect it, so the same issue may be visible in one tenant and not in another. For every issue the portal states in how many tenants it is visible.
+Typ zgłoszenia Microsoft oznaczający problem o ograniczonym zasięgu lub wpływie.|Microsoft issue type meaning a problem with limited scope or impact.
+Utrudnienie w działaniu usługi to ocena portalu, a nie klasyfikacja Microsoft. Portal oznacza tak poradę, która zaczęła się w ostatnich dwóch dobach i ma wpis Microsoft z ostatniej doby, albo którą Microsoft zaktualizował co najmniej dwa razy w ciągu ostatniej doby.|A service impairment is the portal's assessment, not a Microsoft classification. The portal marks this way an advisory that started in the last two days and has a Microsoft update from the last day, or that Microsoft updated at least twice in the last day.
+Ocena portalu: porada Microsoft, która zaczęła się w ostatnich dwóch dobach i ma wpis Microsoft z ostatniej doby, albo którą Microsoft zaktualizował co najmniej dwa razy w ciągu ostatniej doby. Microsoft nadal klasyfikuje takie zgłoszenie jako poradę.|Portal assessment: a Microsoft advisory that started in the last two days and has a Microsoft update from the last day, or that Microsoft updated at least twice in the last day. Microsoft still classifies such an issue as an advisory.

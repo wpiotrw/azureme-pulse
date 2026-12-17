@@ -45,3 +45,25 @@ const later = clone(withGeo); for (const h of later.health) for (const x of h.is
 ev = N.mailEvents(withGeo, later, {}, T); y = N.whyEvent(ev[0]); assert.equal(y.items.find((x) => x[0] === 'Obszar wskazany przez Microsoft')[1], 'Ameryka Północna; Europa (poprzednio: Stany Zjednoczone – część północna)');
 if (process.env.MAIL_OUT) fs.writeFileSync(process.env.MAIL_OUT, html);
 console.log('GEO TESTS PASSED');
+
+// Utrudnienie w działaniu usługi: porada świeża albo często aktualizowana; części „More info” i „Root cause”; wcześniejsze wpisy.
+{
+  const NOW = Date.parse('2026-12-17T12:00:00Z');
+  const P = (t, html) => ({ createdDateTime: t, description: { content: html } });
+  const base = { id: 'IT1596419', title: 'T', service: 'Microsoft Intune', status: 'serviceDegradation', classification: 'advisory', isResolved: false };
+  const fresh = H.slimIssue({ ...base, startDateTime: '2026-12-17T00:35:00Z', posts: [
+    P('2026-12-17T01:00:00Z', 'Title: T<br><br>User impact: U.<br><br>More info: The impacted features include A and B.<br><br>Current status: First.<br><br>Scope of impact: S.<br><br>Root cause: The infrastructure is below thresholds.'),
+    P('2026-12-17T05:00:00Z', 'Title: T<br><br>User impact: U.<br><br>Current status: Second.'),
+    P('2026-12-17T08:22:00Z', 'Title: T<br><br>User impact: U.<br><br>Current status: Third.<br><br>Next update by: Thursday, December 17, 2026, at 1:30 PM UTC')] }, NOW);
+  const old = H.slimIssue({ ...base, id: 'MP1', startDateTime: '2026-11-01T00:00:00Z', posts: [P('2026-12-10T08:00:00Z', 'Current status: A.'), P('2026-12-16T13:00:00Z', 'Current status: B.')] }, NOW);
+  const busy = H.slimIssue({ ...base, id: 'MP2', startDateTime: '2026-11-01T00:00:00Z', posts: [P('2026-12-16T14:00:00Z', 'Current status: A.'), P('2026-12-17T09:00:00Z', 'Current status: B.')] }, NOW);
+  const inc = H.slimIssue({ ...base, id: 'MO1', classification: 'incident', startDateTime: '2026-12-17T00:35:00Z', posts: [P('2026-12-17T01:00:00Z', 'Current status: A.'), P('2026-12-17T02:00:00Z', 'Current status: B.')] }, NOW);
+  const done = H.slimIssue({ ...base, id: 'MP3', isResolved: true, startDateTime: '2026-12-17T00:35:00Z', posts: [P('2026-12-17T01:00:00Z', 'Current status: A.')] }, NOW);
+  const stale = H.slimIssue({ ...base, id: 'MO2', startDateTime: '2026-12-15T19:00:00Z', posts: [P('2026-12-15T20:00:00Z', 'Current status: A.')] }, NOW);
+  const ok = fresh.att === true && fresh.more === 'The impacted features include A and B.' && fresh.root === 'The infrastructure is below thresholds.' && fresh.current === 'Third.'
+    && Array.isArray(fresh.hist) && fresh.hist.length === 2 && fresh.hist[0].s === 'Second.' && fresh.hist[1].s === 'First.'
+    && stale.att === undefined && old.att === undefined && old.hist === undefined && busy.att === true && inc.att === undefined && inc.hist.length === 1 && done.att === undefined && done.hist === undefined;
+  console.log('utrudnienie:', JSON.stringify({ att: fresh.att, more: fresh.more, root: fresh.root, hist: (fresh.hist || []).map((x) => x.s), old: old.att, busy: busy.att, inc: inc.att, done: done.att }));
+  if (!ok) { console.log('ATTENTION TEST FAILED'); process.exit(1); }
+}
+console.log('GEO TESTS PASSED');

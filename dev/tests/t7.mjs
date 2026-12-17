@@ -51,4 +51,24 @@ let res = await H.runChecks({}, tok, async () => { calls++; return R(429); }); c
 assert.ok(tc.length && tc.every((c) => c.state === 'throttled'), 'still 429 -> throttled'); assert.equal(calls, tc.length * 2, 'one retry each');
 const seen = {}; res = await H.runChecks({}, tok, async (u) => { seen[u] = (seen[u] || 0) + 1; return R(seen[u] === 1 ? 429 : 200); }); assert.ok(res.filter((c) => c.state !== 'noperm' && c.state !== 'noconfig').every((c) => c.state === 'ok'), '429 then 200 -> ok');
 const th = clone(base); th.health[0].checks.find((c) => c.id === 'teams').state = 'throttled'; assert.equal(N.diffEvents(base, th).length, 0, 'throttled is not an event');
+// Utrudnienie w działaniu usługi: porada z polem att – jedna wiadomość na początku, jedna po zamknięciu, bez wiadomości o aktualizacjach.
+{
+  const L = JSON.parse(readFileSync(new URL('./data/live35.json', import.meta.url), 'utf8')); const TL = Date.parse(L.generated);
+  const before = clone(L); for (const h of before.health) h.issues = h.issues.filter((i) => i.id !== 'IT1596419');
+  const st = {}; let e = N.mailEvents(before, L, st, TL);
+  assert.deepEqual(e.map((x) => `${x.type}:${x.issue.id}:${x.att ? 'att' : ''}`), ['new:IT1596419:att'], 'att advisory -> one new event; plain advisories stay silent');
+  const m = N.buildMail(L, e, null, TL);
+  assert.ok(m.subject.includes('Utrudnienie w działaniu usługi IT1596419') && !m.subject.includes('porada'), `subject: ${m.subject}`);
+  assert.ok(m.html.includes('Utrudnienie w działaniu usługi') && m.html.includes('klasyfikuje je jako poradę (advisory)') && m.html.includes('Więcej informacji') && m.html.includes('Endpoint Privilege Management') && m.html.includes('Przyczyna źródłowa') && m.html.includes('>Utrudnienie<'), 'att mail body');
+  writeFileSync(process.env.MAIL_OUT_ATT || '/tmp/mail_att.html', m.html);
+  assert.deepEqual(N.mailEvents(before, L, st, TL + 300000), [], 'second run: no repeat');
+  const upd = clone(L); for (const h of upd.health) for (const i of h.issues) if (i.id === 'IT1596419') { i.updateAt = '2026-12-17T13:35:00Z'; i.current = 'New text.'; }
+  assert.deepEqual(N.mailEvents(L, upd, st, TL + 600000), [], 'Microsoft update of an att advisory: no mail');
+  const cls = clone(upd); for (const h of cls.health) for (const i of h.issues) if (i.id === 'IT1596419') { i.resolved = true; delete i.att; i.status = 'serviceRestored'; }
+  e = N.mailEvents(upd, cls, st, TL + 900000);
+  assert.deepEqual(e.map((x) => `${x.type}:${x.issue.id}:${x.att ? 'att' : ''}`), ['closed:IT1596419:att'], 'closed att advisory -> one closing event');
+  const mc = N.buildMail(cls, e, null, TL + 900000); assert.ok(mc.subject.includes('Utrudnienie w działaniu usługi: zgłoszenie zamknięte IT1596419'), `closing subject: ${mc.subject}`);
+  assert.deepEqual(N.mailEvents(upd, cls, st, TL + 1200000), [], 'closing is reported once');
+  const G = await import('../../probes/guard.mjs'); assert.deepEqual(G.lintMail(m, 1), [], 'guard accepts the att mail');
+}
 console.log('ALL MAIL TESTS PASSED');

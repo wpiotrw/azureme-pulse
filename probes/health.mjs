@@ -118,7 +118,24 @@ export function publicLabel(tenant) {
   return `${tenant.label} (${String(tenant.tenantId || '').slice(0, 4)}…)`;
 }
 
-export function slimIssue(i) {
+// An advisory that deserves attention ("Utrudnienie w działaniu usługi" in the portal): Microsoft keeps the type
+// "advisory", yet the issue is fresh or Microsoft updates it often. This is the portal's assessment, not Microsoft's.
+export const ATT_FRESH_H = 48;
+export const ATT_POSTS_H = 24;
+export const ATT_POSTS_N = 2;
+export function isAttention(i, now = Date.now()) {
+  if (!i || i.isResolved || String(i.classification || '').toLowerCase() !== 'advisory') return false;
+  const st = Date.parse(i.startDateTime || '');
+  const recent = (Array.isArray(i.posts) ? i.posts : []).filter((p) => { const t = Date.parse(p.createdDateTime || ''); return !Number.isNaN(t) && now - t <= ATT_POSTS_H * 3600000; });
+  // Fresh: started within two days and Microsoft wrote about it within the last day (a new advisory left without updates drops out after a day).
+  if (!Number.isNaN(st) && now - st <= ATT_FRESH_H * 3600000 && recent.length >= 1) return true;
+  return recent.length >= ATT_POSTS_N;
+}
+
+const HIST_N = 3;
+const HIST_LEN = 420;
+
+export function slimIssue(i, now = Date.now()) {
   const o = {
     id: i.id,
     title: String(i.title || '').slice(0, 300),
@@ -135,6 +152,10 @@ export function slimIssue(i) {
   // Geographic area named by Microsoft (scope section, otherwise the title). Absent when Microsoft names no area.
   const geo = geoScope(o.scope, o.title);
   if (geo.length) o.geo = geo;
+  if (isAttention(i, now)) o.att = true;
+  // Earlier Microsoft updates (before the latest one), newest first, for open incidents and attention advisories only.
+  const open = !o.resolved && (String(o.classification || '').toLowerCase() === 'incident' || o.att);
+  if (open && Array.isArray(o.log) && o.log.length > 1) o.hist = o.log.slice(0, -1).slice(-HIST_N).reverse().map((x) => ({ t: x.t, s: x.s.length > HIST_LEN ? `${x.s.slice(0, HIST_LEN - 1).trimEnd()}…` : x.s }));
   return o;
 }
 
@@ -152,6 +173,8 @@ export function latestPost(i) {
   const slim = slimPost(text);
   // Later updates often drop the "Scope of impact" section; the newest post that has it still describes the scope.
   if (!slim.scope) for (const p of posts.slice(1)) { const sc = slimPost(htmlToText(p.description?.content, 8000)).scope; if (sc) { slim.scope = sc; break; } }
+  // "More info" and "Root cause" also appear only in some posts; the newest post that has the part is used.
+  for (const k of ['more', 'root']) if (!slim[k]) for (const p of posts.slice(1)) { const v = slimPost(htmlToText(p.description?.content, 8000))[k]; if (v) { slim[k] = v; break; } }
   return { ...slim, updateAt: posts[0].createdDateTime || null, posts: posts.length, affected: postServices(html), refs: postRefs(all, i.id), log };
 }
 
@@ -240,7 +263,7 @@ async function readTenant(tenant, assertion, prev = null) {
     out.issues = issues
       .sort((a, b) => String(b.lastModifiedDateTime).localeCompare(String(a.lastModifiedDateTime)))
       .slice(0, MAX_ISSUES)
-      .map(slimIssue);
+      .map((i) => slimIssue(i));
     out.ok = true;
     // Message Center is supplementary: its failure must not invalidate the Service Health reading.
     try { const mc = await loadMessages(token); out.messages = mc.list; out.messagesState = mc.state; } catch { out.messagesState = 'fail'; }

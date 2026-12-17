@@ -4,7 +4,7 @@ Użycie: python3 dev/guard/site.py [adres]   (domyślnie https://pulse.azureme.p
 Zmienna LIVE wskazuje plik danych podstawiany zamiast danych z sieci (test lokalny).
 Wynik: wiersze „id<TAB>poziom<TAB>opis”; brak wierszy oznacza brak uwag. Opis zawiera tylko nazwę widoku i liczby.
 """
-import os, re, sys
+import json, os, re, sys
 from playwright.sync_api import sync_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "https://pulse.azureme.pl/"
@@ -31,8 +31,18 @@ with sync_playwright() as p:
         pg.on("console", lambda m: cons.append(m.text) if m.type == "error" else None)
         # Adres zasobu z odpowiedzią 404 trafia tylko do dziennika kontroli (ścieżka bez parametrów).
         pg.on("response", lambda r: sys.stderr.write("404: %s\n" % r.url.split("?")[0][:160]) if r.status == 404 and os.environ.get("VERBOSE") else None)
+        got = {}
+        def keep(r, got=got):
+            # Dane, które strona sama pobrała: potrzebne do porównania strony z danymi.
+            if "status.json" in r.url and r.status == 200 and "t" not in got:
+                try:
+                    got["t"] = r.text()
+                except Exception:
+                    pass
+        pg.on("response", keep)
         if LIVE:
             body = open(LIVE, encoding="utf-8").read()
+            got["t"] = body
             pg.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(status=200, content_type="text/plain", body=body if "status.json" in r.request.url else '{"schema":1,"cases":[]}', headers={"access-control-allow-origin": "*"}))
         pg.add_init_script("try{localStorage.setItem('pulse-lang','%s')}catch(e){};window.__csp=0;document.addEventListener('securitypolicyviolation',function(){window.__csp++});window.__f=0;(function l(){window.__f++;requestAnimationFrame(l)})();" % lang)
         try:
@@ -65,6 +75,39 @@ with sync_playwright() as p:
             n = len(LEAK.findall(t))
             if n:
                 add("strona-slownik", "warn", "widok „%s” (%s) pokazuje surowy wpis słownika tłumaczeń: %d" % (name, lang, n))
+        # Zgodność strony z danymi: każde otwarte zgłoszenie Microsoft z danych musi być widoczne w tabeli „Stan usług”,
+        # a każde utrudnienie w działaniu usługi (najwyżej 3) w ramce na „Przeglądzie”. Chroni przed sytuacją, w której
+        # portal ma zgłoszenie w danych, a użytkownik go nie widzi.
+        if lang == "pl":
+            pg.evaluate("location.hash='#/uslugi'")
+            pg.wait_for_timeout(700)
+            c = None
+            try:
+                d = json.loads(got.get("t") or "null")
+                H = [h for h in (d or {}).get("health", []) if h and h.get("ok")]
+                svc = {x.get("name") for h in H for x in h.get("services", [])}
+                opened, att = set(), []
+                for h in H:
+                    for i in h.get("issues", []):
+                        if i.get("resolved") or i.get("service") not in svc:
+                            continue
+                        opened.add(i["id"])
+                        if i.get("att") and str(i.get("classification", "")).lower() != "incident" and i["id"] not in att:
+                            att.append(i["id"])
+                if H:
+                    shown = set(pg.evaluate("Array.from(document.querySelectorAll('#rows-real .sv-id')).map(e=>e.textContent.trim())"))
+                    pg.evaluate("location.hash='#/'")
+                    pg.wait_for_timeout(700)
+                    fr = pg.evaluate("(document.getElementById('hl-att')||{}).textContent||''")
+                    c = {"open": len(opened), "miss": len([x for x in opened if x not in shown]), "att": len(att), "attMiss": len([x for x in att if x not in fr]) if len(att) <= 3 else 0}
+            except Exception as e:
+                sys.stderr.write("zgodność z danymi: nie udało się porównać (%s)\n" % type(e).__name__)
+            if os.environ.get("VERBOSE"):
+                sys.stderr.write("zgodność z danymi: %s\n" % c)
+            if c and c["miss"]:
+                add("strona-zgloszenie-niewidoczne", "crit", "w tabeli „Stan usług” brakuje otwartych zgłoszeń Microsoft z danych: %d z %d" % (c["miss"], c["open"]))
+            if c and c["attMiss"]:
+                add("strona-utrudnienie-niewidoczne", "crit", "na „Przeglądzie” brakuje ramki utrudnienia w działaniu usługi: %d z %d" % (c["attMiss"], min(c["att"], 3)))
         if errs:
             add("strona-blad-skryptu", "crit", "błędy skryptu na stronie (%s): %d" % (lang, len(errs)))
         if len(cons) > 0:
