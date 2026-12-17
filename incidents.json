@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-17T16:10:00Z",
+  "updated": "2026-12-17T18:10:00Z",
   "incidents": [
     {
       "ids": [
@@ -29,20 +29,20 @@
       ],
       "title": "Microsoft 365 suite: brak możliwości logowania do wielu aplikacji Microsoft 365 w Europie, stan „Usługa została przywrócona”",
       "title_en": "Microsoft 365 suite: unable to sign in to multiple Microsoft 365 applications in Europe, state “Service restored”",
-      "start": "2026-12-17T08:18:50Z",
-      "duration": "3 godziny 59 minut (17-12-2026 08:18 UTC do 17-12-2026 12:18 UTC)",
-      "duration_en": "3 hours 59 minutes (17-12-2026 08:18 UTC to 17-12-2026 12:18 UTC)",
+      "start": "2026-12-17T07:02:00Z",
+      "duration": "1 godzina 28 minut (17-12-2026 07:02 UTC do 17-12-2026 08:30 UTC)",
+      "duration_en": "1 hour 28 minutes (17-12-2026 07:02 UTC to 17-12-2026 08:30 UTC)",
       "services": [
         "Microsoft 365 suite"
       ],
-      "summary": "Microsoft prowadził zgłoszenie MO1596765, sklasyfikowane jako incydent (incident). Część użytkowników w Europie mogła nie móc zalogować się do wielu aplikacji Microsoft 365 ani uzyskać dostępu z powodu błędów HTTP 503; możliwe były też trudności z dostępem do Microsoft Teams i OneDrive. Microsoft ukończył dodatkowe czynności i po okresie monitorowania uznał, że funkcjonalność usługi jest w pełni przywrócona. Zgłoszenie ma stan „Usługa została przywrócona”, koniec 17-12-2026 o 12:18 UTC. Dotknięte regiony według Microsoft: Wielka Brytania, Niemcy, Holandia, Francja, Polska. Przyczyna: Microsoft kontynuuje analizę i poda ją w raporcie po zdarzeniu. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft handled report MO1596765, classified as an incident. Some users in Europe may have been unable to sign in to multiple Microsoft 365 applications or access them because of HTTP 503 errors; difficulties accessing Microsoft Teams and OneDrive were also possible. Microsoft completed additional workstreams and, after a period of monitoring, determined that service functionality is fully restored. The report has the state “Service restored”, end 17-12-2026 at 12:18 UTC. Regions affected according to Microsoft: United Kingdom, Germany, Netherlands, France, Poland. Cause: Microsoft is continuing its analysis and will provide it in the post-incident report. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadził zgłoszenie MO1596765, sklasyfikowane jako incydent (incident). Część użytkowników w Europie mogła nie móc zalogować się do wielu aplikacji Microsoft 365 ani uzyskać dostępu z powodu błędów HTTP 503; możliwe były też trudności z dostępem do Microsoft Teams i OneDrive. Microsoft ukończył dodatkowe czynności i po okresie monitorowania uznał, że funkcjonalność usługi jest w pełni przywrócona. Zgłoszenie ma stan „Usługa została przywrócona”, początek 17-12-2026 o 07:02 UTC, koniec 17-12-2026 o 08:30 UTC. Dotknięte regiony według Microsoft: Wielka Brytania, Niemcy, Holandia, Francja, Polska. Przyczyna: Microsoft kontynuuje analizę i poda ją w raporcie po zdarzeniu. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft handled report MO1596765, classified as an incident. Some users in Europe may have been unable to sign in to multiple Microsoft 365 applications or access them because of HTTP 503 errors; difficulties accessing Microsoft Teams and OneDrive were also possible. Microsoft completed additional workstreams and, after a period of monitoring, determined that service functionality is fully restored. The report has the state “Service restored”, start 17-12-2026 at 07:02 UTC, end 17-12-2026 at 08:30 UTC. Regions affected according to Microsoft: United Kingdom, Germany, Netherlands, France, Poland. Cause: Microsoft is continuing its analysis and will provide it in the post-incident report. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
-      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów sond Microsoft Entra, Microsoft Teams i Microsoft 365 w oknie incydentu 17-12-2026 08:18 UTC do 12:18 UTC; 1 nieudany pomiar na 49 dla sondy Microsoft Intune i 1 na 49 dla sondy Azure, pojedyncze, bez związku z incydentem). Sondy nie obejmują użytkowników w całej Europie.",
-      "own_probes_en": "Own measurements showed no deviations (0 failed measurements of the Microsoft Entra, Microsoft Teams and Microsoft 365 probes in the incident window 17-12-2026 08:18 UTC to 12:18 UTC; 1 failed measurement out of 49 for the Microsoft Intune probe and 1 out of 49 for the Azure probe, isolated and unrelated to the incident). The probes do not cover users across Europe.",
-      "end": "2026-12-17T12:18:00Z"
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów na 18 dla sond Microsoft Entra, Microsoft Teams, Microsoft 365 i pozostałych w oknie incydentu 17-12-2026 07:02 UTC do 08:30 UTC). Sondy nie obejmują użytkowników w całej Europie.",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 18 for the Microsoft Entra, Microsoft Teams, Microsoft 365 and other probes in the incident window 17-12-2026 07:02 UTC to 08:30 UTC). The probes do not cover users across Europe.",
+      "end": "2026-12-17T08:30:00Z"
     },
     {
       "ids": [
