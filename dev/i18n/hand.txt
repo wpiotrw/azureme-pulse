@@ -804,3 +804,10 @@ Strona stanu Azure|Azure status page
 Historia incydentów Azure|Azure incident history
 Incydent Azure|Azure incident
 Incydent Azure, aktualizacja Microsoft|Azure incident, Microsoft update
+Z poradą Microsoft|With a Microsoft advisory
+Bez problemów i porad|No issues or advisories
+Porada Microsoft|Microsoft advisory
+Tytuł w brzmieniu Microsoft|Title in Microsoft's wording
+Wykryto w tenantach|Detected in tenants
+Otwarte porady Microsoft (usługi pozostają dostępne)|Open Microsoft advisories (services remain available)
+Pokaż w tabeli „Stan usług”|Show in the “Service state” table
