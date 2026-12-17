@@ -1,7 +1,27 @@
 {
   "schema": 1,
-  "updated": "2026-12-16T17:10:00Z",
+  "updated": "2026-12-17T01:10:00Z",
   "incidents": [
+    {
+      "ids": [
+        "IT1596419"
+      ],
+      "title": "Microsoft Intune: brak dostępu do wielu funkcji, stan „Obniżenie wydajności usługi”",
+      "title_en": "Microsoft Intune: unable to access multiple features, state “Service degradation”",
+      "start": "2026-12-17T00:35:22Z",
+      "duration": "trwa",
+      "duration_en": "ongoing",
+      "services": [
+        "Microsoft Intune"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie IT1596419, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie mieć dostępu do wielu funkcji Microsoft Intune. Microsoft analizuje dzienniki i telemetrię po stronie usługi, aby lepiej zrozumieć problem i wskazać sposób usunięcia. Następna aktualizacja: 17-12-2026 o 07:30 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report IT1596419, classified as an advisory. Users may not have access to multiple features in Microsoft Intune. Microsoft is reviewing service-side logs and telemetry to better understand the problem and determine how to remediate it. Next update: 17-12-2026 at 07:30 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów sond Microsoft Intune w 18 w ostatnich 90 minutach do 17-12-2026 01:05 UTC). Sondy nie obejmują wszystkich funkcji usługi.",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 18 for the Microsoft Intune probes in the last 90 minutes up to 17-12-2026 01:05 UTC). The probes do not cover all service features."
+    },
     {
       "ids": [
         "CW1591177"
@@ -104,13 +124,13 @@
       "services": [
         "Microsoft 365 suite"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie MO1588495, sklasyfikowane jako incydent (incident). Zgłoszenie MO1591178 Microsoft zamknął 14-12-2026 o 08:15 UTC jako duplikat MO1588495. Użytkownicy systemu Windows mogą być pytani o logowanie po każdym ponownym uruchomieniu aplikacji Microsoft Office; po zalogowaniu aplikacje działają prawidłowo. Przyczyną jest błąd w kodzie wprowadzony niedawną aktualizacją po stronie usługi. Microsoft zweryfikował poprawkę wewnętrznie i wdraża ją; większość dotkniętych wersji ma wdrożenie prawie ukończone, a ostatnia wersja jest na poziomie około 55 procent. Microsoft wstrzymał tę wersję na obecnym poziomie i monitoruje wewnętrzne wskaźniki; przy braku problemów wdrożenie będzie kontynuowane do końca. Administratorzy urządzeń zarządzanych mogą wdrożyć odpowiednią wersję ręcznie. Następna aktualizacja: 17-12-2026 o 02:00 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report MO1588495, classified as an incident. Microsoft closed report MO1591178 on 14-12-2026 at 08:15 UTC as a duplicate of MO1588495. Windows users may be asked to sign in after every restart of Microsoft Office apps; after signing in, the apps work as expected. The cause is a code error introduced by a recent service-side update. Microsoft validated the fix internally and is releasing it; for most affected versions the release is nearly finished, and the last version is at about 55 percent. Microsoft is holding that version at its current level and monitoring internal metrics; if no problems appear, the release will continue to completion. Administrators of managed devices can deploy the corresponding version manually. Next update: 17-12-2026 at 02:00 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie MO1588495, sklasyfikowane jako incydent (incident). Zgłoszenie MO1591178 Microsoft zamknął 14-12-2026 o 08:15 UTC jako duplikat MO1588495. Użytkownicy systemu Windows mogą być pytani o logowanie po każdym ponownym uruchomieniu aplikacji Microsoft Office; po zalogowaniu aplikacje działają prawidłowo. Przyczyną jest błąd w kodzie wprowadzony niedawną aktualizacją po stronie usługi. Microsoft ukończył wdrażanie poprawki i monitoruje wskaźniki usługi, aby potwierdzić usunięcie skutków. Wiele urządzeń zaktualizuje się automatycznie, a część klientów musi zaktualizować urządzenia ręcznie, zgodnie z sekcją „More info”. Następna aktualizacja: 18-12-2026 o 02:00 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report MO1588495, classified as an incident. Microsoft closed report MO1591178 on 14-12-2026 at 08:15 UTC as a duplicate of MO1588495. Windows users may be asked to sign in after every restart of Microsoft Office apps; after signing in, the apps work as expected. The cause is a code error introduced by a recent service-side update. Microsoft completed the fix rollout and is monitoring service telemetry to confirm that the impact is remediated. Many devices will update automatically, and some customers must update devices manually, as described in the “More info” section. Next update: 18-12-2026 at 02:00 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
-      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów usług Microsoft Entra i Microsoft Graph w ostatnich 90 minutach do 16-12-2026 02:07 UTC).",
-      "own_probes_en": "Own measurements showed no deviations (0 failed measurements of the Microsoft Entra and Microsoft Graph services in the last 90 minutes up to 16-12-2026 02:07 UTC)."
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów usług Microsoft Entra i Microsoft Graph w ostatnich 90 minutach do 17-12-2026 01:05 UTC).",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements of the Microsoft Entra and Microsoft Graph services in the last 90 minutes up to 17-12-2026 01:05 UTC)."
     },
     {
       "ids": [
