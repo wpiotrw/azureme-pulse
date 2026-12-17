@@ -1,7 +1,27 @@
 {
   "schema": 1,
-  "updated": "2026-12-17T07:10:00Z",
+  "updated": "2026-12-17T09:10:00Z",
   "incidents": [
+    {
+      "ids": [
+        "MO1596765"
+      ],
+      "title": "Microsoft 365 suite: brak możliwości logowania do wielu aplikacji Microsoft 365 w Europie, stan „Obniżenie wydajności usługi”",
+      "title_en": "Microsoft 365 suite: unable to sign in to multiple Microsoft 365 applications in Europe, state “Service degradation”",
+      "start": "2026-12-17T08:18:50Z",
+      "duration": "trwa",
+      "duration_en": "ongoing",
+      "services": [
+        "Microsoft 365 suite"
+      ],
+      "summary": "Microsoft prowadzi zgłoszenie MO1596765, sklasyfikowane jako incydent (incident). Część użytkowników w Europie może nie móc zalogować się do wielu aplikacji Microsoft 365. Microsoft analizuje telemetrię usługi, aby ustalić przyczynę, i wdraża działania ograniczające skutki. Następna aktualizacja: 17-12-2026 o 11:00 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report MO1596765, classified as an incident. Some users in Europe may be unable to sign in to multiple Microsoft 365 applications. Microsoft is analyzing service telemetry to determine the cause and is implementing mitigation actions. Next update: 17-12-2026 at 11:00 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "sources": [
+        "https://pulse.azureme.pl/#pomiary"
+      ],
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów sond Microsoft Entra i Microsoft 365 w 18 w ostatnich 90 minutach do 17-12-2026 09:05 UTC). Sondy nie obejmują użytkowników w całej Europie.",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 18 for the Microsoft Entra and Microsoft 365 probes in the last 90 minutes up to 17-12-2026 09:05 UTC). The probes do not cover users across Europe."
+    },
     {
       "ids": [
         "IT1596419"
@@ -14,13 +34,13 @@
       "services": [
         "Microsoft Intune"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie IT1596419, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie mieć dostępu do wielu funkcji Microsoft Intune. Według telemetrii infrastruktura odpowiedzialna za dostęp do tych funkcji działa poniżej oczekiwanych progów. Microsoft wdraża zmianę konfiguracji w dotkniętym środowisku, a następnie sprawdzi jej skuteczność. Następna aktualizacja: 17-12-2026 o 10:00 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report IT1596419, classified as an advisory. Users may not have access to multiple features in Microsoft Intune. According to telemetry, the infrastructure responsible for access to these features is performing below expected thresholds. Microsoft is applying a configuration change in the affected environment and will then verify its effectiveness. Next update: 17-12-2026 at 10:00 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie IT1596419, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie mieć dostępu do wielu funkcji Microsoft Intune. Microsoft wdraża zmianę konfiguracji w całym dotkniętym środowisku, a po zakończeniu sprawdzi jej skuteczność. Następna aktualizacja: 17-12-2026 o 13:30 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report IT1596419, classified as an advisory. Users may not have access to multiple features in Microsoft Intune. Microsoft is applying a configuration change throughout the affected environment and will verify its effectiveness once complete. Next update: 17-12-2026 at 13:30 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
-      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów sond Microsoft Intune w 18 w ostatnich 90 minutach do 17-12-2026 07:05 UTC). Sondy nie obejmują wszystkich funkcji usługi.",
-      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 18 for the Microsoft Intune probes in the last 90 minutes up to 17-12-2026 07:05 UTC). The probes do not cover all service features."
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów sond Microsoft Intune w 18 w ostatnich 90 minutach do 17-12-2026 09:05 UTC). Sondy nie obejmują wszystkich funkcji usługi.",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 18 for the Microsoft Intune probes in the last 90 minutes up to 17-12-2026 09:05 UTC). The probes do not cover all service features."
     },
     {
       "ids": [
