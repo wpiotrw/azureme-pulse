@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-17T09:10:00Z",
+  "updated": "2026-12-17T10:10:00Z",
   "incidents": [
     {
       "ids": [
@@ -14,13 +14,13 @@
       "services": [
         "Microsoft 365 suite"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie MO1596765, sklasyfikowane jako incydent (incident). Część użytkowników w Europie może nie móc zalogować się do wielu aplikacji Microsoft 365. Microsoft analizuje telemetrię usługi, aby ustalić przyczynę, i wdraża działania ograniczające skutki. Następna aktualizacja: 17-12-2026 o 11:00 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report MO1596765, classified as an incident. Some users in Europe may be unable to sign in to multiple Microsoft 365 applications. Microsoft is analyzing service telemetry to determine the cause and is implementing mitigation actions. Next update: 17-12-2026 at 11:00 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie MO1596765, sklasyfikowane jako incydent (incident). Część użytkowników w Europie mogła nie móc zalogować się do wielu aplikacji Microsoft 365 ani uzyskać dostępu z powodu błędów HTTP 503. Według aktualizacji z 17-12-2026 o 10:00 UTC mechanizmy automatycznego ponawiania działają prawidłowo, co może znacząco zmniejszać skutki, a wcześniej dotknięci użytkownicy mogą już nie napotykać problemów. Microsoft kontynuuje analizę telemetrii, aby ustalić przyczynę i potwierdzić pełne przywrócenie usługi. Następna aktualizacja: nie podano w źródłach. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report MO1596765, classified as an incident. Some users in Europe may have been unable to sign in to multiple Microsoft 365 applications or access them because of HTTP 503 errors. According to the update of 17-12-2026 at 10:00 UTC, auto-retry mechanisms are fully operational, which may significantly reduce the impact, and previously affected users may no longer encounter problems. Microsoft is continuing telemetry analysis to determine the cause and confirm full service restoration. Next update: not stated in the sources. End time: not stated in the sources. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
-      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów sond Microsoft Entra i Microsoft 365 w 18 w ostatnich 90 minutach do 17-12-2026 09:05 UTC). Sondy nie obejmują użytkowników w całej Europie.",
-      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 18 for the Microsoft Entra and Microsoft 365 probes in the last 90 minutes up to 17-12-2026 09:05 UTC). The probes do not cover users across Europe."
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów sond Microsoft Entra i Microsoft 365 w 18 w ostatnich 90 minutach do 17-12-2026 10:05 UTC). Sondy nie obejmują użytkowników w całej Europie.",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 18 for the Microsoft Entra and Microsoft 365 probes in the last 90 minutes up to 17-12-2026 10:05 UTC). The probes do not cover users across Europe."
     },
     {
       "ids": [
