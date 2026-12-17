@@ -46,7 +46,7 @@ try:
     pg.screenshot(path=OUT+"/V30_przeglad.png"); pg.evaluate("document.getElementById('hl-adv-a').click()"); pg.wait_for_timeout(900); r3=pg.evaluate(JS)
     need(any(x['vis'] for x in r3['rows']) and all(x['vis']==x['adv'] for x in r3['rows']),'Przegląd: odnośnik porad nie otwiera tabeli z filtrem porad'); pg.close()
     pg=mk({"width":390,"height":844},hash='',**PH); h=pg.evaluate(JH); need(h['over']<=0 and h['ar']<=390 and h['rv'] and h['av'],'telefon: ramki pod nagłówkiem wychodzą poza ekran albo są ukryte'); pg.screenshot(path=OUT+"/V30_przeglad_tel.png"); pg.close()
-    pg=mk({"width":390,"height":844},hash='',lang='en',**PH); h=pg.evaluate(JH); print('en przegląd',h['rt'],'|',h['at']); need('Open Microsoft advisories' in h['at'] and 'Detected in tenants' in h['rt'],'angielski: ramki Przeglądu nieprzetłumaczone'); pg.close()
+    pg=mk({"width":390,"height":844},hash='',lang='en',**PH); h=pg.evaluate(JH); print('en przegląd',h['rt'],'|',h['at']); need('Open Microsoft advisories (issues with limited impact)' in h['at'] and 'Detected in tenants' in h['rt'],'angielski: ramki Przeglądu nieprzetłumaczone'); pg.close()
     b.close()
 finally: srv.kill()
 print('ERRORS',errs); print('FAILS',fails)

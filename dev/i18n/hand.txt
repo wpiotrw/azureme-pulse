@@ -281,7 +281,7 @@ publiczne strony stanu usług Microsoft|Microsoft public status pages
 Brak incydentów|No incidents
 Incydenty:|Incidents:
 na publicznych stronach stanu usług Microsoft|on Microsoft public status pages
-Dostępna, aktywna porada Microsoft|Available, active Microsoft advisory
+Obniżenie wydajności usługi zgłoszone jako porada|Service degradation reported as an advisory
 incydenty:|incidents:
 Stan usług Microsoft 365|Microsoft 365 service status
 Zgłoszenia Microsoft|Microsoft issues
@@ -758,8 +758,8 @@ Wstępny raport po zdarzeniu Microsoft (kopia: next.ink)|Microsoft preliminary p
 Microsoft 365: brak aktywnych incydentów.|Microsoft 365: no active incidents.
 Azure, strona stanu: odstępstwo, regiony:|Azure status page: deviation, regions:
 Azure Service Health: aktywne zdarzenia:|Azure Service Health: active events:
-Przepływ i poświata w kolorze pomarańczowym.|Flow and glow shown in orange.
-Przepływ i poświata w kolorze czerwonym.|Flow and glow shown in red.
+Linie ruchu mają kolor pomarańczowy.|Traffic lines are shown in orange.
+Linie ruchu mają kolor czerwony.|Traffic lines are shown in red.
 Przepływ w kolorze niebieskim.|Flow shown in blue.
 Portal zlicza odwiedziny bez plików cookie (GoatCounter).|The portal counts visits without cookies (GoatCounter).
 Odwiedziny|Visits
@@ -809,5 +809,5 @@ Bez problemów i porad|No issues or advisories
 Porada Microsoft|Microsoft advisory
 Tytuł w brzmieniu Microsoft|Title in Microsoft's wording
 Wykryto w tenantach|Detected in tenants
-Otwarte porady Microsoft (usługi pozostają dostępne)|Open Microsoft advisories (services remain available)
+Otwarte porady Microsoft (problemy o ograniczonym zasięgu)|Open Microsoft advisories (issues with limited impact)
 Pokaż w tabeli „Stan usług”|Show in the “Service state” table
