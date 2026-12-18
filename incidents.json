@@ -1,26 +1,27 @@
 {
   "schema": 1,
-  "updated": "2026-12-17T22:10:00Z",
+  "updated": "2026-12-18T00:10:00Z",
   "incidents": [
     {
       "ids": [
         "TM1597452"
       ],
-      "title": "Microsoft Teams: możliwe problemy z wymianą wiadomości błyskawicznych między użytkownikami Skype for Business a Microsoft Teams, stan „Obniżenie wydajności usługi”",
-      "title_en": "Microsoft Teams: Skype for Business users may be unable to instant message Microsoft Teams users, state “Service degradation”",
+      "title": "Microsoft Teams: brak możliwości wymiany wiadomości błyskawicznych między użytkownikami Skype for Business a Microsoft Teams, stan „Usługa została przywrócona”",
+      "title_en": "Microsoft Teams: Skype for Business users were unable to instant message Microsoft Teams users, state “Service restored”",
       "start": "2026-12-17T20:36:32Z",
-      "duration": "trwa",
-      "duration_en": "ongoing",
+      "duration": "2 godziny 28 minut (17-12-2026 20:36 UTC do 17-12-2026 23:04 UTC)",
+      "duration_en": "2 hours 28 minutes (17-12-2026 20:36 UTC to 17-12-2026 23:04 UTC)",
       "services": [
         "Microsoft Teams"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie TM1597452, sklasyfikowane jako incydent (incident). Użytkownicy Skype for Business mogą nie móc wysyłać wiadomości błyskawicznych do użytkowników Microsoft Teams w środowisku lokalnym lub hybrydowym. Użytkownicy mogą widzieć komunikat „The action couldn't be completed. Please try again later.”. Microsoft ustalił, że niedawna zmiana naprawcza dla innego problemu pogorszyła przepływ ruchu żądań, i wdraża poprawkę. Ostatnia aktualizacja Microsoft: 17-12-2026 o 21:26 UTC. Następna aktualizacja: 17-12-2026 o 23:00 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report TM1597452, classified as an incident. Skype for Business users may be unable to send instant messages to Microsoft Teams users in an on-premises or hybrid set-up. Users may see the message “The action couldn't be completed. Please try again later.”. Microsoft determined that a recent remediation for a separate issue degraded the flow of request traffic, and is deploying a fix. Last Microsoft update: 17-12-2026 at 21:26 UTC. Next update: 17-12-2026 at 23:00 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadził zgłoszenie TM1597452, sklasyfikowane jako incydent (incident). Użytkownicy Skype for Business mogli nie móc wysyłać wiadomości błyskawicznych do użytkowników Microsoft Teams w środowisku lokalnym lub hybrydowym. Użytkownicy mogli widzieć komunikat „The action couldn't been completed. Please try again later.”. Przyczyną była niedawna zmiana naprawcza dla innego problemu, która pogorszyła przepływ ruchu żądań. Microsoft potwierdził telemetrią usługi, że poprawka usunęła skutki. Ostatnia aktualizacja Microsoft: 17-12-2026 o 23:05 UTC. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft handled report TM1597452, classified as an incident. Skype for Business users may have been unable to send instant messages to Microsoft Teams users in an on-premises or hybrid set-up. Users may have seen the message “The action couldn't been completed. Please try again later.”. The cause was a recent remediation for a separate issue that degraded the flow of request traffic. Microsoft confirmed through service telemetry that the fix resolved the impact. Last Microsoft update: 17-12-2026 at 23:05 UTC. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
       "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów sondy Microsoft Teams na 19 w ostatnich 90 minutach do 17-12-2026 22:07 UTC). Sondy nie obejmują komunikacji między Skype for Business a Microsoft Teams.",
-      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 19 for the Microsoft Teams probe in the last 90 minutes up to 17-12-2026 22:07 UTC). The probes do not cover communication between Skype for Business and Microsoft Teams."
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 19 for the Microsoft Teams probe in the last 90 minutes up to 17-12-2026 22:07 UTC). The probes do not cover communication between Skype for Business and Microsoft Teams.",
+      "end": "2026-12-17T23:04:59Z"
     },
     {
       "ids": [
@@ -76,8 +77,8 @@
       "services": [
         "Microsoft Intune"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie IT1596419, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie mieć dostępu do wielu funkcji Microsoft Intune. Microsoft stosuje zmianę konfiguracji, a telemetria usługi potwierdza, że użytkownicy, do których zmiana dotarła, odzyskali dostęp. Wdrożenie trwa w ostatnim dotkniętym regionie i według Microsoft zakończy się do następnej aktualizacji. Ostatnia aktualizacja Microsoft: 17-12-2026 o 19:14 UTC. Następna aktualizacja: 18-12-2026 o 01:00 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report IT1596419, classified as an advisory. Users may not have access to multiple features in Microsoft Intune. Microsoft is applying a configuration change, and service telemetry confirms that users who received the change have regained access. The rollout continues in the last affected region and, according to Microsoft, will complete by the next update. Last Microsoft update: 17-12-2026 at 19:14 UTC. Next update: 18-12-2026 at 01:00 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie IT1596419, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie mieć dostępu do wielu funkcji Microsoft Intune, w tym Microsoft Defender for Endpoint (MDE) Attach, Windows Recovery Environment (WinRE), Endpoint Privilege Management (EPM) i Remote Actions. Microsoft kontynuuje wdrażanie zmiany konfiguracji w ostatnim dotkniętym regionie i oczekuje zakończenia do następnej aktualizacji. Ostatnia aktualizacja Microsoft: 17-12-2026 o 23:06 UTC. Następna aktualizacja: 18-12-2026 o 04:00 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report IT1596419, classified as an advisory. Users may not have access to multiple Microsoft Intune features, including Microsoft Defender for Endpoint (MDE) Attach, Windows Recovery Environment (WinRE), Endpoint Privilege Management (EPM) and Remote Actions. Microsoft continues rolling out a configuration change in the last affected region and expects it to complete by the next update. Last Microsoft update: 17-12-2026 at 23:06 UTC. Next update: 18-12-2026 at 04:00 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
