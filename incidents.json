@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-18T01:10:00Z",
+  "updated": "2026-12-18T03:10:00Z",
   "incidents": [
     {
       "ids": [
@@ -77,13 +77,13 @@
       "services": [
         "Microsoft Intune"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie IT1596419, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie mieć dostępu do wielu funkcji Microsoft Intune, w tym Microsoft Defender for Endpoint (MDE) Attach, Windows Recovery Environment (WinRE), Endpoint Privilege Management (EPM) i Remote Actions. Microsoft kontynuuje wdrażanie zmiany konfiguracji w ostatnim dotkniętym regionie i oczekuje zakończenia do następnej aktualizacji. Ostatnia aktualizacja Microsoft: 17-12-2026 o 23:06 UTC. Następna aktualizacja: 18-12-2026 o 04:00 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report IT1596419, classified as an advisory. Users may not have access to multiple Microsoft Intune features, including Microsoft Defender for Endpoint (MDE) Attach, Windows Recovery Environment (WinRE), Endpoint Privilege Management (EPM) and Remote Actions. Microsoft continues rolling out a configuration change in the last affected region and expects it to complete by the next update. Last Microsoft update: 17-12-2026 at 23:06 UTC. Next update: 18-12-2026 at 04:00 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadzi zgłoszenie IT1596419, sklasyfikowane jako porada (advisory). Użytkownicy mogą nie mieć dostępu do wielu funkcji Microsoft Intune, w tym Microsoft Defender for Endpoint (MDE) Attach, Windows Recovery Environment (WinRE), Endpoint Privilege Management (EPM) i Remote Actions. Microsoft monitoruje końcowy etap wdrażania zmiany konfiguracji, aby potwierdzić pełne usunięcie skutków. Ostatnia aktualizacja Microsoft: 18-12-2026 o 02:36 UTC. Następna aktualizacja: 18-12-2026 o 06:00 UTC. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft is handling report IT1596419, classified as an advisory. Users may not have access to multiple Microsoft Intune features, including Microsoft Defender for Endpoint (MDE) Attach, Windows Recovery Environment (WinRE), Endpoint Privilege Management (EPM) and Remote Actions. Microsoft is monitoring the final stage of the configuration change rollout to confirm that the impact is fully remediated. Last Microsoft update: 18-12-2026 at 02:36 UTC. Next update: 18-12-2026 at 06:00 UTC. End time: not stated in the sources. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
-      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów sond Microsoft Intune w 18 w ostatnich 90 minutach do 17-12-2026 20:05 UTC). Sondy nie obejmują wszystkich funkcji usługi.",
-      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 18 for the Microsoft Intune probes in the last 90 minutes up to 17-12-2026 20:05 UTC). The probes do not cover all service features."
+      "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów sond Microsoft Intune w 19 w ostatnich 90 minutach do 18-12-2026 03:08 UTC). Sondy nie obejmują wszystkich funkcji usługi.",
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 19 for the Microsoft Intune probes in the last 90 minutes up to 18-12-2026 03:08 UTC). The probes do not cover all service features."
     },
     {
       "ids": [
