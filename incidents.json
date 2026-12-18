@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-18T05:10:00Z",
+  "updated": "2026-12-18T10:10:00Z",
   "incidents": [
     {
       "ids": [
@@ -200,19 +200,22 @@
       "ids": [
         "EX1591002"
       ],
-      "title": "Exchange Online: błędy podczas dostępu do skrzynek pocztowych przez dowolną metodę połączenia, stan „Obniżenie wydajności usługi”",
-      "title_en": "Exchange Online: errors when accessing mailboxes through any connection method, state “Service degradation”",
+      "title": "Exchange Online: błędy podczas dostępu do skrzynek pocztowych przez dowolną metodę połączenia, stan „Usługa została przywrócona”",
+      "title_en": "Exchange Online: errors when accessing mailboxes through any connection method, state “Service restored”",
       "start": "2026-12-14T01:04:43Z",
       "services": [
         "Exchange Online"
       ],
-      "summary": "Microsoft prowadzi zgłoszenie EX1591002, sklasyfikowane jako porada (advisory). Użytkownicy mogą napotykać błędy podczas dostępu do skrzynek pocztowych przez dowolną metodę połączenia z Exchange Online. Przyczyną jest usługa zależna, która spowodowała ponowne uruchomienie wielu składników infrastruktury skrzynek. Microsoft monitoruje środowisko, aby potwierdzić stabilność usługi i pełne usunięcie problemu. Następna aktualizacja: 18-12-2026 o 10:30 UTC. Zgłoszenie EX1591015 zostało zamknięte jako duplikat tego zdarzenia. Czas zakończenia: nie podano w źródłach. Liczba dotkniętych osób: nie podano w źródłach.",
-      "summary_en": "Microsoft is handling report EX1591002, classified as an advisory. Users may encounter errors when accessing mailboxes through any Exchange Online connection method. The cause is a dependent service that made multiple mailbox infrastructure components restart. Microsoft is monitoring the environment to confirm service stability and full resolution of the problem. Next update: 18-12-2026 at 10:30 UTC. Report EX1591015 was closed as a duplicate of this event. End time: not stated in the sources. Number of affected people: not stated in the sources.",
+      "summary": "Microsoft prowadził zgłoszenie EX1591002, sklasyfikowane jako porada (advisory). Użytkownicy mogli napotykać błędy podczas dostępu do skrzynek pocztowych przez dowolną metodę połączenia z Exchange Online. Przyczyną była usługa zależna, która spowodowała ponowne uruchomienie wielu składników infrastruktury skrzynek. Microsoft potwierdził po wydłużonym okresie monitorowania, że problem został usunięty. Ostatnia aktualizacja Microsoft: 18-12-2026 o 09:05 UTC. Zgłoszenie EX1591015 zostało zamknięte jako duplikat tego zdarzenia. Liczba dotkniętych osób: nie podano w źródłach.",
+      "summary_en": "Microsoft handled report EX1591002, classified as an advisory. Users may have encountered errors when accessing mailboxes through any Exchange Online connection method. The cause was a dependent service that made multiple mailbox infrastructure components restart. Microsoft confirmed after an extended period of monitoring that the problem was remediated. Last Microsoft update: 18-12-2026 at 09:05 UTC. Report EX1591015 was closed as a duplicate of this event. Number of affected people: not stated in the sources.",
       "sources": [
         "https://pulse.azureme.pl/#pomiary"
       ],
       "own_probes": "Własne pomiary nie wykazały odchyleń (0 nieudanych pomiarów w 30 dla trzech sond Exchange Online od 14-12-2026 01:05 UTC do 14-12-2026 05:05 UTC).",
-      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 30 for the three Exchange Online probes from 14-12-2026 01:05 UTC to 14-12-2026 05:05 UTC)."
+      "own_probes_en": "Own measurements showed no deviations (0 failed measurements out of 30 for the three Exchange Online probes from 14-12-2026 01:05 UTC to 14-12-2026 05:05 UTC).",
+      "end": "2026-12-14T17:00:00Z",
+      "duration": "15 godzin 55 minut (14-12-2026 01:04 UTC do 14-12-2026 17:00 UTC; Microsoft podaje początek zgłoszenia 12-12-2026 o 10:00 UTC)",
+      "duration_en": "15 hours 55 minutes (14-12-2026 01:04 UTC to 14-12-2026 17:00 UTC; Microsoft gives the report start as 12-12-2026 at 10:00 UTC)"
     },
     {
       "ids": [
