@@ -900,6 +900,41 @@ export function buildWelcome(st, now = Date.now()) {
   return { subject: '[AzureMe Pulse] Powiadomienia o stanie usług Microsoft: pierwsza wiadomość', html };
 }
 
+// Komunikaty portalu do wszystkich adresatów (np. sprostowanie błędnej wiadomości): każdy wychodzi raz, do daty `until`.
+// Treść bez odnośników, identyfikatorów i adresów. Nowy komunikat dopisuje się do listy; starych nie trzeba usuwać.
+export const NOTICES = [
+  {
+    id: 'sprostowanie-2026-12-19-bgp',
+    from: '2026-12-19T17:00:00Z',
+    until: '2026-12-21T00:00:00Z',
+    subject: '[AzureMe Pulse] Sprostowanie: wiadomość o trasach BGP z 19-12-2026 18:27 była fałszywym alarmem',
+    title: 'Sprostowanie: fałszywy alarm',
+    lead: 'Wiadomość „Sygnał zewnętrzny: duże odchylenie” o trasach BGP sieci Microsoft (AS8075), wysłana 19-12-2026 o 18:27 czasu polskiego, była fałszywym alarmem. Wynikała z błędnej odpowiedzi źródła danych, a nie ze zmiany w sieci Microsoft.',
+    parts: [
+      ['Co się stało', 'Zewnętrzne źródło danych (RIPEstat) podało 0 rozgłaszanych prefiksów, chociaż sieć Microsoft widziało 325 z 325 punktów obserwacyjnych. Portal potraktował tę wartość jako spadek liczby prefiksów z 1260 do 0 i wysłał powiadomienie po jednym odczycie.'],
+      ['Co zostało poprawione', 'Taka odpowiedź źródła jest teraz traktowana jako brak wartości. Powiadomienie o dużym odchyleniu sygnału zewnętrznego wychodzi dopiero po potwierdzeniu w drugim odczycie. Wiadomości o sygnałach i sondach podają stan obecny i stan zwykły w liczbach oraz miejsce w portalu.'],
+    ],
+  },
+];
+export function buildNotice(n, now = Date.now()) {
+  const F = "font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+  const html = `<div style="background:#eef1f6;padding:14px 10px;${F}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:680px;margin:0 auto;background:#ffffff;border:1px solid #b4bfce;border-top:8px solid ${COL.info}"><tr><td style="padding:22px 24px 24px">`
+    + `<div style="font-size:12.5px;letter-spacing:.06em;font-weight:700;color:#0b63ce">AZUREME PULSE</div>`
+    + `<h1 style="font-size:25px;font-weight:700;color:#0f1b2d;margin:6px 0 0;line-height:1.25">${esc(n.title)}</h1>`
+    + `<div style="font-size:14px;color:#64748b;margin-top:5px">${warsawFull(new Date(now).toISOString())} czasu polskiego</div>`
+    + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;background:${BG.info};border:1px solid #c7d7f5"><tr><td style="padding:16px 20px 18px"><div style="font-size:17px;font-weight:700;color:${COL.info}">Powód wiadomości</div>`
+    + `<div style="font-size:16px;font-weight:700;color:#0f1b2d;margin-top:10px;line-height:1.45">${esc(n.lead)}</div>`
+    + `<div style="font-size:14.5px;color:#334155;margin-top:6px;line-height:1.55">Ta wiadomość nie wymaga żadnego działania.</div></td></tr></table>`
+    + n.parts.map(([k, v]) => `<div style="font-size:17px;font-weight:700;color:#0f1b2d;margin-top:22px">${esc(k)}</div><div style="font-size:14.5px;color:#334155;margin-top:6px;line-height:1.6">${esc(v)}</div>`).join('')
+    + `<div style="font-size:13px;color:#64748b;margin-top:18px;line-height:1.6">Ta wiadomość nie zawiera odnośników ani załączników.<br>Aby zrezygnować z powiadomień, skontaktuj się z administratorem portalu AzureMe Pulse.</div>`
+    + `</td></tr></table></div>`;
+  return { subject: n.subject, html };
+}
+export function noticesDue(state, now = Date.now(), list = NOTICES) {
+  const done = state?.notices || {};
+  return list.filter((n) => done[n.id] === undefined && now >= Date.parse(n.from) && now < Date.parse(n.until));
+}
+
 // Numer zmiany w dzienniku zmian portalu: stały, rosnący, nadawany raz. Wpisy sprzed numeracji dostają numery od najstarszego.
 // fresh i old są ułożone od najnowszego; zwraca listę od najnowszego i ostatni nadany numer.
 export function numberEvents(fresh, old, seq) {
@@ -935,7 +970,9 @@ export async function notify(prev, next, now = Date.now(), fetchImpl = fetch) {
   const rc = tenant ? recipientChanges(state, to, tenant) : null;
   if (rc && (rc.added.length || rc.removed)) config.push({ type: 'recipients', sev: 'info', added: rc.added.map(maskAddr), removed: rc.removed, before: rc.before, after: rc.after });
   const daily = dailyDue(prev, now);
-  if (!events.length && !daily && !config.length) { console.log('notify: brak zmian wymagających wiadomości'); if (rc) state.rcp = rc.keys; return state; }
+  // Komunikaty portalu wychodzą tylko wtedy, gdy portal ma już poprzedni stan (pierwszy przebieg niczego nie wysyła).
+  const notices = hasPrev ? noticesDue(state, now) : [];
+  if (!events.length && !daily && !config.length && !notices.length) { console.log('notify: brak zmian wymagających wiadomości'); if (rc) state.rcp = rc.keys; return state; }
   try {
     if (!tenant) throw new Error('tenant nadawcy nie występuje w PULSE_TENANTS');
     const token = await graphToken(tenant, await githubOidcToken());
@@ -973,6 +1010,12 @@ export async function notify(prev, next, now = Date.now(), fetchImpl = fetch) {
       if (res.ok < res.total) state.sendError = `część wiadomości nie wyszła: ${res.total - res.ok} z ${res.total}`; else delete state.sendError;
       console.log(`notify: wysłano (${events.map((e) => e.type).join(', ') || 'bez zdarzeń'}${daily ? ', raport dobowy' : ''}), osobnych wiadomości: ${res.ok} z ${res.total}`);
       if (daily) state.lastDaily = daily;
+    }
+    // Komunikat portalu: raz do każdego adresata; znacznik w stanie zapisuje się także przy wysyłce częściowej, żeby nikt nie dostał go dwa razy.
+    for (const n of notices) {
+      const res = await send(buildNotice(n, now), to);
+      state.notices = { ...(state.notices || {}), [n.id]: Math.floor(now / 60000) };
+      console.log(`notify: wysłano komunikat portalu (${n.id}), osobnych wiadomości: ${res.ok} z ${res.total}`);
     }
     // Zmiany konfiguracji: tylko administratorzy. Bez pola admins wiadomość nie wychodzi do nikogo.
     if (config.length) {

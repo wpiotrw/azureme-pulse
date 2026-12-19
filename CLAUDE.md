@@ -32,7 +32,7 @@ Poziom między incydentem a poradą; ocena portalu, nie klasyfikacja Microsoft. 
 
 ## Sygnały zewnętrzne i sondy w poczcie
 
-Wiadomość o sygnale zewnętrznym albo sondzie podaje liczby: `signalFacts` i `probeFacts` w `probes/notify.mjs` budują zdanie główne, tabelę „Stan obecny” i „Stan zwykły” (mediana z ostatniej doby), regułę, objaśnienie pomiaru i miejsce w portalu. Duże odchylenie sygnału trafia do poczty dopiero po potwierdzeniu w drugim odczycie źródła (`state.sigPend`). RIPEstat bywa niespójny: zero prefiksów przy widoczności tras co najmniej 50% to brak wartości (`pfxMissing`, `prefixes: null`), nie odchylenie. Strażnik: reguły `sygnal-sprzeczny`, `sygnal-historia` (dane) i `poczta-bez-liczb` (wiadomość). Testy: `t6`, `t7`, `t16`.
+Wiadomość o sygnale zewnętrznym albo sondzie podaje liczby: `signalFacts` i `probeFacts` w `probes/notify.mjs` budują zdanie główne, tabelę „Stan obecny” i „Stan zwykły” (mediana z ostatniej doby), regułę, objaśnienie pomiaru i miejsce w portalu. Duże odchylenie sygnału trafia do poczty dopiero po potwierdzeniu w drugim odczycie źródła (`state.sigPend`). RIPEstat bywa niespójny: zero prefiksów przy widoczności tras co najmniej 50% to brak wartości (`pfxMissing`, `prefixes: null`), nie odchylenie. Strażnik: reguły `sygnal-sprzeczny`, `sygnal-historia` (dane) i `poczta-bez-liczb` (wiadomość). Testy: `t6`, `t7`, `t16`. Komunikat portalu do wszystkich adresatów (np. sprostowanie): lista `NOTICES` w `probes/notify.mjs`, każdy wpis wychodzi raz w oknie `from`–`until` (`state.notices`), test w `t15`.
 
 ## Procedura zmiany portalu
 

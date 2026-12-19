@@ -84,6 +84,16 @@ const r = trackTenants(prev, next, [...base, third], T); next.tenantLog = r.log;
     assert.deepEqual(sent.map((m) => m.to[0]).sort(), ['a@x.example', 'b@x.example', 'c@z.example']);
     assert.equal(new Set(sent.map((m) => m.subject)).size, 1, 'ten sam temat'); assert.equal(st.lastDaily, day);
     assert.ok(logs.some((l) => /osobnych wiadomości: 3 z 3/.test(l)) && !logs.join(' ').includes('.example'), 'dziennik bez adresów');
+    // komunikat portalu (sprostowanie): raz do każdego adresata, tylko w swoim oknie czasu, bez odnośników
+    { const W = Date.parse('2026-12-19T18:00:00Z'); const Dn = () => { const d = clone(l3); d.notify = { lastDaily: '2026-12-19' }; return d; };
+      console.log = cl; sent.length = 0; const s9 = await N.notify(Dn(), clone(l3), W, f);
+      assert.equal(sent.length, 3, 'sprostowanie do każdego adresata'); assert.ok(sent.every((m) => m.to.length === 1 && /Sprostowanie/.test(m.subject) && !/<a |href=|<img/.test(m.html) && /fałszywym alarmem/.test(m.html)));
+      assert.ok(s9.notices && s9.notices['sprostowanie-2026-12-19-bgp'] > 0);
+      sent.length = 0; const again = Dn(); again.notify = s9; await N.notify(again, clone(l3), W + 300000, f); assert.equal(sent.length, 0, 'sprostowanie nie wychodzi drugi raz');
+      sent.length = 0; await N.notify(Dn(), clone(l3), Date.parse('2026-12-22T10:00:00Z'), f); assert.ok(!sent.some((m) => /Sprostowanie/.test(m.subject)), 'po terminie komunikat nie wychodzi');
+      const G = await import('../../probes/guard.mjs'); assert.deepEqual(G.lintMail(N.buildNotice(N.NOTICES[0], W), 0).filter((x) => x.id !== 'poczta-bez-liczb'), []);
+      writeFileSync(process.env.MAIL_OUT_NOTICE || '/tmp/mail_notice.html', N.buildNotice(N.NOTICES[0], W).html);
+      console.log = (...a) => logs.push(a.join(' ')); sent.length = 0; }
     // żądanie nie zawiera pól DW ani UDW
     let raw = null; const fr = async (url, o) => { if (String(url).includes('sendMail')) raw = JSON.parse(o.body); return f(url, o); }; globalThis.fetch = fr;
     await N.notify(D(), clone(l3), noon, fr); assert.ok(raw && !raw.message.ccRecipients && !raw.message.bccRecipients && raw.message.toRecipients.length === 1);
