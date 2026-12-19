@@ -33,4 +33,17 @@ console.log('ALL SIGNAL TESTS PASSED');
   let a4 = await S.readAtlas(a, now + 15 * 60000, async () => ({ status: 500, body: null })); assert.ok(!a4.ok && a4.reach === 100 && /probes HTTP 500/.test(a4.error));
   const old = await S.readAtlas(null, now, async (url) => url.includes('/probes/') ? { status: 200, body: { results: probes, next: null } } : { status: 200, body: probes.map((p) => ({ prb_id: p.id, timestamp: sec - 7200, rcvd: 3, avg: 5 })) }); assert.ok(!old.ok, 'stale results rejected');
   console.log('ATLAS TESTS PASSED');
+// RIPEstat: zero prefiksów przy pełnej widoczności tras to brak wartości w źródle, nie wycofanie tras.
+{
+  const hist = []; for (let k = 0; k < 20; k += 1) hist.push([1000 + k * 15, 1260, 100]);
+  const body = (pfx, seen) => ({ status: 200, body: { data: { visibility: { v4: { ris_peers_seeing: seen, total_ris_peers: 325 }, v6: { ris_peers_seeing: 314, total_ris_peers: 315 } }, announced_space: { v4: { prefixes: pfx }, v6: { prefixes: pfx } } } } });
+  const glitch = await S.readBgp({ hist: hist.concat([[1300, 0, 100]]), fetched: '2020-01-01T00:00:00Z' }, Date.parse('2026-12-19T17:40:00Z'), async () => body(0, 325));
+  assert.equal(glitch.state, 'ok', 'zero prefixes with full visibility must not be a deviation'); assert.equal(glitch.pfxMissing, true); assert.equal(glitch.v4.prefixes, null);
+  assert.equal(glitch.hist.length, 20, 'the missing value and the earlier zero are not kept in history');
+  const real = await S.readBgp({ hist, fetched: '2020-01-01T00:00:00Z' }, Date.parse('2026-12-19T17:40:00Z'), async () => body(400, 325));
+  assert.equal(real.state, 'crit'); assert.equal(real.pfxMissing, undefined); assert.equal(real.hist.length, 21);
+  const gone = await S.readBgp({ hist, fetched: '2020-01-01T00:00:00Z' }, Date.parse('2026-12-19T17:40:00Z'), async () => body(0, 20));
+  assert.equal(gone.state, 'crit', 'zero prefixes with collapsed visibility is a real deviation'); assert.equal(gone.v4.prefixes, 0);
+  console.log('BGP GLITCH TESTS PASSED');
+}
 }

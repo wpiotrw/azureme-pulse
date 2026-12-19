@@ -176,6 +176,62 @@ const LINK = {
   azure: 'https://azure.status.microsoft/status',
   azureHistory: 'https://azure.status.microsoft/status/history/',
 };
+// Numbers behind a probe or signal message: what is measured now and what the value usually is. Used by the "Powód powiadomienia" frame.
+const med = (a) => { if (!a.length) return 0; const x = a.slice().sort((p, q) => p - q); return x[Math.floor(x.length / 2)]; };
+const plNum = (n) => String(n).replace('.', ',');
+export function probeFacts(e) {
+  const p = e.probe || {}; const sm = (e.samples || []).map((x) => x.r?.[p.id]).filter(Boolean);
+  const okS = sm.filter((x) => x[0]); const last = p.last || {};
+  const codes = [...new Set(okS.map((x) => x[2]))].join(', ');
+  const normal = okS.length
+    ? [['Kod odpowiedzi', codes || String(p.expect || '')], ['Czas odpowiedzi', `${med(okS.map((x) => x[1]))} ms (mediana z ${okS.length} poprawnych pomiarów z ostatniej doby)`], ['Poprawne pomiary', `${okS.length} z ${sm.length}`]]
+    : [['Oczekiwany kod odpowiedzi', String(p.expect || 'brak danych')], ['Historia', 'brak poprawnych pomiarów w ostatniej dobie']];
+  if (e.type === 'probe-down') return {
+    lead: `Sonda „${p.name}” nie otrzymała poprawnej odpowiedzi w dwóch kolejnych pomiarach (${last.code ? `ostatni kod odpowiedzi: ${last.code}` : 'brak odpowiedzi serwera'}).`,
+    now: [['Wynik', 'dwa kolejne nieudane pomiary'], ['Kod odpowiedzi', last.code ? String(last.code) : 'brak odpowiedzi'], ...(last.err ? [['Błąd', String(last.err).slice(0, 120)]] : []), ...(last.ms ? [['Czas do błędu', `${last.ms} ms`]] : [])],
+    normal,
+  };
+  return { lead: `Sonda „${p.name}” ponownie otrzymuje poprawną odpowiedź (kod ${last.code || '?'}, ${last.ms || '?'} ms).`, now: [['Wynik', 'ostatni pomiar poprawny'], ['Kod odpowiedzi', String(last.code || '')], ['Czas odpowiedzi', `${last.ms} ms`]], normal };
+}
+export function signalFacts(e) {
+  const s = e.signal || {}; const k = e.key || (s.msm ? 'atlas' : s.v4 ? 'bgp' : 'radar');
+  const conf = ' Odchylenie potwierdzone w dwóch kolejnych odczytach źródła.';
+  if (k === 'bgp') {
+    const h = (s.hist || []).filter((x) => x[1] > 0); const base = med(h.map((x) => x[1])); const bv = med(h.map((x) => x[2]));
+    const v = s.v4 || {}; const vis = v.total ? Math.round((v.seen / v.total) * 1000) / 10 : 0; const pf = typeof v.prefixes === 'number' ? v.prefixes : null;
+    const byVis = v.total && v.seen / v.total < 0.5;
+    return {
+      lead: (byVis ? `Sieć Microsoft (AS8075) widzi ${v.seen} z ${v.total} kolektorów tras (${plNum(vis)}%), zwykle ${plNum(bv)}%.`
+        : `Sieć Microsoft (AS8075) rozgłasza ${pf ?? 'nieznaną liczbę'} prefiksów IPv4, zwykle ${base}${base && pf !== null ? ` (${Math.round((pf / base) * 100)}% zwykłej wartości)` : ''}.`) + conf,
+      now: [['Rozgłaszane prefiksy IPv4', pf === null ? 'źródło nie podało wartości' : String(pf)], ['Kolektory tras widzące sieć', `${v.seen} z ${v.total} (${plNum(vis)}%)`]],
+      normal: h.length ? [['Rozgłaszane prefiksy IPv4', `${base} (mediana z ${h.length} odczytów z ostatniej doby)`], ['Kolektory tras widzące sieć', `${plNum(bv)}%`]] : [['Historia', 'brak wcześniejszych odczytów']],
+      rule: 'Duże odchylenie: liczba prefiksów poniżej 50% wartości zwykłej albo sieć widoczna w mniej niż 50% kolektorów tras.',
+      meaning: 'Prefiks to zakres adresów IP, który sieć ogłasza w Internecie protokołem BGP (Border Gateway Protocol). Kolektor tras to punkt obserwacyjny RIPE, który zapisuje ogłoszenia. Gwałtowny spadek liczby prefiksów albo widoczności może oznaczać, że część adresów Microsoft jest nieosiągalna z Internetu.',
+      where: 'Zakładka „Analiza incydentów”, część „Sygnały zewnętrzne o sieci Microsoft”. Zakładka „Telemetria”: wykres liczby prefiksów z ostatniej doby.',
+    };
+  }
+  if (k === 'atlas') {
+    const h = (s.hist || []).slice(0, -1).filter((x) => x[1] > 0); const base = med(h.map((x) => x[1])); const bm = med(h.map((x) => x[2]));
+    return {
+      lead: `Stronę www.office.com osiąga ${plNum(s.reach)}% sond RIPE Atlas, zwykle ${plNum(base)}%.${conf}`,
+      now: [['Sondy z odpowiedzią', `${s.okCount} z ${s.n} (${plNum(s.reach)}%) w ${s.countries} krajach`], ['Czas odpowiedzi', `${plNum(s.med)} ms (mediana)`], ...(s.pl ? [['Polska', `${s.pl.ok} z ${s.pl.n} sond, ${plNum(s.pl.med)} ms`]] : []), ...((s.bad || []).length ? [['Kraje z osiągalnością poniżej 60%', s.bad.slice(0, 8).map((x) => `${x[0]} (${x[2]} z ${x[1]})`).join(', ')]] : [])],
+      normal: h.length ? [['Sondy z odpowiedzią', `${plNum(base)}% (mediana z ${h.length} odczytów z ostatniej doby)`], ['Czas odpowiedzi', `${plNum(bm)} ms`]] : [['Historia', 'brak wcześniejszych odczytów']],
+      rule: 'Duże odchylenie: osiągalność niższa od zwykłej o ponad 20 punktów procentowych.',
+      meaning: 'Sondy RIPE Atlas to urządzenia pomiarowe ochotników w sieciach na całym świecie; wysyłają ping do www.office.com. Spadek osiągalności oznacza, że z wielu sieci nie da się połączyć z tym adresem.',
+      where: 'Zakładka „Analiza incydentów”, część „Sygnały zewnętrzne o sieci Microsoft”. Zakładka „Telemetria”: wykres osiągalności z ostatniej doby.',
+    };
+  }
+  const vals = s.values || []; const cur = vals.length > 1 ? vals[vals.length - 2] : null; const before = vals.slice(0, -2); const mn = before.length ? Math.min(...before) : null; const md = before.length ? med(before) : null;
+  const wk = s.week || {}; const pc = (x) => (x === null ? 'brak danych' : `${plNum(Math.round(x * 1000) / 1000)} (wartość względna)`);
+  return {
+    lead: (wk.state === 'crit' ? `Ruch sieci Microsoft (AS8075) w Cloudflare Radar wynosi ${wk.ratio}% ruchu z tej samej godziny tydzień wcześniej.` : `Ruch sieci Microsoft (AS8075) w Cloudflare Radar spadł do ${pc(cur)}; najniższa wartość z poprzedniej doby to ${pc(mn)}.`) + conf,
+    now: [['Ruch w ostatniej pełnej godzinie', pc(cur)], ...(wk.ratio !== undefined ? [['Względem tej samej godziny tydzień wcześniej', `${wk.ratio}%`]] : [])],
+    normal: [['Mediana z poprzedniej doby', pc(md)], ['Najniższa wartość z poprzedniej doby', pc(mn)], ['Względem tej samej godziny tydzień wcześniej', 'około 100%']],
+    rule: 'Duże odchylenie: ruch poniżej 40% najniższej wartości z poprzedniej doby albo poniżej 40% ruchu z tej samej godziny tydzień wcześniej.',
+    meaning: 'Cloudflare Radar podaje wielkość ruchu sieciowego (NetFlows) związanego z siecią Microsoft, obserwowanego w sieci Cloudflare. Liczby są wartościami względnymi, a nie liczbą połączeń. Gwałtowny spadek oznacza, że ruchu jest wyraźnie mniej niż zwykle.',
+    where: 'Zakładka „Analiza incydentów”, część „Sygnały zewnętrzne o sieci Microsoft”. Zakładka „Telemetria”: wykres ruchu z ostatniej doby.',
+  };
+}
 const PROBE_COOLDOWN_MIN = 180;
 const AZSTATUS_COOLDOWN_MIN = 360;
 // Azure status page: more than AZ_WIDE regions gaining a deviation in one reading are one message; for AZ_WIDE_COOLDOWN_MIN after it, further regions send no message.
@@ -264,14 +320,18 @@ export function mailEvents(prev, next, state = {}, now = Date.now(), cfg = {}) {
     const was = isDown(prev, s.id);
     const is = isDown(next, s.id);
     const key = `probe:${s.id}`;
-    if (is && !was && cool(key, PROBE_COOLDOWN_MIN)) ev.push({ type: 'probe-down', sev: 'crit', probe: s });
-    if (!is && was && s.last?.ok && sent[key] !== undefined) ev.push({ type: 'probe-up', sev: 'ok', probe: s });
+    if (is && !was && cool(key, PROBE_COOLDOWN_MIN)) ev.push({ type: 'probe-down', sev: 'crit', probe: s, samples: (next.samples || []).slice(-288) });
+    if (!is && was && s.last?.ok && sent[key] !== undefined) ev.push({ type: 'probe-up', sev: 'ok', probe: s, samples: (next.samples || []).slice(-288) });
   }
   const SIG = { atlas: 'Osiągalność www.office.com z sond RIPE Atlas', bgp: 'Trasy BGP sieci Microsoft (AS8075)', radar: 'Ruch sieci Microsoft w Cloudflare Radar' };
   for (const k of Object.keys(SIG)) {
-    const p = prev.signals?.[k]?.state;
+    // A large deviation is reported only when a second reading of the source confirms it (one odd answer of a source is not a deviation).
+    const sp = state.sigPend && typeof state.sigPend === 'object' ? state.sigPend : (state.sigPend = {});
     const c = next.signals?.[k];
-    if (c?.ok && c.state === 'crit' && p && p !== 'crit' && cool(`signal:${k}`, SIGNAL_COOLDOWN_MIN)) ev.push({ type: 'signal', sev: 'crit', name: SIG[k], signal: c });
+    if (c?.ok && c.state === 'crit') {
+      const e = sp[k] || (sp[k] = { f: c.fetched || '', sent: false });
+      if (!e.sent && (c.fetched || '') !== e.f) { e.sent = true; if (cool(`signal:${k}`, SIGNAL_COOLDOWN_MIN)) ev.push({ type: 'signal', sev: 'crit', key: k, name: SIG[k], signal: c, first: e.f }); }
+    } else if (c?.ok) delete sp[k];
   }
   // Azure status page: a region that gains a warning or a failure (information alone sends no message); one message per region in 6 hours.
   // Azure status page, incident published by Microsoft: a message for a new incident, for Microsoft's update (at most one in AZ_INC_UPDATE_MIN)
@@ -324,6 +384,8 @@ function warsawFull(iso) {
 const okIso = (iso) => !!iso && !Number.isNaN(Date.parse(iso));
 // Pozycje ramki „Powód powiadomienia”: [etykieta, wartość] albo [etykieta, wartość, { t: czas ISO }] (wiersz czasu) lub [etykieta, wartość, { x: pełny tekst }] (treść Microsoft w osobnej ramce, w punktach).
 const tItem = (k, iso) => [k, both(iso), { t: iso }];
+// "Stan obecny" next to "Stan zwykły": rendered as a table in HTML and as two lines in plain text.
+const cmpItem = (f) => ['Stan obecny i stan zwykły', `Stan obecny: ${f.now.map((x) => `${x[0]}: ${x[1]}`).join('; ')}. Stan zwykły: ${f.normal.map((x) => `${x[0]}: ${x[1]}`).join('; ')}.`, { cmp: { now: f.now, normal: f.normal } }];
 const xItem = (k, text, n = 1200) => [k, cut(text, n), { x: cut(text, n) }];
 const both = (iso) => (iso && !Number.isNaN(Date.parse(iso)) ? `${fdt(iso)} (${warsaw(iso)} czasu polskiego)` : 'brak danych');
 const cut = (t, n) => { const x = String(t || '').replace(/\s+/g, ' ').trim(); return x.length > n ? `${x.slice(0, n - 1).trimEnd()}…` : x; };
@@ -497,12 +559,23 @@ function whyBase(e) {
     return out;
   }
   if (e.probe) {
-    out.lead = e.type === 'probe-down' ? 'Sonda portalu nie otrzymała odpowiedzi w dwóch kolejnych pomiarach.' : 'Sonda portalu ponownie otrzymuje odpowiedź.';
-    out.items.push(['Sonda', `${e.probe.name}: ${e.probe.what}`]);
+    const f = probeFacts(e);
+    out.lead = f.lead;
+    out.items.push(['Sonda', `${e.probe.name}: ${e.probe.what}. Sprawdzany adres: ${e.probe.url || 'brak'}.`]);
+    out.items.push(cmpItem(f));
+    out.items.push(['Reguła', 'Brak odpowiedzi to dwa kolejne nieudane pomiary. Pomiar jest nieudany, gdy serwer nie odpowiada w wyznaczonym czasie albo zwraca inny kod niż oczekiwany.']);
+    out.items.push(['Czego sonda nie przesądza', 'Pomiar pochodzi z jednej lokalizacji (GitHub Actions). Brak odpowiedzi nie przesądza o awarii usługi u wszystkich użytkowników.']);
+    out.items.push(['Gdzie w portalu', 'Zakładka „Sondy HTTP”: wiersz sondy z historią pomiarów. Zakładka „Telemetria”: wykres czasu odpowiedzi.']);
     return out;
   }
-  out.lead = 'Sygnał zewnętrzny przeszedł w stan dużego odchylenia.';
-  out.items.push(['Sygnał', e.name]);
+  const f = signalFacts(e);
+  out.lead = f.lead;
+  out.items.push(['Sygnał', `${e.name}. Źródło: ${e.signal?.source || 'zewnętrzne'}.`]);
+  out.items.push(cmpItem(f));
+  out.items.push(['Reguła', f.rule]);
+  out.items.push(['Co mierzy sygnał', f.meaning]);
+  out.items.push(['Czego sygnał nie przesądza', 'Pochodzi z zewnętrznego źródła i nie potwierdza awarii usług Microsoft. Stan usług według Microsoft i wynik sond portalu są w części „Stan według źródeł w chwili wysyłki”.']);
+  out.items.push(['Gdzie w portalu', f.where]);
   return out;
 }
 
@@ -604,8 +677,11 @@ export function buildMail(st, events, daily, now = Date.now()) {
       const rel = (iso) => { const m = Math.round((now - Date.parse(iso)) / 60000); return Math.abs(m) < 1 ? 'teraz' : m < 0 ? `za ${span(-m)}` : `${span(m)} temu`; };
       const facts = y.items.filter((x) => !(x[2] && x[2].x));
       const texts = y.items.filter((x) => x[2] && x[2].x);
+      const cmpCol = (title, rows, col) => `<td width="50%" valign="top" style="padding:9px 11px;background:#ffffff;border:1px solid #b9cbee;border-top:4px solid ${col};border-radius:8px"><div style="font-size:13px;font-weight:700;color:${col};line-height:1.3;margin-bottom:5px">${title}</div>${rows.map((r) => `<div style="font-size:12.5px;color:#55657d;line-height:1.3;margin-top:6px">${esc(r[0])}</div><div style="font-size:14.5px;font-weight:700;color:#0f1b2d;line-height:1.35;overflow-wrap:anywhere;word-break:break-word">${esc(r[1])}</div>`).join('')}</td>`;
+      const cmpTable = (c) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:6px"><tr>${cmpCol('Stan obecny', c.now, COL.crit)}<td width="8" style="font-size:0;line-height:0">&nbsp;</td>${cmpCol('Stan zwykły', c.normal, COL.ok)}</tr></table>`;
       const factRow = ([k, v, o], n) => `<tr><td style="padding:9px 0 8px;${n ? 'border-top:1px solid #d3def4;' : ''}"><div style="font-size:12.5px;color:#55657d;line-height:1.3">${esc(k)}</div>`
-        + (o && o.t ? `<div style="font-size:15.5px;font-weight:700;color:#0f1b2d;line-height:1.35;margin-top:2px">${esc(warsawFull(o.t))} <span style="font-weight:400;font-size:13px;color:#334155">czasu polskiego</span></div><div style="font-size:12.5px;color:#55657d;line-height:1.35;margin-top:1px">${esc(fdt(o.t))} · <b style="color:#334155">${esc(rel(o.t))}</b></div>`
+        + (o && o.cmp ? cmpTable(o.cmp)
+          : o && o.t ? `<div style="font-size:15.5px;font-weight:700;color:#0f1b2d;line-height:1.35;margin-top:2px">${esc(warsawFull(o.t))} <span style="font-weight:400;font-size:13px;color:#334155">czasu polskiego</span></div><div style="font-size:12.5px;color:#55657d;line-height:1.35;margin-top:1px">${esc(fdt(o.t))} · <b style="color:#334155">${esc(rel(o.t))}</b></div>`
           : `<div style="font-size:15px;font-weight:700;color:#0f1b2d;line-height:1.4;margin-top:2px;overflow-wrap:anywhere;word-break:break-word">${esc(v)}</div>`) + `</td></tr>`;
       const textBox = ([k, , o]) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;background:#ffffff;border:1px solid #b9cbee;border-radius:10px"><tr><td style="padding:11px 13px 8px"><div style="font-size:13px;font-weight:700;color:#1d4ed8;line-height:1.3;margin-bottom:7px">${esc(k)}</div>${points(o.x)}</td></tr></table>`;
       w += `<div style="margin-top:${w ? 18 : 10}px${w ? ';padding-top:14px;border-top:2px solid #b9cbee' : ''}"><div style="font-size:13px;font-weight:700;color:#1d4ed8;line-height:1.3">${esc(who)}</div><div style="font-size:17px;font-weight:700;color:#0f1b2d;line-height:1.35;margin-top:3px">${esc(y.lead)}</div>`
@@ -685,9 +761,9 @@ export function buildMail(st, events, daily, now = Date.now()) {
       } else if (e.az) {
         h += `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:4px solid ${COL[e.sev]};border-radius:12px"><tr><td style="padding:13px 16px"><div style="font-size:12.5px;font-weight:700;color:${COL[e.sev]}">Azure: odstępstwo według strony stanu</div><div style="font-size:19px;font-weight:700;color:#0f1b2d;line-height:1.3;margin-top:3px">${esc(e.az.region)}</div>${azTable(e.az.items)}</td></tr></table></td></tr>`;
       } else if (e.probe) {
-        h += `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:4px solid ${COL[e.sev]};border-radius:8px"><tr><td style="padding:13px 16px"><div style="font-size:11px;font-weight:700;color:${COL[e.sev]}">${esc(KIND[e.type])}</div><div style="font-size:15px;font-weight:600;color:#0f1b2d;margin-top:5px">${esc(`${e.probe.name}: ${e.probe.what}`)}</div>${fact('Wynik', esc(e.type === 'probe-down' ? `dwa kolejne nieudane pomiary, ostatni kod odpowiedzi: ${e.probe.last?.code || 'brak odpowiedzi'}` : `ostatni pomiar poprawny, ${e.probe.last?.ms} ms`))}${fact('Sprawdzany adres', esc(e.probe.url || ''))}${fact('Zastrzeżenie', 'pomiar z jednej lokalizacji (GitHub Actions); brak odpowiedzi nie przesądza o awarii usługi')}${links([[LINK.probes, 'Sondy HTTP w portalu'], [`${SITE}#/sygnaly`, 'Panel sygnalizacyjny'], [LINK.m365, 'Publiczna strona stanu usług']])}</td></tr></table></td></tr>`;
+        h += `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:4px solid ${COL[e.sev]};border-radius:8px"><tr><td style="padding:13px 16px"><div style="font-size:11px;font-weight:700;color:${COL[e.sev]}">${esc(KIND[e.type])}</div><div style="font-size:15px;font-weight:600;color:#0f1b2d;margin-top:5px">${esc(`${e.probe.name}: ${e.probe.what}`)}</div>${fact('Wynik', esc(e.type === 'probe-down' ? `dwa kolejne nieudane pomiary, ostatni kod odpowiedzi: ${e.probe.last?.code || 'brak odpowiedzi'}` : `ostatni pomiar poprawny, ${e.probe.last?.ms} ms`))}${(() => { const f = probeFacts(e); return fact('Stan obecny', esc(f.now.map((x) => `${x[0]}: ${x[1]}`).join('; '))) + fact('Stan zwykły', esc(f.normal.map((x) => `${x[0]}: ${x[1]}`).join('; '))); })()}${fact('Sprawdzany adres', esc(e.probe.url || ''))}${fact('Zastrzeżenie', 'pomiar z jednej lokalizacji (GitHub Actions); brak odpowiedzi nie przesądza o awarii usługi')}${links([[LINK.probes, 'Sondy HTTP w portalu'], [`${SITE}#/sygnaly`, 'Panel sygnalizacyjny'], [LINK.m365, 'Publiczna strona stanu usług']])}</td></tr></table></td></tr>`;
       } else {
-        h += `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:4px solid ${COL.crit};border-radius:8px"><tr><td style="padding:13px 16px"><div style="font-size:11px;font-weight:700;color:${COL.crit}">${esc(KIND.signal)}</div><div style="font-size:15px;font-weight:600;color:#0f1b2d;margin-top:5px">${esc(e.name)}</div>${fact('Źródło', esc(e.signal.source || ''))}${links([[LINK.analysis, 'Sygnały zewnętrzne w portalu']])}</td></tr></table></td></tr>`;
+        h += `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:4px solid ${COL.crit};border-radius:8px"><tr><td style="padding:13px 16px"><div style="font-size:11px;font-weight:700;color:${COL.crit}">${esc(KIND.signal)}</div><div style="font-size:15px;font-weight:600;color:#0f1b2d;margin-top:5px">${esc(e.name)}</div>${fact('Źródło', esc(e.signal.source || ''))}${(() => { const f = signalFacts(e); return fact('Stan obecny', esc(f.now.map((x) => `${x[0]}: ${x[1]}`).join('; '))) + fact('Stan zwykły', esc(f.normal.map((x) => `${x[0]}: ${x[1]}`).join('; '))); })()}${links([[LINK.analysis, 'Sygnały zewnętrzne w portalu'], [`${SITE}#/telemetria`, 'Wykresy w zakładce „Telemetria”']])}</td></tr></table></td></tr>`;
       }
     }
     if (events.length > 8) h += `<tr><td style="padding:6px 24px;font-size:13px;color:#475569">Pozostałe zmiany: ${events.length - 8}. Pełna lista: ${a(LINK.portal, 'dziennik zmian w portalu')}.</td></tr>`;

@@ -26,7 +26,7 @@ async function getJson(url, headers = {}, timeoutMs = 25000) {
 export function bgpState(cur, hist) {
   const base = median(hist.map((h) => h[1]).filter(Boolean));
   const ratio = cur.total ? cur.seen / cur.total : 1;
-  const drop = base ? cur.prefixes / base : 1;
+  const drop = base && typeof cur.prefixes === 'number' ? cur.prefixes / base : 1;
   if (ratio < 0.5 || drop < 0.5) return 'crit';
   if (ratio < 0.9 || drop < 0.9) return 'warn';
   return 'ok';
@@ -44,8 +44,13 @@ export async function readBgp(prev, now = Date.now(), get = getJson) {
     out.v4 = { seen: Number(v4.ris_peers_seeing) || 0, total: Number(v4.total_ris_peers) || 0, prefixes: Number(d.announced_space?.v4?.prefixes) || 0 };
     const v6 = d.visibility?.v6;
     if (v6) out.v6 = { seen: Number(v6.ris_peers_seeing) || 0, total: Number(v6.total_ris_peers) || 0, prefixes: Number(d.announced_space?.v6?.prefixes) || 0 };
+    // RIPEstat sometimes returns an empty "announced_space" while its collectors still see the network. A network seen by
+    // at least half of the collectors cannot announce zero prefixes, so such a zero is a missing value, not a withdrawal.
+    const vis = out.v4.total ? out.v4.seen / out.v4.total : 0;
+    out.hist = out.hist.filter((h) => !(h[1] === 0 && h[2] >= 50));
+    if (out.v4.prefixes === 0 && vis >= 0.5) { out.pfxMissing = true; out.v4.prefixes = null; if (out.v6) out.v6.prefixes = null; }
     out.state = bgpState(out.v4, out.hist);
-    out.hist.push([Math.floor(now / 60000), out.v4.prefixes, out.v4.total ? Math.round((out.v4.seen / out.v4.total) * 1000) / 10 : 0]);
+    if (!out.pfxMissing) out.hist.push([Math.floor(now / 60000), out.v4.prefixes, Math.round(vis * 1000) / 10]);
     out.hist = out.hist.slice(-MAX_HIST);
     out.ok = true;
   } catch (e) {

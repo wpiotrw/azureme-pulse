@@ -837,3 +837,7 @@ Typ zgłoszenia Microsoft oznaczający problem o ograniczonym zasięgu lub wpły
 Utrudnienie w działaniu usługi to ocena portalu, a nie klasyfikacja Microsoft. Portal oznacza tak poradę, która zaczęła się w ostatnich dwóch dobach i ma wpis Microsoft z ostatniej doby, albo którą Microsoft zaktualizował co najmniej dwa razy w ciągu ostatniej doby.|A service impairment is the portal's assessment, not a Microsoft classification. The portal marks this way an advisory that started in the last two days and has a Microsoft update from the last day, or that Microsoft updated at least twice in the last day.
 Ocena portalu: porada Microsoft, która zaczęła się w ostatnich dwóch dobach i ma wpis Microsoft z ostatniej doby, albo którą Microsoft zaktualizował co najmniej dwa razy w ciągu ostatniej doby. Microsoft nadal klasyfikuje takie zgłoszenie jako poradę.|Portal assessment: a Microsoft advisory that started in the last two days and has a Microsoft update from the last day, or that Microsoft updated at least twice in the last day. Microsoft still classifies such an issue as an advisory.
 Aktualizacja Microsoft|Microsoft update
+Wartość zwykła (mediana z ostatniej doby):|Usual value (median of the last day):
+prefiksów IPv4|IPv4 prefixes
+% sond|% of probes
+brak wartości w tym odczycie źródła.|no value in this reading of the source.

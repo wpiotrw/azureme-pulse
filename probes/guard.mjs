@@ -59,6 +59,18 @@ export function checkData(prev, next, now = Date.now()) {
   const n = next?.notify || {};
   if (n.sendError) out.push(item('poczta-blad', 'crit', `wysyłka wiadomości nie powiodła się: ${String(n.sendError).slice(0, 40)}`));
   if (n.sent && Object.keys(n.sent).length > 3000) out.push(item('poczta-stan', 'warn', `stan wysyłki ma ${Object.keys(n.sent).length} kluczy`));
+  // Sygnał zewnętrzny: ocena „duże odchylenie” musi wynikać z liczb. Sprzeczność (np. zero prefiksów przy pełnej widoczności tras)
+  // oznacza błędną odpowiedź źródła albo błąd reguły, a nie zdarzenie w sieci Microsoft.
+  const sg = next?.signals || {}; const mid = (a) => { if (!a.length) return 0; const x = a.slice().sort((p, q) => p - q); return x[Math.floor(x.length / 2)]; };
+  const b = sg.bgp;
+  if (b && b.ok && b.v4) {
+    const vis = b.v4.total ? b.v4.seen / b.v4.total : 0; const base = mid((b.hist || []).map((h) => h[1]).filter((v) => v > 0)); const pf = b.v4.prefixes;
+    if (pf === 0 && vis >= 0.5) out.push(item('sygnal-sprzeczny', 'crit', `trasy BGP: 0 prefiksów przy widoczności ${Math.round(vis * 100)}%`));
+    else if (b.state === 'crit' && !(vis < 0.5 || (base && typeof pf === 'number' && pf / base < 0.5))) out.push(item('sygnal-sprzeczny', 'crit', `trasy BGP: ocena „duże odchylenie” bez pokrycia w liczbach (widoczność ${Math.round(vis * 100)}%, prefiksy ${pf === null ? 'brak' : pf} przy zwykłych ${base})`));
+    if ((b.hist || []).some((h) => h[1] === 0 && h[2] >= 50)) out.push(item('sygnal-historia', 'warn', 'trasy BGP: w historii jest odczyt 0 prefiksów przy widocznych trasach'));
+  }
+  const a = sg.atlas;
+  if (a && a.ok && a.state === 'crit') { const base = mid((a.hist || []).slice(0, -1).map((h) => h[1]).filter((v) => v > 0)); if (!(a.n > 0) || !(base && a.reach < base - 20)) out.push(item('sygnal-sprzeczny', 'crit', `RIPE Atlas: ocena „duże odchylenie” bez pokrycia w liczbach (osiągalność ${a.reach}%, zwykle ${base}%, sondy ${a.n || 0})`)); }
   for (const g of Array.isArray(n.guard) ? n.guard : []) if (g && g.id) out.push(item(String(g.id).slice(0, 40), g.sev === 'crit' ? 'crit' : 'warn', String(g.text || '').slice(0, 200)));
   return out.slice(0, 20);
 }
@@ -78,6 +90,11 @@ export function lintMail(mail, changes = 0) {
   const guids = (`${subject} ${html}`.match(GUID) || []).length; const mails = (visible.match(MAIL) || []).filter((m) => !MAIL_OK.has(m)).length;
   if (guids || mails) out.push(item('poczta-identyfikatory', 'crit', `wiadomość zawiera pełne identyfikatory (${guids}) albo adresy e-mail (${mails})`));
   if (!subject.trim() || visible.length < 200) out.push(item('poczta-pusta', 'crit', 'wiadomość bez tematu albo prawie bez treści'));
+  // Wiadomość o sygnale zewnętrznym albo sondzie musi podawać liczby: stan obecny, stan zwykły i miejsce w portalu.
+  if (/Sygnał zewnętrzny: duże odchylenie|Awaria wykryta przez sondę portalu/.test(visible)) {
+    const lack = ['Stan obecny', 'Stan zwykły', 'Reguła', 'Gdzie w portalu'].filter((t) => !visible.includes(t));
+    if (lack.length) out.push(item('poczta-bez-liczb', 'crit', `wiadomość o sygnale albo sondzie bez części: ${lack.length} z 4`));
+  }
   return out;
 }
 

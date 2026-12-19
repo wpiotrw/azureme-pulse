@@ -48,4 +48,18 @@ assert.deepEqual(runGuard({}, base(), T), { at: new Date(T).toISOString(), items
   assert.deepEqual(lintMail({ subject: '', html: '<p>krótko</p>' }, 0).map((x) => x.id), ['poczta-pusta']);
   assert.ok(lintMail({ subject: 'x', html: 'y'.repeat(LIMITS.mailBytes + 10) }, 0).some((x) => x.id === 'poczta-rozmiar')); }
 
+// Sygnał sprzeczny z liczbami (zdarzenie z 19-12-2026: RIPEstat podał 0 prefiksów przy 325 z 325 kolektorów) i wiadomość bez liczb.
+{
+  const hist = []; for (let k = 0; k < 20; k += 1) hist.push([1000 + k * 15, 1260, 100]);
+  const mk = (bgp) => { const d = base(); d.signals = { ...(d.signals || {}), bgp }; return ids(d); };
+  assert.ok(mk({ ok: true, v4: { seen: 325, total: 325, prefixes: 0 }, hist: hist.concat([[1300, 0, 100]]), state: 'crit' }).includes('sygnal-sprzeczny'), 'zero prefiksów przy pełnej widoczności');
+  assert.ok(mk({ ok: true, v4: { seen: 325, total: 325, prefixes: 0 }, hist: hist.concat([[1300, 0, 100]]), state: 'crit' }).includes('sygnal-historia'));
+  assert.ok(mk({ ok: true, v4: { seen: 325, total: 325, prefixes: 1255 }, hist, state: 'crit' }).includes('sygnal-sprzeczny'), 'ocena bez pokrycia w liczbach');
+  assert.ok(!mk({ ok: true, v4: { seen: 325, total: 325, prefixes: 400 }, hist, state: 'crit' }).some((x) => x.startsWith('sygnal-')), 'prawdziwy spadek prefiksów');
+  assert.ok(!mk({ ok: true, v4: { seen: 40, total: 325, prefixes: 0 }, hist, state: 'crit' }).some((x) => x.startsWith('sygnal-')), 'prawdziwa utrata widoczności');
+  assert.ok(!mk({ ok: true, v4: { seen: 325, total: 325, prefixes: null }, pfxMissing: true, hist, state: 'ok' }).some((x) => x.startsWith('sygnal-')), 'brak wartości obsłużony przez sondę');
+  const filler = 'Treść wiadomości o stanie usług. '.repeat(12);
+  assert.deepEqual(lintMail({ subject: 'x', html: `<p>Sygnał zewnętrzny: duże odchylenie. ${filler}</p>` }, 1).map((x) => x.id), ['poczta-bez-liczb']);
+  assert.deepEqual(lintMail({ subject: 'x', html: `<p>Sygnał zewnętrzny: duże odchylenie. Stan obecny 1. Stan zwykły 2. Reguła. Gdzie w portalu. ${filler}</p>` }, 1), []);
+}
 console.log('GUARD TESTS PASSED');

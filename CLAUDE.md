@@ -30,6 +30,10 @@ Ten plik zawiera wyłącznie informacje potrzebne do budowania i testowania port
 
 Poziom między incydentem a poradą; ocena portalu, nie klasyfikacja Microsoft. Regułę ma tylko sonda (`isAttention` w `probes/health.mjs`): porada otwarta, która zaczęła się w ostatnich 48 godzinach i ma wpis Microsoft z ostatnich 24 godzin, albo ma co najmniej 2 wpisy z ostatnich 24 godzin. Sonda zapisuje pole `att`, a dla incydentów i utrudnień także `more`, `root` i `hist` (3 wcześniejsze wpisy). Portal (`isAtt` w `dev/src.html`) i poczta (`mailEvents` w `probes/notify.mjs`, pole `state.att`) tylko czytają `att`. Poczta: jedna wiadomość przy pojawieniu się, jedna po zamknięciu, bez wiadomości o aktualizacjach. Testy: `t11` (reguła), `t7` (poczta), `v30.py` (portal). Strażnik strony (`dev/guard/site.py`) porównuje stronę z danymi: reguły `strona-zgloszenie-niewidoczne` i `strona-utrudnienie-niewidoczne`.
 
+## Sygnały zewnętrzne i sondy w poczcie
+
+Wiadomość o sygnale zewnętrznym albo sondzie podaje liczby: `signalFacts` i `probeFacts` w `probes/notify.mjs` budują zdanie główne, tabelę „Stan obecny” i „Stan zwykły” (mediana z ostatniej doby), regułę, objaśnienie pomiaru i miejsce w portalu. Duże odchylenie sygnału trafia do poczty dopiero po potwierdzeniu w drugim odczycie źródła (`state.sigPend`). RIPEstat bywa niespójny: zero prefiksów przy widoczności tras co najmniej 50% to brak wartości (`pfxMissing`, `prefixes: null`), nie odchylenie. Strażnik: reguły `sygnal-sprzeczny`, `sygnal-historia` (dane) i `poczta-bez-liczb` (wiadomość). Testy: `t6`, `t7`, `t16`.
+
 ## Procedura zmiany portalu
 
 1. Edytować `dev/src.html`. Nowe polskie teksty dopisać do `dev/i18n/hand.txt` z tłumaczeniem.

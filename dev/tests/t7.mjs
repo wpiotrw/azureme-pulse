@@ -34,7 +34,10 @@ assert.deepEqual(types(base, d1, st), []); assert.deepEqual(types(d1, d2, st), [
 assert.deepEqual(types(u3, d4, st), []); assert.deepEqual(types(d4, d5, st), [], 'second outage within cooldown: no mail'); assert.ok(st.sent['probe:exo'] !== undefined);
 // 8. signal crit with cooldown
 const s1 = clone(base); s1.signals = { atlas: { ok: true, state: 'ok', n: 1000, reach: 97.8 } }; const s2 = clone(s1); s2.signals.atlas.state = 'crit'; const sst = {};
-assert.deepEqual(types(s1, s2, sst), ['signal']); assert.deepEqual(types(s1, s2, sst), []);
+s2.signals.atlas.fetched = 'A'; const s3 = clone(s2); s3.signals.atlas.fetched = 'B';
+assert.deepEqual(types(s1, s2, sst), [], 'first crit reading: wait for confirmation'); assert.deepEqual(types(s1, s2, sst), [], 'same reading again: still waiting');
+assert.deepEqual(types(s2, s3, sst), ['signal'], 'second reading confirms'); assert.deepEqual(types(s2, s3, sst), [], 'reported once');
+{ const one = {}; const ok = clone(s1); ok.signals.atlas.fetched = 'C'; N.mailEvents(s1, s2, one, T); assert.deepEqual(N.mailEvents(s2, ok, one, T + 300000), [], 'crit not confirmed by the next reading: no mail'); assert.equal(one.sigPend.atlas, undefined); }
 // 9. mails render; subjects; links; no "undefined"
 n = clone(base); for (const h of n.health) for (const i of h.issues) if (i.id === 'MO1550821') { i.updateAt = '2026-11-14T02:00:00Z'; i.status = 'restoringService'; }
 n.signals = live.signals; ev = N.mailEvents(base, n, {}, T);
@@ -70,5 +73,27 @@ const th = clone(base); th.health[0].checks.find((c) => c.id === 'teams').state 
   const mc = N.buildMail(cls, e, null, TL + 900000); assert.ok(mc.subject.includes('Utrudnienie w działaniu usługi: zgłoszenie zamknięte IT1596419'), `closing subject: ${mc.subject}`);
   assert.deepEqual(N.mailEvents(upd, cls, st, TL + 1200000), [], 'closing is reported once');
   const G = await import('../../probes/guard.mjs'); assert.deepEqual(G.lintMail(m, 1), [], 'guard accepts the att mail');
+}
+// Precyzyjny opis sygnału i sondy: stan obecny i stan zwykły z liczbami.
+{
+  const hist = []; for (let k = 0; k < 20; k += 1) hist.push([1000 + k * 15, 1260, 100]);
+  const bg = { ok: true, source: 'RIPEstat', asn: 8075, fetched: 'X', hist, v4: { seen: 325, total: 325, prefixes: 410 }, state: 'crit' };
+  const f = N.signalFacts({ type: 'signal', key: 'bgp', name: 'Trasy BGP sieci Microsoft (AS8075)', signal: bg });
+  assert.ok(f.lead.includes('rozgłasza 410 prefiksów IPv4, zwykle 1260 (33% zwykłej wartości)') && f.lead.includes('dwóch kolejnych odczytach'), f.lead);
+  assert.deepEqual(f.now[0], ['Rozgłaszane prefiksy IPv4', '410']); assert.ok(f.normal[0][1].startsWith('1260 (mediana z 20 odczytów'));
+  const at = { ok: true, source: 'RIPE Atlas', msm: 1, fetched: 'X', hist: [[1, 95.2, 11], [2, 95.4, 10], [3, 95.3, 10], [4, 61.2, 30]], n: 1000, okCount: 612, reach: 61.2, med: 30.1, countries: 110, state: 'crit' };
+  const fa = N.signalFacts({ type: 'signal', key: 'atlas', name: 'x', signal: at }); assert.ok(fa.lead.includes('61,2% sond RIPE Atlas, zwykle 95,3%'), fa.lead);
+  const fr = N.signalFacts({ type: 'signal', key: 'radar', name: 'x', signal: { ok: true, source: 'Cloudflare Radar', values: [0.7, 0.72, 0.74, 0.71, 0.2, 0.2], week: { ratio: 31, state: 'crit' }, state: 'crit' } }); assert.ok(fr.lead.includes('31% ruchu z tej samej godziny tydzień wcześniej'), fr.lead);
+  const samples = []; for (let k = 0; k < 30; k += 1) samples.push({ t: k, r: { entra: [1, 300 + k, 200] } }); samples.push({ t: 30, r: { entra: [0, 10000, 0] } }, { t: 31, r: { entra: [0, 10000, 0] } });
+  const pe = { type: 'probe-down', sev: 'crit', probe: { id: 'entra', name: 'Entra ID', what: 'metadane OpenID Connect', url: 'https://login.microsoftonline.com/', expect: '200', last: { ok: false, code: 0, ms: 10000, err: 'timeout' } }, samples };
+  const fp = N.probeFacts(pe); assert.ok(fp.lead.includes('„Entra ID”') && fp.lead.includes('brak odpowiedzi serwera'), fp.lead);
+  assert.deepEqual(fp.normal[0], ['Kod odpowiedzi', '200']); assert.ok(fp.normal[1][1].startsWith('315 ms (mediana z 30 poprawnych pomiarów'), fp.normal[1][1]);
+  const L = JSON.parse(readFileSync(new URL('./data/live35.json', import.meta.url), 'utf8')); L.signals.bgp = bg;
+  const m = N.buildMail(L, [{ type: 'signal', sev: 'crit', key: 'bgp', name: 'Trasy BGP sieci Microsoft (AS8075)', signal: bg }], null, Date.parse(L.generated));
+  for (const t of ['Stan obecny', 'Stan zwykły', 'Reguła', 'Co mierzy sygnał', 'Gdzie w portalu', 'Analiza incydentów', '410', '1260']) assert.ok(m.html.includes(t), `signal mail lacks: ${t}`);
+  writeFileSync(process.env.MAIL_OUT_SIG || '/tmp/mail_sig.html', m.html);
+  const mp = N.buildMail(L, [pe], null, Date.parse(L.generated)); for (const t of ['Stan obecny', 'Stan zwykły', '315 ms', 'Sondy HTTP']) assert.ok(mp.html.includes(t), `probe mail lacks: ${t}`);
+  writeFileSync(process.env.MAIL_OUT_PROBE || '/tmp/mail_probe.html', mp.html);
+  const G = await import('../../probes/guard.mjs'); assert.deepEqual(G.lintMail(m, 1), []); assert.deepEqual(G.lintMail(mp, 1), []);
 }
 console.log('ALL MAIL TESTS PASSED');
