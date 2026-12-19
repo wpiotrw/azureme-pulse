@@ -3584,7 +3584,6 @@ function renderReg(d){
 fetch("incidents.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);var lm=r.headers.get("last-modified");if(lm&&!isNaN(Date.parse(lm))){FRREG=new Date(lm).toISOString();renderFresh();}return r.json();}).then(renderReg).catch(function(){if($("reg-empty"))$("reg-empty").textContent="Rejestr incydentów jest dostępny w wersji opublikowanej pod adresem pulse.azureme.pl.";});
 })();
 </script>
-<img src="proba-straznika.png" alt="" width="1" height="1" hidden>
 <!--COUNTER-->
 </body>
 </html>
