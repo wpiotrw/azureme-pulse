@@ -60,6 +60,12 @@ assert.deepEqual(runGuard({}, base(), T), { at: new Date(T).toISOString(), items
   assert.ok(!mk({ ok: true, v4: { seen: 325, total: 325, prefixes: null }, pfxMissing: true, hist, state: 'ok' }).some((x) => x.startsWith('sygnal-')), 'brak wartości obsłużony przez sondę');
   const filler = 'Treść wiadomości o stanie usług. '.repeat(12);
   assert.deepEqual(lintMail({ subject: 'x', html: `<p>Sygnał zewnętrzny: duże odchylenie. ${filler}</p>` }, 1).map((x) => x.id), ['poczta-bez-liczb']);
+  // Region i kraje w wiadomości o zdarzeniu, mapa w raporcie dobowym, obraz osadzony bez załącznika.
+  assert.deepEqual(lintMail({ subject: 'x', html: `<p>Stan według źródeł w chwili wysyłki. ${filler}</p>` }, 1).map((x) => x.id), ['poczta-bez-regionu']);
+  assert.deepEqual(lintMail({ subject: 'x', html: `<p>Region według Microsoft: Europa. Stan według źródeł w chwili wysyłki. ${filler}</p>` }, 1), []);
+  assert.deepEqual(lintMail({ subject: 'x', html: `<p>Stan według źródeł w chwili raportu. ${filler}</p>` }, 0).map((x) => x.id), ['poczta-bez-mapy']);
+  assert.deepEqual(lintMail({ subject: 'x', html: `<p>Stan według źródeł w chwili raportu. Mapa stanu. <img src="cid:mapa-1"> ${filler}</p>`, attachments: [{ contentId: 'mapa-1' }] }, 0), []);
+  assert.deepEqual(lintMail({ subject: 'x', html: `<p>Region według Microsoft. Stan według źródeł w chwili wysyłki. <img src="cid:mapa-2"> ${filler}</p>`, attachments: [] }, 1).map((x) => x.id), ['poczta-obraz']);
   assert.deepEqual(lintMail({ subject: 'x', html: `<p>Sygnał zewnętrzny: duże odchylenie. Stan obecny 1. Stan zwykły 2. Reguła. Gdzie w portalu. ${filler}</p>` }, 1), []);
 }
 console.log('GUARD TESTS PASSED');

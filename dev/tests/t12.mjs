@@ -57,9 +57,10 @@ const live = JSON.parse(readFileSync(new URL('./data/live21.json', import.meta.u
   assert.match(m.subject, /^\[AzureMe Pulse\] Azure \[West Europe\]: odstępstwo według strony stanu, usługi: 2$/);
   assert.ok(m.html.includes('Azure: odstępstwo według strony stanu') && m.html.includes('Strona stanu Azure pokazuje usługi w stanie innym niż „w normie”.'));
   assert.ok(m.html.includes('Azure, region West Europe</div>') && m.html.includes('Strona stanu Azure pokazuje'));
-  const src = m.html.slice(m.html.indexOf('Strona stanu Azure: usługi w regionach')); assert.ok(/Regiony z odstępstwem: 3/.test(src) && /Usługi z odstępstwem: 2/.test(src));
+  assert.ok(m.html.includes('Geografie Azure') && m.html.includes('Kraje (według położenia regionów)') && m.html.includes('Holandia') && m.attachments.length >= 1, 'region, kraj i mapa w wiadomości o odstępstwie');
+  const src = m.html.slice(m.html.indexOf('Stan według źródeł')); assert.ok(/Regiony z odstępstwem: 3/.test(src) && /Usługi z odstępstwem: 2/.test(src));
   const okMail = N.buildMail(p, [], '2026-11-30', T).html; assert.ok(/wszystkie usługi w normie \(usługi: 90, regiony: \d+\)/.test(okMail));
-  const none = JSON.parse(JSON.stringify(live)); delete none.azstatus; const nm = N.buildMail(none, [], '2026-11-30', T).html; assert.ok(/Strona stanu Azure: usługi w regionach[\s\S]{0,700}brak odczytu/.test(nm));
+  const none = JSON.parse(JSON.stringify(live)); delete none.azstatus; const nm = N.buildMail(none, [], '2026-11-30', T).html; assert.ok(/usługi w regionach<\/div><\/td><td[^>]*><span[^>]*>brak odczytu/.test(nm));
   if (process.env.MAIL_OUT) writeFileSync(process.env.MAIL_OUT, m.html); }
 // 6. Rejestr regionów: każdy region ma strefy i parę; historia czasu odpowiedzi rośnie do HIST pozycji, błąd zapisuje 0.
 { for (const r of REGIONS) assert.ok(Array.isArray(META[r[0]]) && typeof META[r[0]][0] === 'number', r[0]);
@@ -101,8 +102,9 @@ const live = JSON.parse(readFileSync(new URL('./data/live21.json', import.meta.u
     const mail = N.buildMail(n, ev, null, T);
     assert.equal(mail.subject, '[AzureMe Pulse] Nowy incydent Azure AB1C-DE2: Azure Storage experiencing issues across multiple regions');
     assert.ok(/Microsoft opublikował incydent na stronie stanu Azure\./.test(mail.html) && !/liczba zmian/.test(mail.html) && !/odstępstwo według strony stanu/.test(mail.html), 'ramka powodu mówi o incydencie');
-    assert.ok(/Impact Statement<\/div>/.test(mail.html) && /Current Status<\/div>/.test(mail.html) && /We are investigating\./.test(mail.html) && /Identyfikator Microsoft:<\/span> AB1C-DE2/.test(mail.html) && /13-12-2026 20:43/.test(mail.html), 'opis Microsoft w częściach, czas aktualizacji');
-    assert.ok(/Storage Accounts<\/td><td[^>]*>regiony: 14/.test(mail.html) && /regiony 14, usługi 2/.test(mail.html) && /status\/history/.test(mail.html));
+    assert.ok(/Microsoft: Impact Statement<\/td>/.test(mail.html) && /Microsoft: Current Status<\/td>/.test(mail.html) && /We are investigating\./.test(mail.html) && />AB1C-DE2</.test(mail.html) && /13-12-2026 20:43/.test(mail.html), 'opis Microsoft w częściach, czas aktualizacji');
+    assert.ok(/Storage Accounts<\/span><\/td><td[^>]*><span[^>]*>14</.test(mail.html) && /regiony: 14, usługi: 2/.test(mail.html) && /status\/history/.test(mail.html));
+    assert.ok(mail.attachments.length === 2 && /Mapa: Europa/.test(mail.html) && /Mapa: Ameryki/.test(mail.html) && /Kraje \(według położenia regionów\)/.test(mail.html) && /Stany Zjednoczone/.test(mail.html) && /Regiony z odstępstwem/.test(mail.html), 'mapy geografii, kraje i tabela regionów');
     if (process.env.MAIL_OUT) writeFileSync(process.env.MAIL_OUT.replace(/\.html$/, '') + '-wide.html', mail.html);
     // kolejne regiony i regiony wracające do normy: bez wiadomości i bez wpisów o regionach
     const n2 = st(wide(regs.concat(more))); assert.equal(az(N.mailEvents(n, n2, state, T + 10 * 60000)).length, 0, 'kolejne regiony bez wiadomości'); assert.equal(az(N.diffEvents(n, n2)).length, 0);

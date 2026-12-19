@@ -36,7 +36,8 @@ const US = [{ k: 'us', n: 'Stany Zjednoczone', b: [-125, 24.5, -67, 49.5] }]; co
   const ev = N.mailEvents(prev, live, {}, now).filter((e) => e.issue && e.issue.id === 'MO1574146'); assert.equal(ev.length, 1);
   const m = N.buildMail(live, ev, null, now).html;
   assert.ok(m.includes('Obszar incydentu obejmuje lokalizację 1 z 2 tenantów; widoczny w 2 z 2.'));
-  assert.ok(/lokalizacja: Polska[\s\S]{0,300}widoczny, obszar poza lokalizacją tenanta/.test(m) && /lokalizacja: Ameryka Północna[\s\S]{0,300}dotyczy lokalizacji tenanta/.test(m));
+  assert.ok(/widoczny, obszar poza lokalizacją tenanta[\s\S]{0,300}lokalizacja: Polska/.test(m) && /dotyczy lokalizacji tenanta[\s\S]{0,300}lokalizacja: Ameryka Północna/.test(m));
+  assert.ok(m.includes('Zasięg w monitorowanych tenantach') && m.includes('Region według Microsoft') && m.includes('Mapa obszaru zgłoszenia'));
   const bare = JSON.parse(JSON.stringify(live)); for (const h of bare.health) delete h.loc; const m2 = N.buildMail(bare, ev, null, now).html; assert.ok(m2.includes('widoczny, lokalizacja tenanta nieznana'));
   if (process.env.MAIL_OUT) writeFileSync(process.env.MAIL_OUT, m); }
 // 5. Regiony Azure z Azure Resource Graph: tylko nazwy regionów, bez identyfikatorów subskrypcji; błąd zapytania nie psuje odczytu zdarzeń.

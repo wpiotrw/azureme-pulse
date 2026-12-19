@@ -37,7 +37,7 @@ let ev = N.mailEvents(before, withGeo, {}, T); assert.equal(ev[0].type, 'new'); 
 let mail = N.buildMail(withGeo, ev, null, T); let html = mail.html; const why = html.slice(html.indexOf('Powód powiadomienia'), html.indexOf('Stan według źródeł'));
 // obszar jest w temacie, w wyróżnionej ramce na górze wiadomości, w tabeli źródeł i w karcie zgłoszenia
 assert.match(mail.subject, /EX1561765 \[Stany Zjednoczone – część północna\]:/);
-assert.ok(why.includes('Obszar wskazany przez Microsoft') && why.includes('border:2px solid') && /font-size:19px[^>]*>Stany Zjednoczone – część północna</.test(why));
+assert.ok(why.includes('Region według Microsoft') && why.includes('Kraje wymienione przez Microsoft') && why.includes('Stany Zjednoczone – część północna') && why.includes('Mapa obszaru zgłoszenia') && why.includes('Region i kraje według Microsoft'), 'region, kraje i mapa w wiadomości'); assert.ok(mail.attachments.length >= 1 && mail.attachments[0].contentType === 'image/png' && html.includes(`cid:${mail.attachments[0].contentId}`) && Buffer.from(mail.attachments[0].bytes, 'base64').subarray(1, 4).toString() === 'PNG', 'mapa jako obraz osadzony');
 assert.ok(html.includes('Obszar: Stany Zjednoczone – część północna')); assert.ok(html.split('Stany Zjednoczone – część północna').length - 1 >= 3);
 ev = N.mailEvents(before, live, {}, T); mail = N.buildMail(live, ev, null, T);
 assert.ok(mail.html.includes('nie wskazano – zgłoszenie może dotyczyć dowolnego regionu')); assert.ok(!/\[/.test(mail.subject.replace('[AzureMe Pulse]', ''))); assert.ok(!mail.html.includes('Obszar: '));

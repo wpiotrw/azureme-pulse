@@ -9,10 +9,11 @@ import { createHmac } from 'node:crypto';
 import { snapRows, FIELD, fieldText } from './tenantcfg.mjs';
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 import { githubOidcToken, graphToken } from './health.mjs';
-import { geoText } from './geo.mjs';
+import { geoText, AREAS } from './geo.mjs';
 import { byRegion, byService } from './azstatus.mjs';
 import { lintMail } from './guard.mjs';
 import { reach as tenantReach } from './tenantloc.mjs';
+import { build as buildLayout } from './mail2.mjs';
 
 const SITE = 'https://pulse.azureme.pl/';
 const DAILY_HOUR_UTC = 6;
@@ -596,250 +597,6 @@ function eventSubject(e) {
   return `Sygnał zewnętrzny: ${e.name}, duże odchylenie`;
 }
 
-export function buildMail(st, events, daily, now = Date.now()) {
-  const S = summary(st, now);
-  const worst = events.some((e) => e.sev === 'crit') || S.probesDown || S.incidents.length ? 'crit' : S.advisories.length || events.some((e) => e.sev === 'warn') ? 'warn' : 'ok';
-  const headline = S.incidents.length ? `Aktywne incydenty Microsoft: ${S.incidents.length}` : S.probesDown ? 'Sondy portalu wykrywają brak odpowiedzi' : S.advisories.length ? `Brak aktywnych incydentów. Aktywne porady: ${S.advisories.length}` : S.healthRead ? 'Brak aktywnych incydentów i porad' : 'Brak odczytu Microsoft Service health';
-  const counts = `incydenty ${S.incidents.length}, porady ${S.advisories.length}, sondy ${S.probesAll - S.probesDown} z ${S.probesAll}`;
-  const subject = events.length
-    ? `[AzureMe Pulse] ${eventSubject(events[0])}${events.length > 1 ? ` (+${events.length - 1})` : ''}`
-    : `[AzureMe Pulse] Raport dobowy ${daily.split('-').reverse().join('-')}: ${counts}`;
-  const nowIso = new Date(now).toISOString();
-  const F = 'font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif';
-  const a = (href, text, extra = '') => `<a href="${esc(href)}" style="color:#0b63ce;text-decoration:underline;${extra}">${esc(text)}</a>`;
-  const dot = (c) => `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${COL[c]};margin-right:7px"></span>`;
-  const chip = (text, c) => `<span style="display:inline-block;padding:2px 9px;border-radius:999px;background:${BG[c]};color:${COL[c]};font-size:12px;font-weight:700;white-space:nowrap">${esc(text)}</span>`;
-  // Section heading; a trailing "(N)" becomes a rounded counter tile on the left, as in the portal.
-  const h2 = (t) => { const m = /^(.*) \((\d+)\)$/.exec(t); return `<tr><td style="padding:26px 24px 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #7fa8ea;border-radius:12px;background:#e6f0ff"><tr>${m ? `<td width="50" valign="middle" style="padding:9px 0 9px 12px"><div style="width:34px;height:34px;line-height:34px;border-radius:10px;text-align:center;font-size:17px;font-weight:700;background:#0b63ce;color:#ffffff">${m[2]}</div></td>` : ''}<td valign="middle" style="padding:11px 14px 11px ${m ? '6px' : '14px'};font-size:18px;font-weight:700;color:#0f2a55;line-height:1.3">${esc(m ? m[1] : t)}</td></tr></table></td></tr>`; };
-  const tile = (v, k, c, href) => `<td width="50%" valign="top" style="padding:5px"><a href="${esc(href)}" style="text-decoration:none"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-top:3px solid ${COL[c]};border-radius:8px"><tr><td style="padding:11px 14px"><div style="font-size:24px;line-height:1.15;font-weight:700;color:${COL[c]};white-space:nowrap">${esc(v)}</div><div style="font-size:13px;color:#475569;margin-top:2px">${esc(k)}</div></td></tr></table></a></td>`;
-  const links = (list) => `<div style="margin-top:10px;font-size:13px;line-height:1.9">${list.map(([href, text]) => a(href, text)).join(' &nbsp;·&nbsp; ')}</div>`;
-  const fact = (k, v) => (v ? `<div style="font-size:13px;color:#334155;margin-top:3px;overflow-wrap:anywhere;word-break:break-word"><span style="color:#64748b">${esc(k)}:</span> ${v}</div>` : '');
-  const issueLinks = (i) => links([[LINK.issues, 'Zgłoszenie w portalu'], ...(isIncident(i) ? [[LINK.analysis, 'Karta analizy incydentu']] : []), [LINK.admin(i.id), 'Centrum administracyjne Microsoft 365'], [LINK.m365, 'Publiczna strona stanu usług']]);
-  // Report card: the same layout as the portal details (tiles, framed Microsoft text split into points, reach, buttons).
-  const sents = (t) => { const m = String(t || '').replace(/\s+/g, ' ').trim().match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g) || []; const out = []; for (let x of m) { x = x.trim(); if (!x) continue; if (out.length && (/\b(e\.g|i\.e|etc|vs|approx|incl)\.$/i.test(out[out.length - 1]) || x.length < 12)) out[out.length - 1] += ` ${x}`; else out.push(x); } return out; };
-  const points = (t) => { const l = sents(t); return l.length > 1 ? `<ul style="margin:0;padding:0 0 0 18px">${l.map((x) => `<li style="font-size:13.5px;line-height:1.5;color:#1f2937;margin:0 0 5px">${esc(x)}</li>`).join('')}</ul>` : `<div style="font-size:13.5px;line-height:1.5;color:#1f2937">${esc(l[0] || '')}</div>`; };
-  const box = (title, sub, inner) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px;border:1px solid #b4bfce;border-radius:10px;background:#f8fafc"><tr><td style="padding:11px 14px 12px"><div style="font-size:13.5px;font-weight:700;color:#0f1b2d;margin-bottom:6px">${esc(title)}${sub ? ` <span style="font-weight:400;font-size:12px;color:#64748b">${esc(sub)}</span>` : ''}</div>${inner}</td></tr></table>`;
-  const cell = (label, value, sub, c) => `<td width="50%" valign="top" style="padding:4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${c ? COL[c] : '#b4bfce'};border-radius:10px"><tr><td style="padding:9px 12px"><div style="font-size:12px;color:#64748b;line-height:1.3">${esc(label)}</div><div style="font-size:15px;font-weight:700;color:${c ? COL[c] : '#0f1b2d'};line-height:1.3;margin-top:2px">${esc(value)}</div>${sub ? `<div style="font-size:12px;color:#64748b;line-height:1.35;margin-top:2px">${esc(sub)}</div>` : ''}</td></tr></table></td>`;
-  const sinceTxt = (iso) => { const t = Date.parse(iso); return Number.isNaN(t) ? 'brak danych' : `${span(Math.max(0, Math.round((now - t) / 60000)))} temu`; };
-  const buttons = (list) => { let r = ''; for (let k = 0; k < list.length; k += 2) r += `<tr>${list.slice(k, k + 2).map(([href, text]) => `<td width="50%" valign="top" style="padding:4px"><a href="${esc(href)}" style="display:block;border:1px solid #b9cdf3;border-radius:9px;padding:10px 8px;text-align:center;font-size:13px;font-weight:700;color:#0b63ce;text-decoration:none;line-height:1.3">${esc(text)}</a></td>`).join('')}${list.length - k === 1 ? '<td width="50%"></td>' : ''}</tr>`; return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:6px">${r}</table>`; };
-  const issueCard = (i, kind, c, full, no) => {
-    const upT = i.updateAt || i.modified; const t0 = Date.parse(i.start); const t1 = i.resolved ? Date.parse(i.end || upT) : now;
-    const dur = !Number.isNaN(t0) && t1 > t0 ? span(Math.round((t1 - t0) / 60000)) : 'brak danych';
-    const nx = !i.resolved && i.next && !Number.isNaN(Date.parse(i.next)) ? Date.parse(i.next) : NaN; const late = !Number.isNaN(nx) && nx < now;
-    const stC = i.resolved ? 'ok' : statusClass(i.status) === 'crit' ? 'crit' : 'warn';
-    return `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:5px solid ${COL[c]};border-radius:14px"><tr><td style="padding:14px 12px 12px 14px">`
-      + (kind ? `<div style="font-size:12.5px;font-weight:700;color:${COL[c]};padding:0 4px 4px">${esc(kind)}</div>` : '')
-      + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${no ? `<td width="40" valign="top" style="padding:0 0 0 4px"><div style="width:30px;height:30px;line-height:30px;border-radius:9px;text-align:center;font-size:15px;font-weight:700;background:${BG[c]};color:${COL[c]}">${no}</div></td>` : ''}<td valign="middle" style="font-size:16px;font-weight:700;color:#0f1b2d;line-height:1.35;padding:0 4px">${esc(i.title)}</td></tr></table>`
-      + `<div style="padding:7px 4px 6px">${isIncident(i) ? chip('Incydent', 'crit') : i.att && !i.resolved ? chip('Utrudnienie', 'att') : chip('Porada', 'warn')} &nbsp;<a href="${esc(LINK.admin(i.id))}" style="font-size:14px;font-weight:700;color:#0b63ce">${esc(i.id)}</a>${i.service ? ` &nbsp;<span style="font-size:13px;color:#64748b">${esc(i.service)}</span>` : ''}</div>`
-      + areaBand(i, '2px 4px 8px')
-      + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${cell('Stan według Microsoft', i.resolved ? 'Zamknięte' : hstWord(i.status), i.resolved ? hstWord(i.status) : '', stC)}${cell(i.resolved ? 'Czas trwania' : 'Trwa', dur, i.start ? `od ${both(i.start)}` : '', '')}</tr><tr>${cell(i.resolved ? 'Zamknięty przez Microsoft' : 'Ostatni wpis Microsoft', sinceTxt(upT), both(upT), '')}${i.resolved ? cell('Koniec wpływu na użytkowników', i.end ? both(i.end) : 'nie podano', '', '') : cell('Następna aktualizacja', Number.isNaN(nx) ? 'nie podano' : late ? 'termin minął' : `za ${span(Math.round((nx - now) / 60000))}`, Number.isNaN(nx) ? '' : both(i.next), late ? 'warn' : '')}</tr></table>`
-      + `<div style="padding:0 4px">`
-      + (full && i.more ? box('Więcej informacji', '(More info)', points(cut(i.more, 700))) : '')
-      + (full && i.root ? box('Przyczyna źródłowa', '(Root cause)', points(cut(i.root, 600))) : '')
-      + (full && i.impact ? box('Wpływ na użytkowników', '', points(cut(i.impact, 600))) : '')
-      + (full && i.current ? box(i.resolved ? 'Komunikat końcowy Microsoft' : 'Bieżący stan', 'ostatni wpis Microsoft, w skrócie', points(cut(i.current, 900))) : '')
-      + (full && i.scope ? box('Zakres', '', points(cut(i.scope, 500))) : '')
-      + ((i.tenants || []).length || i.restoredAt ? box('Zasięg', '', ((i.tenants || []).length ? reachTable(i) : '') + (i.restoredAt ? `<div style="font-size:13px;color:#334155;line-height:1.5;margin-top:4px">Przywrócony przez Microsoft ${esc(both(i.restoredAt))}${i.goneAt ? `; wcześniej niewidoczny w odczycie od ${esc(both(i.goneAt))}` : ''}.</div>` : '')) : '')
-      + (full && Array.isArray(i.affected) && i.affected.length ? box('Usługi objęte zgłoszeniem', `(${i.affected.length})`, `<div style="font-size:13px;color:#334155;line-height:1.5">${esc(i.affected.map((x) => x.n).filter(Boolean).slice(0, 14).join(', '))}</div>`) : '')
-      + `</div>` + buttons([[LINK.issues, 'Zgłoszenie w portalu'], ...(isIncident(i) ? [[LINK.analysis, 'Karta analizy']] : []), [LINK.admin(i.id), 'Centrum administracyjne'], [LINK.m365, 'Publiczna strona stanu usług']])
-      + `</td></tr></table></td></tr>`;
-  };
-
-  let h = `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(subject)}</title></head><body style="margin:0;padding:0;background:#f1f4f9;${F};color:#1f2937">`;
-  h += `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(`${headline}. Porady: ${S.advisories.length}. Sondy portalu: ${S.probesAll - S.probesDown} z ${S.probesAll} odpowiada.`)}</div>`;
-  h += `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f4f9"><tr><td align="center" style="padding:18px 10px"><table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;table-layout:fixed;background:#ffffff;border:1px solid #b4bfce;border-top:5px solid ${COL[events.length && events[0].att && events[0].type === 'new' ? 'att' : worst]};border-radius:12px">`;
-  h += `<tr><td style="padding:20px 24px 4px"><div style="font-size:12px;letter-spacing:.14em;font-weight:700;color:#0b63ce">AZUREME PULSE</div><div style="font-size:22px;font-weight:700;color:#0f1b2d;margin-top:4px;line-height:1.25">${esc(events.length ? (events[0].att ? (events[0].type === 'closed' ? `${ATT_NAME}: zgłoszenie zamknięte` : ATT_NAME) : events[0].type === 'closed' && isFalse(events[0].issue) ? 'Incydent zamknięty przez Microsoft jako fałszywy alarm' : KIND[events[0].type]) : 'Raport dobowy')}</div><div style="font-size:13px;color:#64748b;margin-top:3px">${esc(both(nowIso))}</div></td></tr>`;
-  let evNo = 0;
-  // The area named by Microsoft is key information: one framed band, large text, colour of the state. Shown for every incident.
-  // Reach of an incident, one row per tenant: where the tenant is located and how the area named by Microsoft relates to it.
-  const reachTable = (i) => {
-    const rows = tenantReach(i, st.health);
-    if (!rows.length) return '';
-    const inN = rows.filter((r) => r.v === 'in').length; const vis = rows.filter((r) => r.v !== 'hidden').length;
-    const sum = (i.geo || []).length ? `Obszar incydentu obejmuje lokalizację ${inN} z ${rows.length} tenantów; widoczny w ${vis} z ${rows.length}.` : `Widoczny w ${vis} z ${rows.length} tenantów; Microsoft nie wskazał obszaru.`;
-    return `<div style="font-size:14px;font-weight:700;color:#0f1b2d;line-height:1.4;margin-bottom:6px">${esc(sum)}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #b4bfce">${rows.map((r, k) => `<tr><td width="36" valign="top" style="padding:8px 0;border-bottom:1px solid #dfe5ee"><div style="width:26px;height:26px;line-height:26px;border-radius:8px;text-align:center;font-size:13px;font-weight:700;background:#e6f0ff;color:#0f2a55">${k + 1}</div></td><td valign="top" style="padding:8px 8px 8px 0;border-bottom:1px solid #dfe5ee;font-size:14px;line-height:1.4;color:#0f1b2d"><b>${esc(r.label)}</b><div style="font-size:12.5px;color:#64748b">${r.where ? `lokalizacja: ${esc(r.where)}` : 'lokalizacja nieznana'}${r.country ? `; kraj rejestracji: ${esc(r.country)}` : ''}</div><div style="font-size:13.5px;font-weight:700;color:${COL[r.c]};margin-top:2px">${dot(r.c)}${esc(r.text)}</div></td></tr>`).join('')}</table>`;
-  };
-  const areaBand = (i, pad = '10px 0 2px') => {
-    if (!isIncident(i)) return '';
-    const t = geoText(i.geo); if (!t && i.resolved) return ''; const c = !t ? 'mute' : i.resolved ? 'ok' : statusClass(i.status) === 'crit' ? 'crit' : 'warn';
-    const bd = { crit: '#c81e1e', warn: '#b45309', ok: '#15803d', mute: '#94a3b8' }[c]; const bg = { crit: '#fef2f2', warn: '#fff7ed', ok: '#f0fdf4', mute: '#f8fafc' }[c];
-    return `<div style="padding:${pad}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid ${bd};border-radius:12px;background:${bg}"><tr><td width="44" valign="middle" align="center" style="padding:10px 0 10px 10px"><div style="width:34px;height:34px;line-height:34px;border-radius:50%;background:${bd};color:#ffffff;font-size:18px;font-weight:700;text-align:center">&#9678;</div></td><td valign="middle" style="padding:9px 12px 10px 10px"><div style="font-size:12.5px;color:#475569;line-height:1.3">Obszar wskazany przez Microsoft</div><div style="font-size:${t ? 19 : 15}px;font-weight:700;color:${t ? bd : '#334155'};line-height:1.3">${t ? esc(t) : 'nie wskazano – zgłoszenie może dotyczyć dowolnego regionu'}</div></td></tr></table></div>`;
-  };
-  let whyBox = '';
-  if (events.length) {
-    let w = '';
-    for (const e of events.slice(0, 8)) {
-      const y = whyEvent(e);
-      const lk = e.issue ? linkOf(st, e.issue.id) : null;
-      if (lk) y.items.push(['Możliwa kontynuacja', lk.dir === 'next' ? `${lk.id}, trwający incydent tej samej usługi. To wniosek portalu z czasu i usługi, a nie informacja Microsoft.` : `zgłoszenia ${lk.id}, które Microsoft zamknął w tym samym czasie. To wniosek portalu, a nie informacja Microsoft.`]);
-      const who = e.type === 'recipients' ? 'Konfiguracja portalu, adresaci powiadomień' : e.tc ? 'Konfiguracja portalu, lista tenantów' : e.issue ? `${e.issue.id}${e.issue.service ? `, ${e.issue.service}` : ''}` : e.azi ? `${e.azi.inc.id ? `${e.azi.inc.id}, ` : ''}Azure` : e.azw ? `Azure, regiony: ${e.azw.regions.length}` : e.az ? `Azure, region ${e.az.region}` : e.probe ? e.probe.name : e.name;
-      // Układ: zgłoszenie i zdanie główne, obszar, fakty w wierszach (etykieta nad wartością), czasy z czasem polskim jako wartością główną, treść Microsoft w osobnych białych ramkach w punktach.
-      const rel = (iso) => { const m = Math.round((now - Date.parse(iso)) / 60000); return Math.abs(m) < 1 ? 'teraz' : m < 0 ? `za ${span(-m)}` : `${span(m)} temu`; };
-      const facts = y.items.filter((x) => !(x[2] && x[2].x));
-      const texts = y.items.filter((x) => x[2] && x[2].x);
-      const cmpCol = (title, rows, col) => `<td width="50%" valign="top" style="padding:9px 11px;background:#ffffff;border:1px solid #b9cbee;border-top:4px solid ${col};border-radius:8px"><div style="font-size:13px;font-weight:700;color:${col};line-height:1.3;margin-bottom:5px">${title}</div>${rows.map((r) => `<div style="font-size:12.5px;color:#55657d;line-height:1.3;margin-top:6px">${esc(r[0])}</div><div style="font-size:14.5px;font-weight:700;color:#0f1b2d;line-height:1.35;overflow-wrap:anywhere;word-break:break-word">${esc(r[1])}</div>`).join('')}</td>`;
-      const cmpTable = (c) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:6px"><tr>${cmpCol('Stan obecny', c.now, COL.crit)}<td width="8" style="font-size:0;line-height:0">&nbsp;</td>${cmpCol('Stan zwykły', c.normal, COL.ok)}</tr></table>`;
-      const factRow = ([k, v, o], n) => `<tr><td style="padding:9px 0 8px;${n ? 'border-top:1px solid #d3def4;' : ''}"><div style="font-size:12.5px;color:#55657d;line-height:1.3">${esc(k)}</div>`
-        + (o && o.cmp ? cmpTable(o.cmp)
-          : o && o.t ? `<div style="font-size:15.5px;font-weight:700;color:#0f1b2d;line-height:1.35;margin-top:2px">${esc(warsawFull(o.t))} <span style="font-weight:400;font-size:13px;color:#334155">czasu polskiego</span></div><div style="font-size:12.5px;color:#55657d;line-height:1.35;margin-top:1px">${esc(fdt(o.t))} · <b style="color:#334155">${esc(rel(o.t))}</b></div>`
-          : `<div style="font-size:15px;font-weight:700;color:#0f1b2d;line-height:1.4;margin-top:2px;overflow-wrap:anywhere;word-break:break-word">${esc(v)}</div>`) + `</td></tr>`;
-      const textBox = ([k, , o]) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;background:#ffffff;border:1px solid #b9cbee;border-radius:10px"><tr><td style="padding:11px 13px 8px"><div style="font-size:13px;font-weight:700;color:#1d4ed8;line-height:1.3;margin-bottom:7px">${esc(k)}</div>${points(o.x)}</td></tr></table>`;
-      w += `<div style="margin-top:${w ? 18 : 10}px${w ? ';padding-top:14px;border-top:2px solid #b9cbee' : ''}"><div style="font-size:13px;font-weight:700;color:#1d4ed8;line-height:1.3">${esc(who)}</div><div style="font-size:17px;font-weight:700;color:#0f1b2d;line-height:1.35;margin-top:3px">${esc(y.lead)}</div>`
-        + (e.issue ? areaBand(e.issue) : '')
-        + (facts.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">${facts.map(factRow).join('')}</table>` : '')
-        + texts.map(textBox).join('') + `</div>`;
-    }
-    whyBox = `<tr><td style="padding:14px 24px 2px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef4ff;border:1px solid #c7d7f5;border-radius:14px"><tr><td style="padding:14px 16px 16px"><div style="font-size:16px;font-weight:700;color:#1d4ed8">Powód powiadomienia${events.length > 1 ? ` (liczba zmian: ${events.length})` : ''}</div>${w}</td></tr></table></td></tr>`;
-  }
-  h += whyBox;
-  // State at the moment of sending, one row per source: tenants (Service health), public status pages, Azure subscriptions, own probes.
-  const few = (n, one, some, many) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? some : many);
-  const tenantsRead = (st.health || []).filter((x) => x.ok).length;
-  const reach = (i) => { const n = (i.tenants || []).length; return !tenantsRead || !n ? '' : n >= tenantsRead ? `wykryto we wszystkich tenantach (${tenantsRead})` : `wykryto w ${n} z ${tenantsRead} tenantów`; };
-  const nI = S.incidents.length; const nA = S.advisories.length;
-  const nU = S.advisories.filter((i) => i.att).length;
-  const shVals = !S.healthRead ? [['brak odczytu', 'mute']] : [[nI ? `Incydenty: ${nI}${reach(S.incidents[0]) && nI === 1 ? `, ${reach(S.incidents[0])}` : ''}` : 'Incydenty: brak', nI ? 'crit' : 'ok'], ...(nU ? [[`Utrudnienia w działaniu usług: ${nU}`, 'att']] : []), [nA - nU ? `Porady: ${nA - nU}` : 'Porady: brak', nA - nU ? 'warn' : 'ok']];
-  const shArea = [...new Set(S.incidents.flatMap((x) => (x.geo || []).map((g) => g.n)))];
-  if (S.healthRead && shArea.length) shVals.splice(1, 0, [`Obszar: ${shArea.join('; ')}`, 'crit']);
-  const pubRead = !!(st.public && st.public.ok);
-  const pubN = pubRead ? ((st.public.m365 && st.public.m365.status && st.public.m365.status !== 'Available' ? 1 : 0) + (st.azure && st.azure.ok && Array.isArray(st.azure.items) ? st.azure.items.length : 0)) : 0;
-  const pubTxt = !pubRead ? 'brak odczytu' : pubN ? `${pubN} ${few(pubN, 'zgłoszenie', 'zgłoszenia', 'zgłoszeń')}` : 'brak incydentów';
-  const azh = st.azureHealth || {}; const azN = (azh.items || []).filter((x) => x.active).length; const azSubs = azh.subs || 0;
-  const azTxt = !azh.ok ? 'brak odczytu' : !azSubs ? 'brak subskrypcji w odczycie' : azN ? `${azN} ${few(azN, 'aktywny problem', 'aktywne problemy', 'aktywnych problemów')}` : `brak aktywnych problemów (subskrypcje: ${azSubs})`;
-  // Numbered table of services with a deviation; the number sits in a rounded tile.
-  const azTable = (items) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:9px;border-top:1px solid #b4bfce">${items.slice(0, 12).map((i, k) => `<tr><td width="38" style="padding:7px 0;border-bottom:1px solid #dfe5ee"><div style="width:26px;height:26px;line-height:26px;border-radius:8px;text-align:center;font-size:13px;font-weight:700;background:#e6f0ff;color:#0f2a55">${k + 1}</div></td><td style="padding:7px 8px 7px 0;border-bottom:1px solid #dfe5ee;font-size:14px;font-weight:600;color:#0f1b2d;line-height:1.35">${esc(i.service)}${i.region ? `<div style="font-size:12.5px;font-weight:400;color:#64748b">${esc(i.region)}</div>` : ''}</td><td align="right" style="padding:7px 0;border-bottom:1px solid #dfe5ee;font-size:14px;font-weight:700;color:${COL[i.level]};white-space:nowrap">${esc(i.label)}</td></tr>`).join('')}</table>${items.length > 12 ? `<div style="font-size:12.5px;color:#64748b;margin-top:6px">Pozostałe: ${items.length - 12}. ${a(LINK.portal + '#/regiony', 'Pełna lista w portalu')}.</div>` : ''}`;
-  const grp = (t) => `<tr><td style="padding:10px 24px 6px;font-size:13px;font-weight:700;color:#0f2a55;letter-spacing:.01em">${esc(t)}</td></tr>`;
-  const row = (label, note, value, c) => { const vals = Array.isArray(value) ? value : [[value, c]]; return `<tr><td style="padding:0 24px 9px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:5px solid ${COL[c]};border-radius:12px;background:#f8fafc"><tr><td style="padding:11px 14px 12px"><div style="font-size:14px;font-weight:700;color:#0f1b2d;line-height:1.35">${esc(label)}</div>${note ? `<div style="font-size:12.5px;color:#64748b;line-height:1.35;margin-top:1px">${esc(note)}</div>` : ''}${vals.map(([v, vc]) => `<div style="font-size:16px;font-weight:700;color:${COL[vc]};line-height:1.4;margin-top:5px">${dot(vc)}${esc(v)}</div>`).join('')}</td></tr></table></td></tr>`; };
-  // Connections: sign-in and read per tenant, Azure subscriptions visible to the application. Labels are the public ones.
-  const cAll = (st.health || []).filter(Boolean); const cBad = cAll.filter((x) => !x.ok || x.lastError).map((x) => x.label);
-  const cAzBad = ((azh.tenants || []).filter((t) => !t.ok)).length;
-  const connVals = !cAll.length ? [['brak skonfigurowanych tenantów', 'mute']] : [
-    [`Tenanty: ${cAll.length - cBad.length} z ${cAll.length} połączone${cBad.length ? `; brak połączenia: ${cBad.join(', ')}` : ''}`, cBad.length ? 'crit' : 'ok'],
-    [!azh.ok ? 'Subskrypcje Azure: brak odczytu' : cAzBad ? `Subskrypcje Azure: ${azSubs}; odczyt nie działa w tenantach: ${cAzBad}` : `Subskrypcje Azure: ${azSubs}`, !azh.ok ? 'mute' : cAzBad ? 'warn' : 'ok'],
-  ];
-  const azs = st.azstatus || {}; const azG = azs.ok ? byRegion(azs) : []; const azW = azG.some((g) => g.worst === 'crit') ? 'crit' : azG.some((g) => g.worst === 'warn') ? 'warn' : azG.length ? 'info' : 'ok';
-  const azsVals = !azs.ok ? [['brak odczytu', 'mute']] : !azG.length ? [[`wszystkie usługi w normie (usługi: ${azs.services}, regiony: ${azs.regions})`, 'ok']] : [[`Regiony z odstępstwem: ${azG.length}`, azW], [`Usługi z odstępstwem: ${new Set(azs.items.map((i) => i.service)).size}`, azW]].concat(azG.length > 4 ? byService(azs).slice(0, 5).map((x) => [`${x.service}: regiony ${x.regions}`, x.worst]) : azG.map((g) => [`${g.region}: ${g.items.slice(0, 3).map((i) => i.service).join(', ')}${g.items.length > 3 ? ` i ${g.items.length - 3} kolejnych` : ''}`, g.worst]));
-  h += h2('Stan według źródeł w chwili wysyłki')
-    + grp('Microsoft 365')
-    + row('Service health w tenantach testowych', 'widok administratora tenanta', shVals, !S.healthRead ? 'mute' : nI ? 'crit' : nA ? 'warn' : 'ok')
-    + row('Publiczne strony stanu usług Microsoft', 'status.cloud.microsoft i kanał zdarzeń azure.status.microsoft', pubTxt, !pubRead ? 'mute' : pubN ? 'crit' : 'ok')
-    + grp('Azure')
-    + row('Strona stanu Azure: usługi w regionach', `azure.status.microsoft${azs.fetched ? `, odczyt ${fdt(azs.fetched)}` : ''}`, azsVals, !azs.ok ? 'mute' : azW)
-    + row('Azure Service Health w subskrypcjach', '', azTxt, !azh.ok || !azSubs ? 'mute' : azN ? 'crit' : 'ok')
-    + row('Regiony Azure', 'pomiar własny', S.regionsAll ? `${S.regionsAll - S.regionsDown} z ${S.regionsAll} odpowiada` : 'brak odczytu', !S.regionsAll ? 'mute' : S.regionsDown ? 'warn' : 'ok')
-    + grp('Portal')
-    + row('Połączenia portalu', 'logowanie aplikacji i odczyt danych', connVals, !cAll.length ? 'mute' : cBad.length ? 'crit' : cAzBad ? 'warn' : 'ok')
-    + row('Sondy HTTP portalu', '', `${S.probesAll - S.probesDown} z ${S.probesAll} odpowiada`, S.probesDown ? 'crit' : 'ok')
-    + (pubRead && !pubN && nI ? `<tr><td style="padding:0 24px;font-size:12.5px;color:#64748b;line-height:1.5">Publiczna strona stanu usług Microsoft 365 pokazuje tylko awarie, które odcinają dostęp do centrum administracyjnego. Dlatego incydent widoczny w Service health tenanta może na niej nie występować.</td></tr>` : '');
-
-  if (events.length) {
-    h += h2(events.length > 1 ? `Zgłoszenia, których dotyczy wiadomość (${events.length})` : 'Zgłoszenie, którego dotyczy wiadomość');
-    for (const e of events.slice(0, 8)) {
-      if (e.issue) {
-        const kind = e.att ? (e.type === 'closed' ? `${ATT_NAME}: zgłoszenie zamknięte przez Microsoft` : `${ATT_NAME} (ocena portalu; według Microsoft: porada)`) : e.type === 'new' ? (isIncident(e.issue) ? (e.reclass ? 'Porada przeklasyfikowana na incydent' : e.reopened ? 'Incydent otwarty ponownie' : 'Nowy incydent') : 'Nowa porada') : e.type === 'closed' ? (isFalse(e.issue) ? 'Incydent zamknięty jako fałszywy alarm' : 'Incydent zamknięty') : e.type === 'withdrawn' ? 'Incydent wycofany z Service health' : e.type === 'restored' ? 'Incydent przywrócony w Service health' : e.type === 'downgraded' ? 'Incydent przeklasyfikowany na poradę' : `Aktualizacja Microsoft${e.prevStatus ? `: ${hstWord(e.prevStatus)} → ${hstWord(e.issue.status)}` : ''}`;
-        h += issueCard(e.issue, kind, e.sev, true, events.filter((x) => x.issue).length > 1 ? ++evNo : 0);
-      } else if (e.azi) {
-        const z = e.azi; const i = z.inc; const lab = z.kind === 'new' ? 'Nowy incydent Azure' : z.kind === 'update' ? 'Aktualizacja incydentu Azure' : 'Incydent Azure zdjęty ze strony stanu';
-        const sv = z.services.slice(0, 12).map((x, k) => `<tr><td style="padding:7px 0;${k ? 'border-top:1px solid #d6dde8;' : ''}font-size:14px;font-weight:600;color:#0f1b2d">${esc(x.service)}</td><td align="right" style="padding:7px 0;${k ? 'border-top:1px solid #d6dde8;' : ''}font-size:13.5px;font-weight:700;color:${COL[x.worst]};white-space:nowrap">regiony: ${x.regions}</td></tr>`).join('');
-        const parts = (i.parts || []).map((q) => `<div style="margin-top:11px">${q.h ? `<div style="font-size:12.5px;font-weight:700;color:#334155">${esc(q.h)}</div>` : ''}<div style="font-size:14px;line-height:1.55;color:#0f1b2d;margin-top:2px;overflow-wrap:anywhere">${esc(q.t)}</div></div>`).join('');
-        const regs = [...new Set(z.regions)];
-        h += `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:4px solid ${COL[e.sev]};border-radius:12px"><tr><td style="padding:13px 16px"><div style="font-size:12.5px;font-weight:700;color:${COL[e.sev]}">${lab}</div><div style="font-size:19px;font-weight:700;color:#0f1b2d;line-height:1.3;margin-top:3px">${esc(i.title)}</div>`
-          + fact('Identyfikator Microsoft', esc(i.id || 'brak')) + (i.updated ? fact('Ostatnia aktualizacja według Microsoft', esc(warsawFull(i.updated))) : '')
-          + (z.first ? fact('Na stronie stanu Azure od', esc(warsawFull(z.first))) : '') + (z.kind === 'closed' ? fact('Czas widoczności na stronie stanu', esc(span(z.durationMin))) : '')
-          + (parts ? `<div style="margin-top:12px;border:1px solid #c9d3e0;border-radius:10px;padding:4px 14px 13px;background:#f6f8fb"><div style="font-size:12.5px;font-weight:700;color:#4f46e5;margin-top:9px">${z.kind === 'closed' ? 'Ostatni komunikat Microsoft (oryginał)' : 'Komunikat Microsoft (oryginał)'}</div>${parts}</div>` : fact('Komunikat Microsoft', 'strona stanu nie podaje opisu incydentu'))
-          + (sv ? `<div style="font-size:12.5px;font-weight:700;color:#334155;margin-top:14px">${z.kind === 'closed' ? 'Pozostałe odstępstwa w tabeli stanu Azure' : 'Zasięg według tabeli stanu Azure'}: regiony ${z.regions.length}, usługi ${z.services.length}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:6px;border-top:1px solid #b4bfce">${sv}</table>${z.services.length > 12 ? fact('Kolejne usługi', String(z.services.length - 12)) : ''}${fact('Regiony', esc(regs.slice(0, 30).join(', ') + (regs.length > 30 ? ` i ${regs.length - 30} kolejnych` : '')))}` : (z.kind === 'closed' ? fact('Tabela stanu Azure', 'bez odstępstw') : ''))
-          + (z.kind === 'closed' ? fact('Co dalej', 'Microsoft publikuje przegląd po incydencie (Post Incident Review) na stronie historii stanu Azure, zwykle w ciągu kilku dni') : fact('Kolejne wiadomości', `po każdej aktualizacji Microsoft, najwyżej jedna na ${AZ_INC_UPDATE_MIN} minut; zmiany w pojedynczych regionach nie są wysyłane osobno`))
-          + `${links([[LINK.azure, 'Strona stanu Azure'], [LINK.azureHistory, 'Historia incydentów Azure'], [`${SITE}#/regiony`, 'Regiony Azure w portalu']])}</td></tr></table></td></tr>`;
-      } else if (e.azw) {
-        const w = e.azw; const sv = w.services.slice(0, 12).map((x, k) => `<tr><td style="padding:7px 0;${k ? 'border-top:1px solid #d6dde8;' : ''}font-size:14px;font-weight:600;color:#0f1b2d">${esc(x.service)}</td><td align="right" style="padding:7px 0;${k ? 'border-top:1px solid #d6dde8;' : ''}font-size:13.5px;font-weight:700;color:${COL[x.worst]};white-space:nowrap">regiony: ${x.regions}</td></tr>`).join('');
-        h += `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:4px solid ${COL[e.sev]};border-radius:12px"><tr><td style="padding:13px 16px"><div style="font-size:12.5px;font-weight:700;color:${COL[e.sev]}">Azure: odstępstwo według strony stanu, regiony: ${w.regions.length}</div><div style="font-size:19px;font-weight:700;color:#0f1b2d;line-height:1.3;margin-top:3px">${esc(w.incident ? w.incident.title : 'Odstępstwo w wielu regionach')}</div>`
-          + (w.incident ? fact('Identyfikator Microsoft', esc(w.incident.id || 'brak')) + fact('Komunikat Microsoft (oryginał)', esc(cut(w.incident.text, 640))) : fact('Komunikat Microsoft', 'strona stanu nie podaje opisu incydentu'))
-          + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;border-top:1px solid #b4bfce">${sv}</table>${w.services.length > 12 ? fact('Kolejne usługi', String(w.services.length - 12)) : ''}`
-          + fact('Regiony', esc((() => { const u = [...new Set(w.regions)]; return u.slice(0, 80).join(', ') + (u.length > 80 ? ` i ${u.length - 80} kolejnych` : ''); })()))
-          + fact('Kolejne wiadomości', `przez ${AZ_WIDE_COOLDOWN_MIN / 60} godziny portal nie wysyła osobnych wiadomości o następnych regionach; bieżący stan jest w zakładce „Regiony Azure”`)
-          + `${links([[`${SITE}#/regiony`, 'Regiony Azure w portalu'], [LINK.azure, 'Strona stanu Azure']])}</td></tr></table></td></tr>`;
-      } else if (e.az) {
-        h += `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:4px solid ${COL[e.sev]};border-radius:12px"><tr><td style="padding:13px 16px"><div style="font-size:12.5px;font-weight:700;color:${COL[e.sev]}">Azure: odstępstwo według strony stanu</div><div style="font-size:19px;font-weight:700;color:#0f1b2d;line-height:1.3;margin-top:3px">${esc(e.az.region)}</div>${azTable(e.az.items)}</td></tr></table></td></tr>`;
-      } else if (e.probe) {
-        h += `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:4px solid ${COL[e.sev]};border-radius:8px"><tr><td style="padding:13px 16px"><div style="font-size:11px;font-weight:700;color:${COL[e.sev]}">${esc(KIND[e.type])}</div><div style="font-size:15px;font-weight:600;color:#0f1b2d;margin-top:5px">${esc(`${e.probe.name}: ${e.probe.what}`)}</div>${fact('Wynik', esc(e.type === 'probe-down' ? `dwa kolejne nieudane pomiary, ostatni kod odpowiedzi: ${e.probe.last?.code || 'brak odpowiedzi'}` : `ostatni pomiar poprawny, ${e.probe.last?.ms} ms`))}${(() => { const f = probeFacts(e); return fact('Stan obecny', esc(f.now.map((x) => `${x[0]}: ${x[1]}`).join('; '))) + fact('Stan zwykły', esc(f.normal.map((x) => `${x[0]}: ${x[1]}`).join('; '))); })()}${fact('Sprawdzany adres', esc(e.probe.url || ''))}${fact('Zastrzeżenie', 'pomiar z jednej lokalizacji (GitHub Actions); brak odpowiedzi nie przesądza o awarii usługi')}${links([[LINK.probes, 'Sondy HTTP w portalu'], [`${SITE}#/sygnaly`, 'Panel sygnalizacyjny'], [LINK.m365, 'Publiczna strona stanu usług']])}</td></tr></table></td></tr>`;
-      } else {
-        h += `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:4px solid ${COL.crit};border-radius:8px"><tr><td style="padding:13px 16px"><div style="font-size:11px;font-weight:700;color:${COL.crit}">${esc(KIND.signal)}</div><div style="font-size:15px;font-weight:600;color:#0f1b2d;margin-top:5px">${esc(e.name)}</div>${fact('Źródło', esc(e.signal.source || ''))}${(() => { const f = signalFacts(e); return fact('Stan obecny', esc(f.now.map((x) => `${x[0]}: ${x[1]}`).join('; '))) + fact('Stan zwykły', esc(f.normal.map((x) => `${x[0]}: ${x[1]}`).join('; '))); })()}${links([[LINK.analysis, 'Sygnały zewnętrzne w portalu'], [`${SITE}#/telemetria`, 'Wykresy w zakładce „Telemetria”']])}</td></tr></table></td></tr>`;
-      }
-    }
-    if (events.length > 8) h += `<tr><td style="padding:6px 24px;font-size:13px;color:#475569">Pozostałe zmiany: ${events.length - 8}. Pełna lista: ${a(LINK.portal, 'dziennik zmian w portalu')}.</td></tr>`;
-  }
-
-  const shown = new Set(events.filter((e) => e.issue).map((e) => e.issue.id));
-  const rest = S.open.filter((i) => !shown.has(i.id));
-  if (rest.length) {
-    const more = (n) => `<tr><td style="padding:6px 24px;font-size:13px;color:#475569">Pozostałe zgłoszenia: ${n}. ${a(LINK.issues, 'Pełna lista w portalu')}.</td></tr>`;
-    const rI = rest.filter(isIncident); const rA = rest.filter((i) => !isIncident(i));
-    if (rI.length) { h += h2(shown.size ? `Pozostałe otwarte incydenty Microsoft (${rI.length})` : `Otwarte incydenty Microsoft (${rI.length})`); rI.slice(0, 10).forEach((i, k) => { h += issueCard(i, '', 'crit', false, k + 1); }); if (rI.length > 10) h += more(rI.length - 10); }
-    if (rA.length) { h += h2(`Otwarte porady Microsoft (${rA.length})`); rA.slice(0, 10).forEach((i, k) => { h += issueCard(i, '', 'warn', false, k + 1); }); if (rA.length > 10) h += more(rA.length - 10); }
-  } else if (!events.length && S.healthRead) h += `<tr><td style="padding:14px 24px 0;font-size:14px;color:#334155">${dot('ok')}Microsoft nie zgłasza otwartych incydentów ani porad w tenantach testowych.</td></tr>`;
-
-  const wd = (Array.isArray(st.withdrawn) ? st.withdrawn : []).filter((w) => !shown.has(w.id));
-  if (wd.length) {
-    h += h2(`Incydenty wycofane przez Microsoft w ostatnich 7 dniach (${wd.length})`);
-    h += `<tr><td style="padding:0 24px 4px;font-size:13px;color:#475569;line-height:1.5">Microsoft usunął te zgłoszenia z Service health bez oznaczenia zamknięcia i bez komunikatu końcowego.</td></tr>`;
-    for (const w of wd.slice(0, 6)) h += `<tr><td style="padding:6px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-left:4px solid #64748b;border-radius:12px"><tr><td style="padding:13px 16px"><div style="font-size:15px;font-weight:600;color:#0f1b2d;line-height:1.35">${esc(w.title)}</div><div style="margin-top:6px"><span style="display:inline-block;padding:2px 9px;border-radius:999px;background:#eef2f7;color:#475569;font-size:12px;font-weight:700;white-space:nowrap">Wycofany incydent</span> &nbsp;<span style="font-size:14px;font-weight:700;color:#0f1b2d">${esc(w.id)}</span></div>${fact('Usługa', esc(w.service || 'brak danych'))}${fact('Ostatni znany stan', esc(hstWord(w.status)))}${fact('Początek', esc(both(w.start)))}${fact('Ostatnia zmiana po stronie Microsoft', esc(both(w.last)))}${w.gone ? fact('Ostatnio widoczny w odczycie', esc(both(w.gone))) : ''}${links([[LINK.analysis, 'Karta analizy incydentu']])}</td></tr></table></td></tr>`;
-  }
-
-  const closedAll = S.closed.filter((i) => !shown.has(i.id));
-  if (closedAll.length) {
-    h += h2(`Incydenty zamknięte przez Microsoft w ostatnich 7 dniach (${closedAll.length})`);
-    closedAll.slice(0, 3).forEach((i, k) => { h += issueCard(i, '', 'ok', false, k + 1); });
-    h += `<tr><td style="padding:6px 24px;font-size:13px;color:#475569;line-height:1.5">${closedAll.length > 3 ? `Pozostałe zamknięte incydenty: ${closedAll.length - 3}. ` : ''}${a(LINK.analysis, 'Karty analizy zamkniętych incydentów')} &nbsp;·&nbsp; ${a(LINK.issues, 'Rejestr incydentów')}</td></tr>`;
-  }
-
-  const bad = S.m.filter((g) => g.down || (g.avail !== null && g.avail < 100));
-  const avAll = S.m.filter((g) => g.avail !== null);
-  const avg = avAll.length ? avAll.reduce((n, g) => n + g.avail, 0) / avAll.length : null;
-  const sg = st.signals || {};
-  const SW = { ok: 'bez odchyleń', warn: 'odchylenie', crit: 'duże odchylenie' };
-  const sc = (k) => (['ok', 'warn', 'crit'].includes(sg[k]?.state) ? sg[k].state : 'mute');
-  const meas = [];
-  if (avg !== null) meas.push(['Sondy HTTP', 'średnia dostępność z 24 godzin', `${avg.toFixed(2).replace('.', ',')}%`, S.probesDown ? 'crit' : avg < 100 ? 'warn' : 'ok']);
-  if (sg.atlas?.n) meas.push(['Sondy RIPE Atlas', 'osiągalność sieci Microsoft', `${String(sg.atlas.reach).replace('.', ',')}%, ${SW[sg.atlas.state] || 'brak oceny'}`, sc('atlas')]);
-  if (sg.bgp?.v4) meas.push(['Trasy BGP', 'ogłoszenia sieci Microsoft', SW[sg.bgp.state] || 'brak oceny', sc('bgp')]);
-  if (sg.radar?.configured && sg.radar.values) meas.push(['Cloudflare Radar', 'ruch do sieci Microsoft', SW[sg.radar.state] || 'brak oceny', sc('radar')]);
-  const rows = daily ? S.m : bad;
-  if (meas.length || rows.length) h += h2('Pomiary własne i sygnały zewnętrzne');
-  if (meas.length) {
-    const mt = 'padding:10px 14px;font-size:12.5px;font-weight:700;color:#64748b;text-align:left;border-bottom:2px solid #b4bfce';
-    h += `<tr><td style="padding:0 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #b4bfce;border-radius:12px;background:#f8fafc"><tr><th style="${mt}">Pomiar</th><th style="${mt};text-align:right">Wynik</th></tr>`
-      + meas.map(([k, sub, v, c], x) => { const bb = x === meas.length - 1 ? '' : 'border-bottom:1px solid #cdd5e0;'; return `<tr><td valign="middle" style="padding:10px 14px;${bb}"><div style="font-size:14px;font-weight:700;color:#0f1b2d;line-height:1.3">${esc(k)}</div><div style="font-size:12.5px;color:#64748b;line-height:1.35">${esc(sub)}</div></td><td valign="middle" style="padding:10px 14px;${bb}text-align:right;font-size:14.5px;font-weight:700;color:${COL[c]};line-height:1.35">${dot(c)}${esc(v)}</td></tr>`; }).join('')
-      + `</table></td></tr>`;
-  }
-  if (rows.length) {
-    const td = 'padding:8px 6px;border-bottom:1px solid #e5e9f0;font-size:13px;color:#1f2937';
-    const th = 'padding:7px 6px;border-bottom:2px solid #d5dbe5;font-size:11px;color:#64748b;text-align:left';
-    h += `<tr><td style="padding:14px 24px 0"><div style="font-size:14px;font-weight:700;color:#0f1b2d;margin-bottom:4px">${daily ? 'Sondy HTTP według usług' : 'Usługi z nieudanymi pomiarami lub dostępnością poniżej 100%'}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><th style="${th}">Usługa</th><th style="${th};white-space:nowrap">Sondy</th><th style="${th};text-align:right">Dostępność 24&nbsp;h</th><th style="${th};text-align:right">Mediana</th></tr>`;
-    for (const g of rows) {
-      const c = g.down === g.probes ? 'crit' : g.down ? 'warn' : 'ok';
-      h += `<tr><td style="${td}">${esc(g.name)}</td><td style="${td};color:${COL[c]};font-weight:700;white-space:nowrap">${g.probes - g.down}&nbsp;z&nbsp;${g.probes}</td><td style="${td};text-align:right;white-space:nowrap">${g.avail === null ? 'brak' : `${g.avail.toFixed(2).replace('.', ',')}%`}</td><td style="${td};text-align:right;white-space:nowrap">${g.median === null ? 'brak' : `${g.median}&nbsp;ms`}</td></tr>`;
-    }
-    h += `</table></td></tr>`;
-  }
-
-  if (daily) {
-    const seen = new Set();
-    const dayAgo = new Date(now - 86400000).toISOString();
-    const mc = (st.health || []).flatMap((x) => (x.ok ? x.messages || [] : [])).filter((x) => x && x.id && !seen.has(x.id) && seen.add(x.id) && String(x.modified || '') > dayAgo).sort((x, y) => (Number(!!y.major) - Number(!!x.major)) || String(y.modified).localeCompare(String(x.modified)));
-    if (mc.length) {
-      h += h2(`Centrum wiadomości Microsoft 365: zmiany z 24 godzin (${mc.length})`);
-      h += `<tr><td style="padding:0 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">`;
-      for (const x of mc.slice(0, 6)) h += `<tr><td style="padding:8px 0;border-bottom:1px solid #e5e9f0;font-size:13px;color:#1f2937;line-height:1.45"><a href="${esc(LINK.mc(x.id))}" style="font-family:Consolas,Menlo,monospace;font-weight:700;color:#0b63ce">${esc(x.id)}</a>${x.major ? ` &nbsp;${chip('Istotna zmiana', 'warn')}` : ''}${x.actionBy ? ` &nbsp;${chip(`Termin działania: ${fdt(x.actionBy).slice(0, 10)}`, 'info')}` : ''}<br>${esc(cut(x.title, 150))}</td></tr>`;
-      h += `</table>${mc.length > 6 ? `<div style="font-size:13px;color:#475569;margin-top:8px">Pozostałe wiadomości: ${mc.length - 6}. ${a(LINK.messages, 'Pełna lista w portalu')}.</div>` : ''}</td></tr>`;
-    }
-  }
-
-  h += `<tr><td style="padding:22px 24px 6px"><a href="${esc(events.some((e) => e.issue) ? LINK.issues : LINK.portal)}" style="display:inline-block;background:#0b63ce;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:12px 22px;border-radius:8px">${esc(events.some((e) => e.issue) ? 'Otwórz incydenty w portalu' : 'Otwórz portal AzureMe Pulse')}</a></td></tr>`;
-  h += `<tr><td style="padding:6px 24px 20px">${links([[LINK.portal, 'Przegląd'], [LINK.issues, 'Incydenty'], [LINK.analysis, 'Analiza incydentów'], [LINK.services, 'Stan usług'], [LINK.messages, 'Komunikaty Microsoft'], [LINK.adminHealth, 'Service health w centrum administracyjnym'], [LINK.m365, 'status.cloud.microsoft'], [LINK.azure, 'Azure Status']])}</td></tr>`;
-  h += `<tr><td style="padding:14px 24px;background:#f8fafc;border-top:1px solid #e5e9f0;border-radius:0 0 12px 12px;font-size:12px;line-height:1.55;color:#64748b">Wiadomość wygenerowana automatycznie przez AzureMe Pulse. Portal wysyła wiadomość, gdy Microsoft otworzy, zaktualizuje lub zamknie incydent, gdy własna sonda wykryje brak odpowiedzi usługi oraz raz na dobę jako raport. Stan Service health pochodzi z tenantów testowych; treść zgłoszeń jest cytowana w brzmieniu Microsoft, w skrócie. Odnośniki do centrum administracyjnego wymagają konta administratora tenanta, w którym zgłoszenie jest widoczne.</td></tr></table></td></tr></table></body></html>`;
-  return { subject, html: h };
-}
-
 // Returns the notify state to store in the data file: the date of the last daily report and cooldown keys (no addresses).
 // Zdarzenia o konfiguracji portalu (lista tenantów, lista adresatów) trafiają tylko do administratorów z pola admins.
 const CONFIG_TYPES = new Set(['tenants', 'recipients']);
@@ -857,6 +614,19 @@ export function recipientChanges(state, to, tenant) {
   return out;
 }
 // Wiadomość o zmianie konfiguracji portalu: osobna, bez stanu usług i bez zgłoszeń Microsoft. Tylko dla administratorów.
+// Układ wiadomości z 19-12-2026 (probes/mail2.mjs): ten sam temat, treść w tabelach i sekcjach z tytułami w ramkach.
+// Zwraca też `attachments` (mapa regionów jako obraz osadzony w treści).
+export function buildMail(st, events, daily, now = Date.now()) {
+  const S = summary(st, now);
+  const counts = `incydenty ${S.incidents.length}, porady ${S.advisories.length}, sondy ${S.probesAll - S.probesDown} z ${S.probesAll}`;
+  const subject = events.length
+    ? `[AzureMe Pulse] ${eventSubject(events[0])}${events.length > 1 ? ` (+${events.length - 1})` : ''}`
+    : `[AzureMe Pulse] Raport dobowy ${daily.split('-').reverse().join('-')}: ${counts}`;
+  const H = { AZ_INC_UPDATE_MIN, AZ_WIDE_COOLDOWN_MIN, isFalse, AREAS, summary, whyEvent, eventSubject, isIncident, ATT_NAME, geoText, tenantReach, byRegion, byService, linkOf, LINK, SITE, cut, hstWord, span, warsawFull, signalFacts, probeFacts };
+  const r = buildLayout(st, events, daily, now, H);
+  return { subject, html: r.html, attachments: r.attachments };
+}
+
 export function buildConfigMail(st, config, now = Date.now()) {
   const F = 'font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif';
   const e0 = config[0];
@@ -915,6 +685,8 @@ export const NOTICES = [
       ['Co zostało poprawione', 'Taka odpowiedź źródła jest teraz traktowana jako brak wartości. Powiadomienie o dużym odchyleniu sygnału zewnętrznego wychodzi dopiero po potwierdzeniu w drugim odczycie. Wiadomości o sygnałach i sondach podają stan obecny i stan zwykły w liczbach oraz miejsce w portalu.'],
     ],
   },
+  // Próba nowego układu: raport dobowy z mapą, tylko do administratorów portalu (pole admins), jeden raz.
+  { id: 'proba-ukladu-2026-12-19', from: '2026-12-19T18:00:00Z', until: '2026-12-22T00:00:00Z', sample: true },
 ];
 export function buildNotice(n, now = Date.now()) {
   const F = "font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -981,7 +753,9 @@ export async function notify(prev, next, now = Date.now(), fetchImpl = fetch) {
     const post = (mail, address) => fetchImpl(`https://graph.microsoft.com/v1.0/users/${encodeURIComponent(cfg.from)}/sendMail`, {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ message: { subject: mail.subject, body: { contentType: 'HTML', content: mail.html }, toRecipients: [{ emailAddress: { address } }] }, saveToSentItems: false }),
+      // Mapy są obrazami osadzonymi w treści: załącznik z `isInline` i `contentId`, w treści odwołanie `cid:`.
+      body: JSON.stringify({ message: { subject: mail.subject, body: { contentType: 'HTML', content: mail.html }, toRecipients: [{ emailAddress: { address } }],
+        ...((mail.attachments || []).length ? { attachments: mail.attachments.map((x) => ({ '@odata.type': '#microsoft.graph.fileAttachment', name: x.name, contentType: x.contentType, contentBytes: x.bytes, contentId: x.contentId, isInline: true })) } : {}) }, saveToSentItems: false }),
     });
     const send = async (mail, list) => {
       const seen = new Set();
@@ -1013,6 +787,11 @@ export async function notify(prev, next, now = Date.now(), fetchImpl = fetch) {
     }
     // Komunikat portalu: raz do każdego adresata; znacznik w stanie zapisuje się także przy wysyłce częściowej, żeby nikt nie dostał go dwa razy.
     for (const n of notices) {
+      if (n.sample) {
+        if (admins.length) { const m = buildMail(next, [], new Date(now).toISOString().slice(0, 10), now); m.subject = m.subject.replace('Raport dobowy', 'Próba nowego układu wiadomości, raport dobowy'); const r = await send(m, admins); console.log(`notify: wysłano próbę układu administratorom (${n.id}), osobnych wiadomości: ${r.ok} z ${r.total}, map: ${m.attachments.length}`); }
+        state.notices = { ...(state.notices || {}), [n.id]: Math.floor(now / 60000) };
+        continue;
+      }
       const res = await send(buildNotice(n, now), to);
       state.notices = { ...(state.notices || {}), [n.id]: Math.floor(now / 60000) };
       console.log(`notify: wysłano komunikat portalu (${n.id}), osobnych wiadomości: ${res.ok} z ${res.total}`);

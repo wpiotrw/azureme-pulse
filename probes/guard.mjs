@@ -95,6 +95,11 @@ export function lintMail(mail, changes = 0) {
     const lack = ['Stan obecny', 'Stan zwykły', 'Reguła', 'Gdzie w portalu'].filter((t) => !visible.includes(t));
     if (lack.length) out.push(item('poczta-bez-liczb', 'crit', `wiadomość o sygnale albo sondzie bez części: ${lack.length} z 4`));
   }
+  // Wiadomość o zdarzeniu musi podawać region i kraje (albo wprost ich brak); raport dobowy musi mieć mapę stanu.
+  if (visible.includes('Stan według źródeł w chwili wysyłki') && !['Region według Microsoft', 'Geografie Azure', 'Zasięg geograficzny'].some((t) => visible.includes(t))) out.push(item('poczta-bez-regionu', 'crit', 'wiadomość o zdarzeniu bez wiersza o regionie i krajach'));
+  if (visible.includes('Stan według źródeł w chwili raportu') && !(visible.includes('Mapa stanu') && (mail?.attachments || []).length)) out.push(item('poczta-bez-mapy', 'warn', 'raport dobowy bez mapy stanu'));
+  const cids = (html.match(/cid:[a-z0-9-]+/g) || []).map((x) => x.slice(4)); const have = new Set((mail?.attachments || []).map((x) => x.contentId));
+  const lost = cids.filter((c) => !have.has(c)).length; if (lost) out.push(item('poczta-obraz', 'crit', `wiadomość odwołuje się do obrazów bez załącznika: ${lost}`));
   return out;
 }
 

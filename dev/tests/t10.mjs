@@ -17,9 +17,9 @@ let next3 = set(clone(live), (i) => { i.status = 'restoringService'; }); ev = N.
 // 4. porada przeklasyfikowana na incydent
 prev = set(clone(live), (i) => { i.classification = 'advisory'; }); ev = N.mailEvents(prev, live, {}, T); assert.equal(ev[0].type, 'new'); assert.equal(ev[0].reclass, true); y = N.whyEvent(ev[0]); console.log(y.lead);
 const m = N.buildMail(live, ev, null, T); assert.match(m.subject, /przeklasyfikowana na incydent/); assert.ok(m.html.indexOf('Powód powiadomienia') > 0 && m.html.indexOf('Powód powiadomienia') < m.html.indexOf('Stan według źródeł w chwili wysyłki'));
-assert.ok(!m.html.includes('Dlaczego ta wiadomość')); assert.equal(m.html.split('Aktywne incydenty Microsoft: 1').length - 1, 1, 'liczba incydentów tylko w ukrytym nagłówku podglądu');
-assert.ok(m.html.includes('Incydenty: 1, wykryto we wszystkich tenantach (2)') && m.html.includes('Porady: 3')); assert.ok(m.html.includes('Publiczne strony stanu usług Microsoft')); assert.ok(m.html.includes('brak aktywnych problemów (subskrypcje: 1)'));
-{ const one = clone(live); one.health[1].issues = one.health[1].issues.filter((i) => i.id !== 'EX1561765'); assert.ok(N.buildMail(one, [], '2026-11-21', T).html.includes('Incydenty: 1, wykryto w 1 z 2 tenantów')); const np = clone(live); np.public = { ok: false }; assert.ok(N.buildMail(np, [], '2026-11-21', T).html.includes('brak odczytu')); const pb = clone(live); pb.public.m365.status = 'Degraded'; assert.ok(N.buildMail(pb, [], '2026-11-21', T).html.includes('1 zgłoszenie')); }
+assert.ok(!m.html.includes('Dlaczego ta wiadomość')); assert.ok(m.html.includes('Region według Microsoft') && m.html.includes('Kraje wymienione przez Microsoft') && m.html.includes('Stan według Microsoft'), 'tabela faktów: region, kraje, stan');
+assert.ok(m.html.includes('Porady: 3')); assert.ok(/Incydenty: 1<\/span><div[^>]*>wykryto we wszystkich tenantach \(2\)/.test(m.html)); assert.ok(m.html.includes('Publiczne strony stanu usług Microsoft')); assert.ok(m.html.includes('brak aktywnych problemów (subskrypcje: 1)'));
+{ const one = clone(live); one.health[1].issues = one.health[1].issues.filter((i) => i.id !== 'EX1561765'); assert.ok(N.buildMail(one, [], '2026-11-21', T).html.includes('wykryto w 1 z 2 tenantów')); const np = clone(live); np.public = { ok: false }; assert.ok(N.buildMail(np, [], '2026-11-21', T).html.includes('brak odczytu')); const pb = clone(live); pb.public.m365.status = 'Degraded'; assert.ok(N.buildMail(pb, [], '2026-11-21', T).html.includes('1 zgłoszenie')); }
 // 5. zamknięcie, sonda
 let next5 = set(clone(live), (i) => { i.resolved = true; i.status = 'serviceRestored'; i.end = '2026-11-20T17:00:00Z'; }); ev = N.mailEvents(live, next5, {}, T); y = N.whyEvent(ev[0]); console.log(ev[0].type, y.lead, y.items.map((x) => x.join(': ')).join(' | '));
 // zapis wiadomości do podglądu
@@ -36,7 +36,7 @@ st = {}; N.mailEvents(live, gone, st, T); ev = N.mailEvents(gone, live, st, T + 
 assert.ok(N.diffEvents(live, gone).some((e) => e.kind === 'Zgłoszenie wycofane'));
 // 7. sekcja wycofanych incydentów w wiadomości
 const wdl = JSON.parse(fs.readFileSync(new URL('./data/live19.json', import.meta.url), 'utf8'));
-const md = N.buildMail(wdl, [], '2026-11-21', Date.parse(wdl.generated)); assert.ok(md.html.includes('Incydenty wycofane przez Microsoft w ostatnich 7 dniach</td>')); assert.ok(!/\(\d+\)<\/td>/.test(md.html), 'liczniki sekcji w kafelkach, nie w nawiasach'); assert.ok(md.html.includes('EX1561765'));
+const md = N.buildMail(wdl, [], '2026-11-21', Date.parse(wdl.generated)); assert.ok(/Incydenty wycofane przez Microsoft w ostatnich 7 dniach <span[^>]*>\(\d+\)<\/span><\/td>/.test(md.html), 'sekcja wycofanych z licznikiem w tytule'); assert.ok(md.html.includes('bez oznaczenia zamknięcia')); assert.ok(md.html.includes('EX1561765'));
 if (process.env.MAIL_OUT) fs.writeFileSync(process.env.MAIL_OUT + '.daily.html', md.html);
 // 8. przywrócenie wycofanego incydentu i obniżenie klasyfikacji
 {
@@ -55,26 +55,23 @@ if (process.env.MAIL_OUT) fs.writeFileSync(process.env.MAIL_OUT + '.daily.html',
   e2 = N.mailEvents(live, down, {}, T); assert.deepEqual(e2.map((e) => e.type), ['downgraded']); assert.match(N.buildMail(down, e2, null, T).subject, /Incydent przeklasyfikowany na poradę EX1561765/);
   assert.ok(N.diffEvents(live, down).some((e) => e.kind === 'Zmiana klasyfikacji' && /z incydentu na poradę/.test(e.text)));
 }
-// Układ: tytuły sekcji w jednym stylu, każde źródło w osobnej ramce, pomiary w tabeli zamiast tekstu ciągłego.
+// Układ: tytuły sekcji w zaokrąglonych ramkach, stan źródeł w jednej tabeli.
 { const x = N.buildMail(live, ev, null, T).html;
-  assert.equal((x.match(/border:1px solid #7fa8ea;border-radius:12px;background:#e6f0ff/g) || []).length >= 3, true);
+  assert.ok((x.match(/border:1px solid #c7d7f5;border-radius:10px;padding:8px 13px/g) || []).length >= 3, 'tytuły sekcji w zaokrąglonych ramkach');
   assert.ok(/Incydenty: /.test(x) && /Porady: /.test(x) && !/otwarte zgłoszenia Microsoft/.test(x));
-  assert.ok(x.includes('Pomiary własne i sygnały zewnętrzne') && x.includes('>Pomiar</th>'));
   assert.ok(!/Sondy HTTP: odpowiada|Regiony Azure: odpowiada/.test(x));
-  const part = x.slice(x.indexOf('Stan według źródeł'), x.indexOf('Zgłoszeni'));
-  assert.equal((part.match(/border-radius:12px;background:#f8fafc/g) || []).length, 7);
-  // Źródła w trzech grupach: Microsoft 365, Azure, Portal; strona stanu Azure ma własną ramkę.
-  assert.ok(part.indexOf('>Microsoft 365<') < part.indexOf('>Azure<') && part.indexOf('>Azure<') < part.indexOf('>Portal<') && /Strona stanu Azure: usługi w regionach/.test(part));
-  // Wiersz połączeń: liczba tenantów i subskrypcji, a przy braku połączenia etykieta tenanta i kolor błędu.
-  assert.ok(/Połączenia portalu/.test(part) && /Tenanty: \d+ z \d+ połączone/.test(part) && /Subskrypcje Azure: /.test(part));
+  const part = x.slice(x.indexOf('Stan według źródeł'));
+  for (const t of ['Microsoft 365: incydenty', 'Microsoft 365: utrudnienia w działaniu usług', 'Microsoft 365: porady', 'Publiczne strony stanu usług Microsoft', 'Strona stanu Azure', 'Azure Service Health w subskrypcjach', 'Regiony Azure', 'Sondy HTTP portalu', 'Sygnały zewnętrzne', 'Połączenia portalu']) assert.ok(part.includes(t), 'tabela stanu: brak wiersza ' + t);
+  // Wiersz połączeń: liczba tenantów i subskrypcji, a przy braku połączenia etykieta tenanta.
+  assert.ok(/Tenanty: \d+ z \d+ połączone/.test(part) && /Subskrypcje Azure: /.test(part));
   const broken = JSON.parse(JSON.stringify(live)); broken.health[0].ok = false; broken.health[0].error = 'logowanie: AADSTS700016';
   const y = N.buildMail(broken, ev, null, T).html; const n = broken.health.length;
   assert.ok(y.includes(`Tenanty: ${n - 1} z ${n} połączone; brak połączenia: ${broken.health[0].label}`));
-  assert.ok(!/AADSTS|[0-9a-f]{8}-[0-9a-f]{4}-/.test(y.slice(y.indexOf('Połączenia portalu'), y.indexOf('Sondy HTTP portalu'))));
+  assert.ok(!/AADSTS|[0-9a-f]{8}-[0-9a-f]{4}-/.test(y));
   const none = JSON.parse(JSON.stringify(live)); none.health = [];
   assert.ok(N.buildMail(none, ev, null, T).html.includes('brak skonfigurowanych tenantów')); }
 // Zamknięte incydenty jako karty, nie tekst ciągły.
-{ const x = N.buildMail(live, ev, null, T).html; assert.ok(!x.includes('Ostatnio zamknięt')); if ((N.summary(live, T).closed || []).length) assert.ok(x.includes('Incydenty zamknięte przez Microsoft w ostatnich 7 dniach')); }
+{ const x = N.buildMail(live, [], '2026-11-21', T).html; assert.ok(!x.includes('Ostatnio zamknięt')); if ((N.summary(live, T).closed || []).length) assert.ok(x.includes('Incydenty zamknięte przez Microsoft w ostatnich 7 dniach')); }
 console.log('WHY TESTS PASSED');
 
 // Układ ramki „Powód powiadomienia”: czas polski jako wartość główna z odstępem od wysyłki, treść Microsoft w osobnej ramce, nowe zgłoszenie z terminem następnej aktualizacji i treścią wpisu
@@ -86,11 +83,11 @@ console.log('WHY TESTS PASSED');
   let e = N.mailEvents(pv, L, {}, TT); assert.equal(e[0].type, 'new'); let yy = N.whyEvent(e[0]); const keys = yy.items.map((x) => x[0]);
   for (const k of ['Stan według Microsoft', 'Nowy wpis Microsoft', 'Następna aktualizacja', 'Treść wpisu Microsoft']) assert.ok(keys.includes(k), 'nowe zgłoszenie: brak pozycji ' + k);
   let mm = N.buildMail(L, e, null, TT).html;
-  assert.ok(mm.includes('czasu polskiego</span></div>'), 'wiersz czasu z czasem polskim'); assert.ok(/za \d+ (min|godz)/.test(mm), 'następna aktualizacja z odstępem „za …”'); assert.ok(/\d+ min temu<\/b>/.test(mm), 'czas wpisu z odstępem „… temu”');
-  assert.ok(mm.includes('>Treść wpisu Microsoft</div>') && mm.includes(String(cur.current).slice(0, 40)), 'treść wpisu w osobnej ramce');
+  assert.ok(mm.includes('czasu polskiego</div>'), 'wiersz czasu z czasem polskim'); assert.ok(/za \d+ (min|godz)/.test(mm), 'następna aktualizacja z odstępem „za …”'); assert.ok(/\d+ min temu<\/div>/.test(mm), 'czas wpisu z odstępem „… temu”');
+  assert.ok(/>Treść wpisu Microsoft<\/td>/.test(mm) && mm.includes(String(cur.current).slice(0, 40)), 'treść wpisu w osobnej sekcji');
   assert.ok(!mm.includes('Treść wpisu Microsoft:</span>'), 'stary układ „etykieta: wartość” usunięty');
   pv = setI(clone(L), (i) => { i.updateAt = '2026-12-01T18:10:00Z'; i.current = 'Older text.'; });
   e = N.mailEvents(pv, L, {}, TT); yy = N.whyEvent(e[0]); assert.ok(yy.items.some((x) => x[0] === 'Poprzedni wpis' && x[2] && x[2].t === '2026-12-01T18:10:00Z')); assert.ok(yy.items.some((x) => x[0] === 'Następna aktualizacja'));
-  mm = N.buildMail(L, e, null, TT).html; assert.ok(mm.includes('>Treść nowego wpisu</div>'));
+  mm = N.buildMail(L, e, null, TT).html; assert.ok(mm.includes('Przebieg zgłoszenia') && mm.includes('Najnowszy wpis Microsoft') && mm.includes(String(cur.current).slice(0, 40)), 'aktualizacja: przebieg zgłoszenia z najnowszym wpisem');
   console.log('WHY LAYOUT TESTS PASSED');
 }

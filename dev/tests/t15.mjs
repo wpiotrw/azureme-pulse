@@ -48,7 +48,7 @@ const r = trackTenants(prev, next, [...base, third], T); next.tenantLog = r.log;
 { const a = clone(next); assert.equal(trackTenants(prev, a, [], T).fresh.length, 0); assert.equal(trackTenants({}, clone(next), [...base, third], T).fresh.length, 0);
   const old = clone(next); const far = T + (LOG_DAYS + 1) * 86400000; assert.equal(trackTenants(old, clone(old), [...base, third], far).log.length, 0); }
 // 8. Wysyłka: zmiana konfiguracji idzie osobną wiadomością tylko do administratorów; alert do wszystkich; nowy adresat dostaje powitanie.
-{ const sent = []; const f = async (url, o) => { if (String(url).includes('sendMail')) { const b = JSON.parse(o.body); sent.push({ to: b.message.toRecipients.map((r) => r.emailAddress.address), subject: b.message.subject, html: b.message.body.content }); return { status: 202 }; } return { ok: true, status: 200, json: async () => ({ value: 'x', access_token: 'x' }) }; };
+{ const sent = []; const f = async (url, o) => { if (String(url).includes('sendMail')) { const b = JSON.parse(o.body); sent.push({ to: b.message.toRecipients.map((r) => r.emailAddress.address), subject: b.message.subject, html: b.message.body.content, att: b.message.attachments || [] }); return { status: 202 }; } return { ok: true, status: 200, json: async () => ({ value: 'x', access_token: 'x' }) }; };
   const saved = { n: process.env.PULSE_NOTIFY, t: process.env.PULSE_TENANTS, u: process.env.ACTIONS_ID_TOKEN_REQUEST_URL, k: process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN, gf: globalThis.fetch };
   globalThis.fetch = f; process.env.ACTIONS_ID_TOKEN_REQUEST_URL = 'https://example.invalid/t?x=1'; process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN = 'x';
   process.env.PULSE_TENANTS = JSON.stringify([...base, third]);
@@ -91,6 +91,11 @@ const r = trackTenants(prev, next, [...base, third], T); next.tenantLog = r.log;
       assert.ok(s9.notices && s9.notices['sprostowanie-2026-12-19-bgp'] > 0);
       sent.length = 0; const again = Dn(); again.notify = s9; await N.notify(again, clone(l3), W + 300000, f); assert.equal(sent.length, 0, 'sprostowanie nie wychodzi drugi raz');
       sent.length = 0; await N.notify(Dn(), clone(l3), Date.parse('2026-12-22T10:00:00Z'), f); assert.ok(!sent.some((m) => /Sprostowanie/.test(m.subject)), 'po terminie komunikat nie wychodzi');
+      // próba nowego układu: tylko do administratorów, raz, z mapą jako obrazem osadzonym
+      cfg(list, ['adm@x.example']); sent.length = 0; const s10 = await N.notify(Dn(), clone(l3), W, f); const smp = sent.filter((m) => /Próba nowego układu wiadomości/.test(m.subject));
+      assert.equal(smp.length, 1, 'jedna próba układu'); assert.deepEqual(smp[0].to, ['adm@x.example']); assert.ok(s10.notices['proba-ukladu-2026-12-19'] > 0);
+      assert.ok(smp[0].att.length >= 1 && smp[0].att.every((x) => x['@odata.type'] === '#microsoft.graph.fileAttachment' && x.isInline === true && x.contentType === 'image/png' && smp[0].html.includes(`cid:${x.contentId}`)), 'mapa jako załącznik osadzony');
+      sent.length = 0; const ag = Dn(); ag.notify = s10; await N.notify(ag, clone(l3), W + 300000, f); assert.ok(!sent.some((m) => /Próba nowego układu/.test(m.subject)), 'próba nie wychodzi drugi raz'); cfg(list);
       const G = await import('../../probes/guard.mjs'); assert.deepEqual(G.lintMail(N.buildNotice(N.NOTICES[0], W), 0).filter((x) => x.id !== 'poczta-bez-liczb'), []);
       writeFileSync(process.env.MAIL_OUT_NOTICE || '/tmp/mail_notice.html', N.buildNotice(N.NOTICES[0], W).html);
       console.log = (...a) => logs.push(a.join(' ')); sent.length = 0; }
